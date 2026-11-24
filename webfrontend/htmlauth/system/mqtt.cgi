@@ -3,6 +3,7 @@ use warnings;
 use strict;
 use LoxBerry::System;
 use LoxBerry::Web;
+use LoxBerry::Log;
 use CGI qw/:standard/;
 use JSON;
 
@@ -58,6 +59,8 @@ our @navbar = (
 );
 
 LoxBerry::Web::lbheader($plugintitle, $helplink, $helptemplate);
+# Alle Meldungen des Pakets mqtt - dieselben, die die MQTT-Kachel zählt
+print LoxBerry::Log::get_notifications_html('mqtt');
 
 print $template->output();
 

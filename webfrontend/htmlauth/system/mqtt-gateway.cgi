@@ -143,7 +143,9 @@ sub print_form
 		
 	LoxBerry::Web::lbheader($plugintitle, $helplink, $helptemplate);
 
-	print LoxBerry::Log::get_notifications_html('mqtt', 'no_miniserver');
+	# Alle Meldungen des Pakets mqtt - dieselben, die die MQTT-Kachel zählt
+	# (no_miniserver, Gateway-Watchdog, Firewall-Schutz des Gateways V2, ...)
+	print LoxBerry::Log::get_notifications_html('mqtt');
 
 	print $template->output();
 
