@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# Version: 3.0.0.2 - Add theme activation and notifications.
+# Version: 3.0.0.3 - Filter the My LoxBerry theme list.
 use strict;
 use warnings;
 use CGI qw/:standard/;
@@ -10,7 +10,7 @@ use LoxBerry::Theme qw(get_theme);
 # use LoxBerry::JSON;
 use JSON;
 			
-my $version = "3.0.0.2"; # Version of this script
+my $version = "3.0.0.3"; # Version of this script
 			
 ## ABOUT %response
 ## The END block sends the %response as json automatically
@@ -59,7 +59,7 @@ elsif ($action eq 'changecountry') { change_generaljson("Base->Country", $value)
 elsif ($action eq 'listthemes') {
 	# Activation uses registry selectability; Studio editing restrictions are separate.
 	$response{themes} = [ map { { id => $_->{id}, name => $_->{name} } }
-		grep { $_->{type} eq 'user' && $_->{selectable} } LoxBerry::Theme::list_themes() ];
+		grep { $_->{type} eq 'user' && $_->{selectable} && (!exists($_->{show_in_myloxberry}) || $_->{show_in_myloxberry}) } LoxBerry::Theme::list_themes() ];
 	$response{error} = 0;
 	$response{message} = 'OK';
 }

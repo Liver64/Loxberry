@@ -1,4 +1,4 @@
-// LoxBerry CSS Studio - Version: 4.0.1.1
+// LoxBerry Design Studio - Version: 4.0.1.48
 
 
 (function (global) {

@@ -1,5 +1,6 @@
 #!/usr/bin/perl
-# LoxBerry Design-Studio - Version: 4.0.1.24
+# LoxBerry Design-Studio - Version: 4.0.1.43
+# Lädt Theme-Daten, Sprachtexte und die Studio-Oberfläche.
 use strict;
 use warnings;
 use utf8;
@@ -13,7 +14,8 @@ use LoxBerry::System ();
 use LoxBerry::Web ();
 use LoxBerry::Theme ();
 use ThemeStudio ();
-my $version = '4.0.1.24';
+
+# Sprache und Quelldateien für das Studio bestimmen.
 my ($language, $dictionary) = ThemeStudio::language();
 my %files = (
     design_tokens => "$LoxBerry::System::lbshtmldir/css/design-tokens.css",
@@ -24,9 +26,9 @@ for my $key (qw(design_tokens components)) {
     if (!-f $files{$key}) { push @missing, $files{$key}; next; }
     $by_file{$key} = ThemeStudio::tokens(ThemeStudio::read_text($files{$key}));
 }
-# The design-token file defines the neutral baseline; component aliases only fill gaps.
+# Die Datei design-tokens.css liefert neutrale Grundwerte. Komponenten-Aliasse ergänzen fehlende Werte.
 for my $key (qw(components design_tokens)) { @tokens{keys %{$by_file{$key} || {}}} = values %{$by_file{$key} || {}}; }
-# Studio aliases refer to the same semantic primary roles as native components.
+# Studio-Aliasse verwenden dieselben semantischen Primärfarben wie native Komponenten.
 my %aliases = (
     '--lb-active-bg' => 'var(--lb-btn-primary-bg, var(--lb-primary))',
     '--lb-active-text' => 'var(--lb-btn-primary-text)',
@@ -42,7 +44,7 @@ if ($current) {
     $registered->{tokens} = ThemeStudio::tokens(ThemeStudio::read_text($current->{css_path})) if ref($registered->{tokens}) ne 'HASH';
     if ($registered) { $active_tokens = $registered->{tokens}; @tokens{keys %{$active_tokens}} = values %{$active_tokens}; }
 }
-# Missing component roles derive from the active theme rather than brand-color defaults.
+# Fehlende Komponentenfarben aus dem aktiven Theme ableiten.
 my %semantic_defaults = (
     %aliases,
     '--lb-primary-dark' => 'var(--lb-primary-hover)',
@@ -59,17 +61,30 @@ for my $name (keys %semantic_defaults) {
     if (exists $active_tokens->{$name}) { delete $semantic_defaults{$name}; next; }
     $tokens{$name} = $semantic_defaults{$name};
 }
+
+# Theme- und Token-Daten an die HTML-Vorlage übergeben.
 my $core_data = { active_theme_tokens => $active_tokens, semantic_defaults => \%semantic_defaults, files => \%files, tokens => \%tokens, tokens_by_file => \%by_file, themes => $themes, missing => \@missing };
 my $template = HTML::Template->new(filename => "$LoxBerry::System::lbstemplatedir/themes.html", die_on_bad_params => 0, utf8 => 1);
 $template->param(
-    VERSION => $version, LBLANG => $language,
+    STUDIO_CSS_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/themes/css/design-studio.css"),
+    STUDIO_STATE_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/themes/js/cfw-theme-state.js"),
+    STUDIO_COLOR_UTILS_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/themes/js/design-studio/color-utils.js"),
+    STUDIO_THEME_IDENTITY_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/themes/js/design-studio/theme-identity.js"),
+    STUDIO_PROTECTED_THEMES_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/themes/js/design-studio/protected-themes.js"),
+    STUDIO_WALLPAPER_RANGE_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/themes/js/design-studio/wallpaper-range.js"),
+    STUDIO_COLOR_DIRECTIONS_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/themes/js/design-studio/color-directions.js"),
+    STUDIO_JS_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/themes/js/design-studio.js"),
+    STUDIO_STICKY_PANELS_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/themes/js/design-studio/sticky-edit-panels.js"),
+    LBLANG => $language,
     LANGUAGE_JSON => ThemeStudio::json_script({ $language => $dictionary }),
     DEFAULT_THEME_JSON => ThemeStudio::json_script({ id => '', name => $dictionary->{GLOBAL_COLOR_NEW_THEME}, type => 'user', version => '0.1.0' }),
     CORE_DATA_JSON => ThemeStudio::json_script($core_data), CORE_TOKENS_JSON => ThemeStudio::json_script(\%tokens),
     USER_THEMES_JSON => ThemeStudio::json_script($themes), TOKEN_COUNT => scalar keys %tokens,
     MISSING_FILES => join(', ', @missing), HAS_MISSING_FILES => scalar @missing, USER_THEME_COUNT => scalar @{$themes},
 );
-our $helptext = encode('UTF-8', '<h2>Design-Studio</h2><p>' . CGI::escapeHTML($dictionary->{REGISTRY_HELP_TEXT}) . '</p>');
-LoxBerry::Web::lbheader('Design-Studio', '', '', 1);
+$template->param(map { ("THEMES.$_" => $dictionary->{$_}) } keys %{$dictionary});
+
+# Hilfe und Studio im gemeinsamen LoxBerry-Seitenrahmen ausgeben.
+LoxBerry::Web::lbheader('Design-Studio', '', 'help_themes.html', 1);
 print encode('UTF-8', $template->output);
 LoxBerry::Web::lbfooter();

@@ -1,5 +1,5 @@
-<!-- LoxBerry CSS Studio - Version: 4.0.1.18 -->
-<link rel="stylesheet" href="/system/themes/css/design-studio.css?v=<TMPL_VAR VERSION>">
+<!-- LoxBerry Design Studio - Version: 4.0.1.48 - Version Studio assets automatically. -->
+<link rel="stylesheet" href="/system/themes/css/design-studio.css?v=<TMPL_VAR STUDIO_CSS_VERSION>">
 <script>window.LBLANG = "<TMPL_VAR LBLANG ESCAPE=JS>"; window.CFW_LANGUAGE = window.LBLANG; window.LBDesignStudioLangs = <TMPL_VAR LANGUAGE_JSON ESCAPE=NONE>;</script>
 
 <div class="cfw-page cfw-design-studio">
@@ -10,28 +10,35 @@
   <div class="cfw-toolbar">
     <div class="cfw-toolbar-title">
       <div class="cfw-title-line">
-        <h1 data-i18n="STUDIO_TITLE"></h1>
+        <h1><TMPL_VAR THEMES.STUDIO_TITLE ESCAPE=HTML></h1>
       </div>
-      <p data-i18n="STUDIO_SUBTITLE"></p>
+      <p><TMPL_VAR THEMES.STUDIO_SUBTITLE ESCAPE=HTML></p>
     </div>
     <div class="cfw-toolbar-actions cfw-theme-actions">
-      <label class="cfw-theme-select-label"><span data-i18n="REGISTRY_THEME"></span>
+      <label class="cfw-theme-select-label"><span><TMPL_VAR THEMES.REGISTRY_THEME ESCAPE=HTML></span>
         <select id="userThemeSelect" class="cfw-theme-select" data-role="none">
-          <option value="" data-i18n="TOOLBAR_CURRENT_PREVIEW_NEW_THEME"></option>
+          <option value="" disabled selected><TMPL_VAR THEMES.TOOLBAR_CURRENT_PREVIEW_NEW_THEME ESCAPE=HTML></option>
         </select>
       </label>
-      <button type="button" id="undoTheme" class="cfw-button" data-role="none" disabled title="" data-i18n="MAIN_BUTTONS_UNDO" data-i18n-attr="title:UNDO_AVAILABLE_TITLE">↶ Rückgängig</button>
-      <button type="button" id="validateTheme" class="cfw-button" data-role="none" data-i18n="MAIN_BUTTONS_VALIDATE"></button>
-      <button type="button" id="saveTheme" class="cfw-button cfw-button-primary" data-role="none" data-i18n="MAIN_BUTTONS_SAVE"></button>
-      <button type="button" id="duplicateTheme" class="cfw-button" data-role="none" data-i18n="STUDIO_ENHANCEMENTS_DUPLICATE"></button>
-      <button type="button" id="deleteTheme" class="cfw-button" data-role="none" data-i18n="MAIN_BUTTONS_DELETE"></button>
+      <button type="button" id="undoTheme" class="cfw-button" data-role="none" disabled title="<TMPL_VAR THEMES.UNDO_AVAILABLE_TITLE ESCAPE=HTML>"><TMPL_VAR THEMES.MAIN_BUTTONS_UNDO ESCAPE=HTML></button>
+      <button type="button" id="validateTheme" class="cfw-button" data-role="none"><TMPL_VAR THEMES.MAIN_BUTTONS_VALIDATE ESCAPE=HTML></button>
+      <button type="button" id="saveTheme" class="cfw-button cfw-button-primary" data-role="none"><TMPL_VAR THEMES.MAIN_BUTTONS_SAVE ESCAPE=HTML></button>
+      <button type="button" id="duplicateTheme" class="cfw-button" data-role="none"><TMPL_VAR THEMES.STUDIO_ENHANCEMENTS_DUPLICATE ESCAPE=HTML></button>
+      <button type="button" id="deleteTheme" class="cfw-button" data-role="none"><TMPL_VAR THEMES.MAIN_BUTTONS_DELETE ESCAPE=HTML></button>
+      <div id="previewThemeVisibility" class="cfw-preview-theme-visibility" hidden>
+        <label class="cfw-check">
+          <input id="previewThemeListed" type="checkbox" data-role="none">
+          <span><TMPL_VAR THEMES.SAVE_MODAL_SHOW_IN_MYLOXBERRY ESCAPE=HTML></span>
+        </label>
+        <button id="savePreviewThemeVisibility" type="button" class="cfw-button cfw-button-primary" data-role="none" disabled><TMPL_VAR THEMES.MAIN_BUTTONS_SAVE ESCAPE=HTML></button>
+      </div>
     </div>
   </div>
 
-  <nav class="cfw-tabs" aria-label="" data-i18n-attr="aria-label:TABS_ARIA_LABEL">
-    <button type="button" class="cfw-tab is-active" data-cfw-tab="workbench" data-role="none" data-i18n="TABS_DESIGN_STUDIO"></button>
-    <button type="button" class="cfw-tab" data-cfw-tab="preview" data-role="none" data-i18n="TABS_PREVIEW"></button>
-    <button type="button" class="cfw-tab" data-cfw-tab="wiki" data-role="none" data-i18n="TABS_WIKI"></button>
+  <nav class="cfw-tabs" aria-label="<TMPL_VAR THEMES.TABS_ARIA_LABEL ESCAPE=HTML>">
+    <button type="button" class="cfw-tab is-active" data-cfw-tab="workbench" data-role="none"><TMPL_VAR THEMES.TABS_DESIGN_STUDIO ESCAPE=HTML></button>
+    <button type="button" class="cfw-tab" data-cfw-tab="preview" data-role="none"><TMPL_VAR THEMES.TABS_PREVIEW ESCAPE=HTML></button>
+    <button type="button" class="cfw-tab" data-cfw-tab="wiki" data-role="none"><TMPL_VAR THEMES.TABS_WIKI ESCAPE=HTML></button>
   </nav>
 
   <section id="cfwTabWorkbench" class="cfw-tab-panel is-active">
@@ -39,71 +46,71 @@
     <aside class="cfw-left">
       <div class="cfw-left-primary-stack">
         <section id="newThemeColorPanel" class="cfw-panel cfw-new-theme-color-panel">
-          <button type="button" id="newThemeColorToggle" class="cfw-button cfw-button-primary cfw-new-theme-color-toggle" data-role="none" data-i18n="GLOBAL_COLOR_NEW_THEME"></button>
+          <button type="button" id="newThemeColorToggle" class="cfw-button cfw-button-primary cfw-new-theme-color-toggle" data-role="none"><TMPL_VAR THEMES.GLOBAL_COLOR_NEW_THEME ESCAPE=HTML></button>
           <div id="newThemeColorControls" class="cfw-new-theme-color-controls" hidden>
-            <h2 data-i18n="GLOBAL_COLOR_TITLE"></h2>
-            <p class="cfw-hint" data-i18n="GLOBAL_COLOR_HINT"></p>
-            <div id="newThemeColorPalette" class="cfw-color-preset-palette" aria-label="" data-i18n-attr="aria-label:GLOBAL_COLOR_PALETTE_ARIA"></div>
-            <label class="cfw-label cfw-global-color-picker"><span data-i18n="GLOBAL_COLOR_COLOR"></span>
+            <h2><TMPL_VAR THEMES.GLOBAL_COLOR_TITLE ESCAPE=HTML></h2>
+            <p class="cfw-hint"><TMPL_VAR THEMES.GLOBAL_COLOR_HINT ESCAPE=HTML></p>
+            <div id="newThemeColorPalette" class="cfw-color-preset-palette" aria-label="<TMPL_VAR THEMES.GLOBAL_COLOR_PALETTE_ARIA ESCAPE=HTML>"></div>
+            <label class="cfw-label cfw-global-color-picker"><span><TMPL_VAR THEMES.GLOBAL_COLOR_COLOR ESCAPE=HTML></span>
               <input id="newThemeColorPicker" class="cfw-native-color-input" type="color" value="#2563eb" data-role="none">
             </label>
             <div class="cfw-global-color-mode">
-              <select id="newThemeColorMode" data-role="none" aria-label="" data-i18n-attr="aria-label:GLOBAL_COLOR_MODE">
-                <option value="auto" data-i18n="GLOBAL_COLOR_MODE_AUTO"></option>
-                <option value="light" data-i18n="GLOBAL_COLOR_MODE_LIGHT"></option>
-                <option value="dark" data-i18n="GLOBAL_COLOR_MODE_DARK"></option>
+              <select id="newThemeColorMode" data-role="none" aria-label="<TMPL_VAR THEMES.GLOBAL_COLOR_MODE ESCAPE=HTML>">
+                <option value="auto"><TMPL_VAR THEMES.GLOBAL_COLOR_MODE_AUTO ESCAPE=HTML></option>
+                <option value="light"><TMPL_VAR THEMES.GLOBAL_COLOR_MODE_LIGHT ESCAPE=HTML></option>
+                <option value="dark"><TMPL_VAR THEMES.GLOBAL_COLOR_MODE_DARK ESCAPE=HTML></option>
               </select>
             </div>
             <section id="newThemeColorAnalysis" class="cfw-new-theme-color-analysis" aria-live="polite" hidden aria-hidden="true">
-              <div><span data-i18n="GLOBAL_COLOR_BRIGHTNESS"></span><strong id="newThemeBrightnessValue">–</strong></div>
-              <div><span data-i18n="GLOBAL_COLOR_RESOLVED_MODE"></span><strong id="newThemeResolvedModeValue">–</strong></div>
-              <div><span data-i18n="GLOBAL_COLOR_ON_PRIMARY"></span><strong id="newThemeOnPrimaryValue">–</strong></div>
-              <div><span data-i18n="GLOBAL_COLOR_CONTRAST"></span><strong id="newThemeContrastValue">–</strong></div>
+              <div><span><TMPL_VAR THEMES.GLOBAL_COLOR_BRIGHTNESS ESCAPE=HTML></span><strong id="newThemeBrightnessValue">–</strong></div>
+              <div><span><TMPL_VAR THEMES.GLOBAL_COLOR_RESOLVED_MODE ESCAPE=HTML></span><strong id="newThemeResolvedModeValue">–</strong></div>
+              <div><span><TMPL_VAR THEMES.GLOBAL_COLOR_ON_PRIMARY ESCAPE=HTML></span><strong id="newThemeOnPrimaryValue">–</strong></div>
+              <div><span><TMPL_VAR THEMES.GLOBAL_COLOR_CONTRAST ESCAPE=HTML></span><strong id="newThemeContrastValue">–</strong></div>
             </section>
             <div class="cfw-new-theme-color-actions">
-              <button type="button" id="applyNewThemeColor" class="cfw-button cfw-button-primary" data-role="none" data-i18n="GLOBAL_COLOR_APPLY"></button>
-              <button type="button" id="cancelNewThemeColor" class="cfw-button" data-role="none" data-i18n="MAIN_BUTTONS_CANCEL"></button>
+              <button type="button" id="applyNewThemeColor" class="cfw-button cfw-button-primary" data-role="none"><TMPL_VAR THEMES.GLOBAL_COLOR_APPLY ESCAPE=HTML></button>
+              <button type="button" id="cancelNewThemeColor" class="cfw-button" data-role="none"><TMPL_VAR THEMES.MAIN_BUTTONS_CANCEL ESCAPE=HTML></button>
             </div>
           </div>
         </section>
 
         <section class="cfw-panel cfw-step-panel cfw-selection-inspector" style="display:none">
-          <h2 data-i18n="INSPECTOR_SELECTED_ELEMENT" data-i18n-attr="data-preview-hint:INSPECTOR_CLICK_HINT"></h2>
+          <h2 data-preview-hint="<TMPL_VAR THEMES.INSPECTOR_CLICK_HINT ESCAPE=HTML>"><TMPL_VAR THEMES.INSPECTOR_SELECTED_ELEMENT ESCAPE=HTML></h2>
           <div class="cfw-component-disclosure">
           <div class="cfw-selected-component-card cfw-disclosure-summary cfw-selection-heading">
-            <div class="cfw-selected-eyebrow" data-i18n="INSPECTOR_SELECTED_EYEBROW"></div>
-            <div id="selectedElementTitle" class="cfw-selected-title" data-i18n="COMPONENTS_INPUT_TEXT"></div>
-            <div id="selectedElementMeta" class="cfw-selected-meta" data-i18n="INSPECTOR_EMPTY_META"></div>
+            <div class="cfw-selected-eyebrow"><TMPL_VAR THEMES.INSPECTOR_SELECTED_EYEBROW ESCAPE=HTML></div>
+            <div id="selectedElementTitle" class="cfw-selected-title"><TMPL_VAR THEMES.COMPONENTS_INPUT_TEXT ESCAPE=HTML></div>
+            <div id="selectedElementMeta" class="cfw-selected-meta"><TMPL_VAR THEMES.INSPECTOR_EMPTY_META ESCAPE=HTML></div>
           </div>
-          <div id="propertyInspector" class="cfw-property-list" data-i18n-attr="aria-label:PROPERTIES_ARIA_LABEL"></div>
+          <div id="propertyInspector" class="cfw-property-list" aria-label="<TMPL_VAR THEMES.PROPERTIES_ARIA_LABEL ESCAPE=HTML>"></div>
           </div>
 
 
           <div class="cfw-legacy-selects" aria-hidden="true">
-            <label class="cfw-label"><span data-i18n="PROPERTIES_AREA"></span>
+            <label class="cfw-label"><span><TMPL_VAR THEMES.PROPERTIES_AREA ESCAPE=HTML></span>
               <select id="areaSelect" data-role="none" tabindex="-1"></select>
             </label>
-            <label class="cfw-label"><span data-i18n="PROPERTIES_ELEMENT_VARIANT"></span>
+            <label class="cfw-label"><span><TMPL_VAR THEMES.PROPERTIES_ELEMENT_VARIANT ESCAPE=HTML></span>
               <select id="elementSelect" data-role="none" tabindex="-1"></select>
             </label>
-            <label class="cfw-label"><span data-i18n="PROPERTIES_PROPERTY"></span>
+            <label class="cfw-label"><span><TMPL_VAR THEMES.PROPERTIES_PROPERTY ESCAPE=HTML></span>
               <select id="colorGroupSelect" data-role="none" tabindex="-1"></select>
             </label>
           </div>
         </section>
 
-        <section class="cfw-panel cfw-slider-panel">
-          <h2 data-i18n="SETTINGS_TITLE"></h2>
+        <section class="cfw-panel cfw-slider-panel" style="display: none;">
+          <h2><TMPL_VAR THEMES.SETTINGS_TITLE ESCAPE=HTML></h2>
           <div class="cfw-control-grid cfw-control-grid-simple">
-            <div class="cfw-label cfw-color-setting"><span data-i18n="SETTINGS_COLOR"></span>
-              <div id="colorPresetPalette" class="cfw-color-preset-palette" aria-label="" data-i18n-attr="aria-label:PALETTE_ARIA_LABEL"></div>
-              <input id="colorPicker" class="cfw-native-color-input" type="color" value="#007aff" data-role="none" aria-label="" data-i18n-attr="aria-label:PALETTE_CUSTOM_COLOR_ARIA">
+            <div class="cfw-label cfw-color-setting"><span><TMPL_VAR THEMES.SETTINGS_COLOR ESCAPE=HTML></span>
+              <div id="colorPresetPalette" class="cfw-color-preset-palette" aria-label="<TMPL_VAR THEMES.PALETTE_ARIA_LABEL ESCAPE=HTML>"></div>
+              <input id="colorPicker" class="cfw-native-color-input" type="color" value="#007aff" data-role="none" aria-label="<TMPL_VAR THEMES.PALETTE_CUSTOM_COLOR_ARIA ESCAPE=HTML>">
             </div>
-            <label class="cfw-label"><span data-i18n="SETTINGS_RADIUS"></span>
+            <label class="cfw-label"><span><TMPL_VAR THEMES.SETTINGS_RADIUS ESCAPE=HTML></span>
               <input id="radiusRange" type="range" min="0" max="36" value="12" data-role="none">
               <span id="radiusValue" class="cfw-small-value">12px</span>
             </label>
-            <label class="cfw-label cfw-border-width-setting" hidden><span data-i18n="SETTINGS_BORDER_WIDTH"></span>
+            <label class="cfw-label cfw-border-width-setting" hidden><span><TMPL_VAR THEMES.SETTINGS_BORDER_WIDTH ESCAPE=HTML></span>
               <input id="borderWidthRange" type="range" min="0" max="8" value="1" data-role="none">
               <span id="borderWidthValue" class="cfw-small-value">1px</span>
             </label>
@@ -119,25 +126,25 @@
         </section>
 
         <section id="wallpaperControls" class="cfw-panel cfw-wallpaper-panel" hidden>
-          <h2 data-i18n="WALLPAPER_TITLE"></h2>
+          <h2><TMPL_VAR THEMES.WALLPAPER_TITLE ESCAPE=HTML></h2>
           <div class="cfw-control-grid cfw-wallpaper-grid">
-            <label class="cfw-label cfw-check"><input id="wallpaperEnabled" type="checkbox" data-role="none"> <span data-i18n="WALLPAPER_ENABLED"></span></label>
+            <label class="cfw-label cfw-check"><input id="wallpaperEnabled" type="checkbox" data-role="none"> <span><TMPL_VAR THEMES.WALLPAPER_ENABLED ESCAPE=HTML></span></label>
             <div id="wallpaperAdvancedControls" class="cfw-wallpaper-advanced" aria-hidden="true">
-              <label class="cfw-label"><span data-i18n="WALLPAPER_IMAGE"></span>
-                <input id="wallpaperImage" type="text" placeholder="https://example.com/wallpaper.jpg" data-role="none" data-i18n-attr="placeholder:WALLPAPER_IMAGE_PLACEHOLDER">
+              <label class="cfw-label"><span><TMPL_VAR THEMES.WALLPAPER_IMAGE ESCAPE=HTML></span>
+                <input id="wallpaperImage" type="text" data-role="none" placeholder="<TMPL_VAR THEMES.WALLPAPER_IMAGE_PLACEHOLDER ESCAPE=HTML>">
               </label>
-              <label class="cfw-label"><span data-i18n="WALLPAPER_FILE"></span>
+              <label class="cfw-label"><span><TMPL_VAR THEMES.WALLPAPER_FILE ESCAPE=HTML></span>
                 <input id="wallpaperFile" class="cfw-file-native" type="file" accept="image/*" data-role="none">
                 <span class="cfw-file-picker">
-                  <button id="wallpaperFileButton" class="lb-btn cfw-file-button" type="button" data-i18n="WALLPAPER_CHOOSE_FILE"></button>
-                  <span id="wallpaperFileName" class="cfw-file-name" data-i18n="WALLPAPER_NO_FILE"></span>
+                  <button id="wallpaperFileButton" class="lb-btn cfw-file-button" type="button"><TMPL_VAR THEMES.WALLPAPER_CHOOSE_FILE ESCAPE=HTML></button>
+                  <span id="wallpaperFileName" class="cfw-file-name"><TMPL_VAR THEMES.WALLPAPER_NO_FILE ESCAPE=HTML></span>
                 </span>
               </label>
-              <label class="cfw-label"><span data-i18n="WALLPAPER_BRIGHTNESS"></span>
+              <label class="cfw-label"><span><TMPL_VAR THEMES.WALLPAPER_BRIGHTNESS ESCAPE=HTML></span>
                 <input id="wallpaperBrightness" type="range" min="0" max="150" value="100" data-role="none">
                 <span id="wallpaperBrightnessValue" class="cfw-small-value">100%</span>
               </label>
-              <label class="cfw-label"><span data-i18n="WALLPAPER_OPACITY"></span>
+              <label class="cfw-label"><span><TMPL_VAR THEMES.WALLPAPER_OPACITY ESCAPE=HTML></span>
                 <input id="wallpaperOpacity" type="range" min="0" max="100" value="100" data-role="none">
                 <span id="wallpaperOpacityValue" class="cfw-small-value">100%</span>
               </label>
@@ -146,24 +153,24 @@
         </section>
 
         <section class="cfw-panel cfw-import-panel" hidden>
-          <h2 data-i18n="IMPORT_TITLE"></h2>
+          <h2><TMPL_VAR THEMES.IMPORT_TITLE ESCAPE=HTML></h2>
           <input id="cssImport" class="cfw-file-native" type="file" accept=".css,text/css" data-role="none">
           <span class="cfw-file-picker">
-            <button id="cssImportButton" class="lb-btn cfw-file-button" type="button" data-i18n="WALLPAPER_CHOOSE_FILE"></button>
-            <span id="cssImportFileName" class="cfw-file-name" data-i18n="WALLPAPER_NO_FILE"></span>
+            <button id="cssImportButton" class="lb-btn cfw-file-button" type="button"><TMPL_VAR THEMES.WALLPAPER_CHOOSE_FILE ESCAPE=HTML></button>
+            <span id="cssImportFileName" class="cfw-file-name"><TMPL_VAR THEMES.WALLPAPER_NO_FILE ESCAPE=HTML></span>
           </span>
-          <p class="cfw-hint" data-i18n="IMPORT_HINT"></p>
+          <p class="cfw-hint"><TMPL_VAR THEMES.IMPORT_HINT ESCAPE=HTML></p>
           <div id="importSummary" class="cfw-status cfw-import-summary" hidden></div>
           <details class="cfw-advanced">
-            <summary data-i18n="IMPORT_SHOW_CUSTOM_CSS"></summary>
-            <textarea id="customCss" rows="8" spellcheck="false" data-role="none" data-i18n="CUSTOM_CSS_DEFAULT_TEXT"></textarea>
+            <summary><TMPL_VAR THEMES.IMPORT_SHOW_CUSTOM_CSS ESCAPE=HTML></summary>
+            <textarea id="customCss" rows="8" spellcheck="false" data-role="none"><TMPL_VAR THEMES.CUSTOM_CSS_DEFAULT_TEXT ESCAPE=HTML></textarea>
           </details>
         </section>
       </div>
 
       <div class="cfw-left-secondary-stack">
         <section class="cfw-panel cfw-palette-panel">
-          <h2 data-i18n="PALETTE_TITLE"></h2>
+          <h2><TMPL_VAR THEMES.PALETTE_TITLE ESCAPE=HTML></h2>
           <div id="paletteGrid" class="cfw-palette-grid"></div>
         </section>
       </div>
@@ -172,68 +179,68 @@
     <main class="cfw-right cfw-panel">
       <div class="cfw-preview-head">
         <div>
-          <h2 data-i18n="PREVIEW_TITLE"></h2>
-          <p id="previewWorkHint" class="cfw-preview-work-hint" data-i18n="PREVIEW_WORK_HINT"></p>
-          <p class="cfw-preview-breadcrumb"><strong id="previewCaption" data-i18n="PREVIEW_CAPTION"></strong></p>
+          <h2><TMPL_VAR THEMES.PREVIEW_TITLE ESCAPE=HTML></h2>
+          <p id="previewWorkHint" class="cfw-preview-work-hint"><TMPL_VAR THEMES.PREVIEW_WORK_HINT ESCAPE=HTML></p>
+          <p class="cfw-preview-breadcrumb"><strong id="previewCaption"><TMPL_VAR THEMES.PREVIEW_CAPTION ESCAPE=HTML></strong></p>
         </div>
-        <div class="cfw-token-pill"><strong id="mappedTokenCount">0</strong> <span data-i18n="PREVIEW_INTERNAL_TOKENS"></span></div>
+        <div class="cfw-token-pill"><strong id="mappedTokenCount">0</strong> <span><TMPL_VAR THEMES.PREVIEW_INTERNAL_TOKENS ESCAPE=HTML></span></div>
       </div>
 
-      <div id="previewRoot" class="cfw-preview theme-user-demo" data-cfw-area="Background" data-cfw-element="System Hintergrund" data-cfw-group="Grundfarbe" data-i18n-attr="title:PREVIEW_EDIT_BACKGROUND">
+      <div id="previewRoot" class="cfw-preview theme-user-demo" data-cfw-area="Background" data-cfw-element="System Hintergrund" data-cfw-group="Grundfarbe" title="<TMPL_VAR THEMES.PREVIEW_EDIT_BACKGROUND ESCAPE=HTML>">
         <div id="liquidGlassWallpaperPreview" class="cfw-liquid-wallpaper-preview" aria-hidden="true"></div>
 
-        <button id="previewWallpaperShortcut" class="cfw-preview-wallpaper-shortcut" type="button" data-role="none" data-i18n-attr="aria-label:WALLPAPER_SHORTCUT_ARIA;title:WALLPAPER_SHORTCUT_TITLE">
+        <button id="previewWallpaperShortcut" class="cfw-preview-wallpaper-shortcut" type="button" data-role="none" aria-label="<TMPL_VAR THEMES.WALLPAPER_SHORTCUT_ARIA ESCAPE=HTML>" title="<TMPL_VAR THEMES.WALLPAPER_SHORTCUT_TITLE ESCAPE=HTML>">
           <span class="cfw-preview-wallpaper-shortcut-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 5.5h16v13H4zM7 15l3.2-3.5 2.6 2.7 2.2-2.2 2 3M8.2 9.2h.01"/></svg>
           </span>
-          <span data-i18n="WALLPAPER_SHORTCUT_LABEL"></span>
+          <span><TMPL_VAR THEMES.WALLPAPER_SHORTCUT_LABEL ESCAPE=HTML></span>
         </button>
 
         <div class="cfw-preview-wallpaper-watermark" aria-hidden="true">
           <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 5.5h16v13H4zM7 15l3.2-3.5 2.6 2.7 2.2-2.2 2 3M8.2 9.2h.01"/></svg>
         </div>
         <div class="cfw-app-preview">
-          <aside class="cfw-app-sidebar" data-cfw-area="Layout" data-cfw-element="Sidebar" data-cfw-group="Grundfarbe" data-i18n-attr="title:PREVIEW_EDIT_SIDEBAR">
+          <aside class="cfw-app-sidebar" data-cfw-area="Layout" data-cfw-element="Sidebar" data-cfw-group="Grundfarbe" title="<TMPL_VAR THEMES.PREVIEW_EDIT_SIDEBAR ESCAPE=HTML>">
             <div class="cfw-logo-dot"></div>
-            <div class="cfw-nav-item active" data-cfw-area="Layout" data-cfw-element="Sidebar Einträge" data-cfw-group="Buttonfarbe" data-i18n-attr="title:PREVIEW_EDIT_SIDEBAR" data-i18n="PREVIEW_NAV_DASHBOARD"></div>
-            <div class="cfw-nav-item" data-cfw-area="Layout" data-cfw-element="Sidebar Einträge" data-cfw-group="Textfarbe" data-i18n-attr="title:PREVIEW_EDIT_SIDEBAR" data-i18n="PREVIEW_NAV_SETTINGS"></div>
-            <div class="cfw-nav-item" data-cfw-area="Layout" data-cfw-element="Sidebar Einträge" data-cfw-group="Textfarbe" data-i18n-attr="title:PREVIEW_EDIT_SIDEBAR" data-i18n="PREVIEW_NAV_LOGFILES"></div>
+            <div class="cfw-nav-item active" data-cfw-area="Layout" data-cfw-element="Sidebar Einträge" data-cfw-group="Buttonfarbe" title="<TMPL_VAR THEMES.PREVIEW_EDIT_SIDEBAR ESCAPE=HTML>"><TMPL_VAR THEMES.PREVIEW_NAV_DASHBOARD ESCAPE=HTML></div>
+            <div class="cfw-nav-item" data-cfw-area="Layout" data-cfw-element="Sidebar Einträge" data-cfw-group="Textfarbe" title="<TMPL_VAR THEMES.PREVIEW_EDIT_SIDEBAR ESCAPE=HTML>"><TMPL_VAR THEMES.PREVIEW_NAV_SETTINGS ESCAPE=HTML></div>
+            <div class="cfw-nav-item" data-cfw-area="Layout" data-cfw-element="Sidebar Einträge" data-cfw-group="Textfarbe" title="<TMPL_VAR THEMES.PREVIEW_EDIT_SIDEBAR ESCAPE=HTML>"><TMPL_VAR THEMES.PREVIEW_NAV_LOGFILES ESCAPE=HTML></div>
           </aside>
-          <main class="cfw-app-main" data-cfw-area="Background" data-cfw-element="System Hintergrund" data-cfw-group="Grundfarbe" data-i18n-attr="title:PREVIEW_EDIT_BACKGROUND">
+          <main class="cfw-app-main" data-cfw-area="Background" data-cfw-element="System Hintergrund" data-cfw-group="Grundfarbe" title="<TMPL_VAR THEMES.PREVIEW_EDIT_BACKGROUND ESCAPE=HTML>">
             <header class="cfw-app-header">
               <strong>LoxBerry</strong>
-              <div class="cfw-header-actions" data-cfw-area="Buttons" data-cfw-element="Header Buttons" data-cfw-group="Grundfarbe" data-i18n-attr="title:PREVIEW_EDIT_HEADER_BUTTONS"><button class="lb-button cfw-mini-btn cfw-header-btn" data-role="none">⌂</button><button class="lb-button cfw-mini-btn cfw-header-btn" data-role="none">?</button><button class="lb-button cfw-mini-btn cfw-header-btn" data-role="none">×</button><button class="lb-button cfw-mini-btn cfw-header-btn" data-role="none">🔔</button></div>
+              <div class="cfw-header-actions" data-cfw-area="Buttons" data-cfw-element="Header Buttons" data-cfw-group="Grundfarbe" title="<TMPL_VAR THEMES.PREVIEW_EDIT_HEADER_BUTTONS ESCAPE=HTML>"><button class="lb-button cfw-mini-btn cfw-header-btn" data-role="none">⌂</button><button class="lb-button cfw-mini-btn cfw-header-btn" data-role="none">?</button><button class="lb-button cfw-mini-btn cfw-header-btn" data-role="none">×</button><button class="lb-button cfw-mini-btn cfw-header-btn" data-role="none">🔔</button></div>
             </header>
 
             <section class="lb-card cfw-hero-card">
-              <h3 data-i18n="PREVIEW_CARD_TITLE"></h3>
-              <p data-i18n="PREVIEW_CARD_TEXT"></p>
+              <h3><TMPL_VAR THEMES.PREVIEW_CARD_TITLE ESCAPE=HTML></h3>
+              <p><TMPL_VAR THEMES.PREVIEW_CARD_TEXT ESCAPE=HTML></p>
               <div class="cfw-inline-controls">
-                <input class="lb-input" data-i18n-attr="value:PREVIEW_FORM_INPUT_TEXT;title:PREVIEW_EDIT_INPUT_TEXT" data-role="none" data-cfw-area="Input" data-cfw-element="Input Text" data-cfw-group="Grundfarbe" >
-                <select class="lb-input" data-role="none" data-cfw-area="Selects" data-cfw-element="Standard Select" data-cfw-group="Grundfarbe" data-i18n-attr="title:PREVIEW_EDIT_SELECT"><option data-i18n="PREVIEW_FORM_SELECT"></option><option data-i18n="PREVIEW_FORM_OPTION"></option></select>
-                <button class="lb-button" data-role="none" data-cfw-area="Buttons" data-cfw-element="Standard Button" data-cfw-group="Grundfarbe" data-i18n-attr="title:PREVIEW_EDIT_BUTTON" data-i18n="PREVIEW_FORM_BUTTON"></button>
-                <button class="lb-button lb-button-active" data-role="none" data-cfw-area="Buttons" data-cfw-element="Active Button" data-cfw-group="Grundfarbe" data-i18n-attr="title:PREVIEW_EDIT_ACTIVE_BUTTON" data-i18n="PREVIEW_FORM_ACTIVE"></button>
-              <div class="lb-btn-group cfw-preview-btn-group" data-role="none" data-cfw-area="Buttons" data-cfw-element="Button Gruppe" data-cfw-group="Rahmen" data-i18n-attr="title:PREVIEW_EDIT_BUTTON_GROUP"><button type="button" class="is-active active lb-active" aria-pressed="true" data-role="none" data-cfw-area="Buttons" data-cfw-element="Button Gruppe" data-cfw-group="Active" data-i18n="MAIN_COMMON_YES"></button><button type="button" data-role="none" data-cfw-area="Buttons" data-cfw-element="Button Gruppe" data-cfw-group="Grundfarbe" data-i18n="MAIN_COMMON_NO"></button><button type="button" data-role="none" data-cfw-area="Buttons" data-cfw-element="Button Gruppe" data-cfw-group="Grundfarbe" data-i18n="MAIN_COMMON_AUTO"></button></div></div>
+                <input class="lb-input" data-role="none" data-cfw-area="Input" data-cfw-element="Input Text" data-cfw-group="Grundfarbe"  value="<TMPL_VAR THEMES.PREVIEW_FORM_INPUT_TEXT ESCAPE=HTML>" title="<TMPL_VAR THEMES.PREVIEW_EDIT_INPUT_TEXT ESCAPE=HTML>">
+                <select class="lb-input" data-role="none" data-cfw-area="Selects" data-cfw-element="Standard Select" data-cfw-group="Grundfarbe" title="<TMPL_VAR THEMES.PREVIEW_EDIT_SELECT ESCAPE=HTML>"><option><TMPL_VAR THEMES.PREVIEW_FORM_SELECT ESCAPE=HTML></option><option><TMPL_VAR THEMES.PREVIEW_FORM_OPTION ESCAPE=HTML></option></select>
+                <button class="lb-button" data-role="none" data-cfw-area="Buttons" data-cfw-element="Standard Button" data-cfw-group="Grundfarbe" title="<TMPL_VAR THEMES.PREVIEW_EDIT_BUTTON ESCAPE=HTML>"><TMPL_VAR THEMES.PREVIEW_FORM_BUTTON ESCAPE=HTML></button>
+                <button class="lb-button lb-button-active" data-role="none" data-cfw-area="Buttons" data-cfw-element="Active Button" data-cfw-group="Grundfarbe" title="<TMPL_VAR THEMES.PREVIEW_EDIT_ACTIVE_BUTTON ESCAPE=HTML>"><TMPL_VAR THEMES.PREVIEW_FORM_ACTIVE ESCAPE=HTML></button>
+              <div class="lb-btn-group cfw-preview-btn-group" data-role="none" data-cfw-area="Buttons" data-cfw-element="Button Gruppe" data-cfw-group="Rahmen" title="<TMPL_VAR THEMES.PREVIEW_EDIT_BUTTON_GROUP ESCAPE=HTML>"><button type="button" class="is-active active lb-active" aria-pressed="true" data-role="none" data-cfw-area="Buttons" data-cfw-element="Button Gruppe" data-cfw-group="Active"><TMPL_VAR THEMES.MAIN_COMMON_YES ESCAPE=HTML></button><button type="button" data-role="none" data-cfw-area="Buttons" data-cfw-element="Button Gruppe" data-cfw-group="Grundfarbe"><TMPL_VAR THEMES.MAIN_COMMON_NO ESCAPE=HTML></button><button type="button" data-role="none" data-cfw-area="Buttons" data-cfw-element="Button Gruppe" data-cfw-group="Grundfarbe"><TMPL_VAR THEMES.MAIN_COMMON_AUTO ESCAPE=HTML></button></div></div>
             </section>
 
             <section class="lb-card cfw-form-card">
-              <h3 data-i18n="PREVIEW_FORMS_TITLE"></h3>
+              <h3><TMPL_VAR THEMES.PREVIEW_FORMS_TITLE ESCAPE=HTML></h3>
               <div class="cfw-form-grid">
-                <label data-cfw-area="Input" data-cfw-element="Input Text" data-cfw-group="Textfarbe" data-i18n-attr="title:PREVIEW_EDIT_INPUT"><span data-i18n="PREVIEW_FORMS_INPUT"></span> <input class="lb-input" data-i18n-attr="value:PREVIEW_FORMS_TEXT_VALUE" data-role="none"></label>
-                <label data-cfw-area="Dropdowns" data-cfw-element="Dropdown Menü" data-cfw-group="Grundfarbe" data-i18n-attr="title:PREVIEW_EDIT_DROPDOWN"><span data-i18n="PREVIEW_FORMS_DROPDOWN"></span> <select class="lb-input" data-role="none"><option data-i18n="PREVIEW_FORMS_DROPDOWN"></option></select></label>
-                <label data-cfw-area="Input" data-cfw-element="Textarea" data-cfw-group="Grundfarbe" data-i18n-attr="title:PREVIEW_EDIT_TEXTAREA"><span data-i18n="PREVIEW_FORMS_TEXTAREA"></span> <textarea class="lb-input" rows="2" data-role="none" data-i18n="PREVIEW_FORMS_TEXTAREA"></textarea></label>
-                <label data-cfw-area="Slider" data-cfw-element="Standard Slider" data-cfw-group="Grundfarbe" data-i18n-attr="title:PREVIEW_EDIT_SLIDER"><span data-i18n="PREVIEW_FORMS_SLIDER"></span> <input class="cfw-range" type="range" value="60" data-role="none"></label>
-                <label class="cfw-check" data-cfw-area="Checkboxen" data-cfw-element="Standard Checkbox" data-cfw-group="Active" data-i18n-attr="title:PREVIEW_EDIT_CHECKBOX"><input type="checkbox" checked> <span data-i18n="PREVIEW_FORMS_CHECKBOX"></span></label>
-                <label class="cfw-check" data-cfw-area="Radio" data-cfw-element="Standard Radio" data-cfw-group="Active" data-i18n-attr="title:PREVIEW_EDIT_RADIO"><input type="radio" checked> <span data-i18n="PREVIEW_FORMS_RADIO"></span></label>
-                <label class="cfw-switch-row" data-cfw-area="Toggle" data-cfw-element="Standard Toggle" data-cfw-group="Active" data-i18n-attr="title:PREVIEW_EDIT_TOGGLE"><span data-i18n="PREVIEW_FORMS_TOGGLE"></span> <span class="cfw-toggle-demo-pair"><span class="cfw-switch" title="" data-i18n-attr="title:PREVIEW_TOGGLE_OFF_TITLE"><input type="checkbox"><span></span></span><span class="cfw-switch" title="" data-i18n-attr="title:PREVIEW_TOGGLE_ON_TITLE"><input type="checkbox" checked><span></span></span></span></label>
+                <label data-cfw-area="Input" data-cfw-element="Input Text" data-cfw-group="Textfarbe" title="<TMPL_VAR THEMES.PREVIEW_EDIT_INPUT ESCAPE=HTML>"><span><TMPL_VAR THEMES.PREVIEW_FORMS_INPUT ESCAPE=HTML></span> <input class="lb-input" data-role="none" value="<TMPL_VAR THEMES.PREVIEW_FORMS_TEXT_VALUE ESCAPE=HTML>"></label>
+                <label data-cfw-area="Dropdowns" data-cfw-element="Dropdown Menü" data-cfw-group="Grundfarbe" title="<TMPL_VAR THEMES.PREVIEW_EDIT_DROPDOWN ESCAPE=HTML>"><span><TMPL_VAR THEMES.PREVIEW_FORMS_DROPDOWN ESCAPE=HTML></span> <select class="lb-input" data-role="none"><option><TMPL_VAR THEMES.PREVIEW_FORMS_DROPDOWN ESCAPE=HTML></option></select></label>
+                <label data-cfw-area="Input" data-cfw-element="Textarea" data-cfw-group="Grundfarbe" title="<TMPL_VAR THEMES.PREVIEW_EDIT_TEXTAREA ESCAPE=HTML>"><span><TMPL_VAR THEMES.PREVIEW_FORMS_TEXTAREA ESCAPE=HTML></span> <textarea class="lb-input" rows="2" data-role="none"><TMPL_VAR THEMES.PREVIEW_FORMS_TEXTAREA ESCAPE=HTML></textarea></label>
+                <label data-cfw-area="Slider" data-cfw-element="Standard Slider" data-cfw-group="Grundfarbe" title="<TMPL_VAR THEMES.PREVIEW_EDIT_SLIDER ESCAPE=HTML>"><span><TMPL_VAR THEMES.PREVIEW_FORMS_SLIDER ESCAPE=HTML></span> <input class="cfw-range" type="range" value="60" data-role="none"></label>
+                <label class="cfw-check" data-cfw-area="Checkboxen" data-cfw-element="Standard Checkbox" data-cfw-group="Active" title="<TMPL_VAR THEMES.PREVIEW_EDIT_CHECKBOX ESCAPE=HTML>"><input type="checkbox" checked> <span><TMPL_VAR THEMES.PREVIEW_FORMS_CHECKBOX ESCAPE=HTML></span></label>
+                <label class="cfw-check" data-cfw-area="Radio" data-cfw-element="Standard Radio" data-cfw-group="Active" title="<TMPL_VAR THEMES.PREVIEW_EDIT_RADIO ESCAPE=HTML>"><input type="radio" checked> <span><TMPL_VAR THEMES.PREVIEW_FORMS_RADIO ESCAPE=HTML></span></label>
+                <label class="cfw-switch-row" data-cfw-area="Toggle" data-cfw-element="Standard Toggle" data-cfw-group="Active" title="<TMPL_VAR THEMES.PREVIEW_EDIT_TOGGLE ESCAPE=HTML>"><span><TMPL_VAR THEMES.PREVIEW_FORMS_TOGGLE ESCAPE=HTML></span> <span class="cfw-toggle-demo-pair"><span class="cfw-switch" title="<TMPL_VAR THEMES.PREVIEW_TOGGLE_OFF_TITLE ESCAPE=HTML>"><input type="checkbox"><span></span></span><span class="cfw-switch" title="<TMPL_VAR THEMES.PREVIEW_TOGGLE_ON_TITLE ESCAPE=HTML>"><input type="checkbox" checked><span></span></span></span></label>
               </div>
             </section>
-            <table class="lb-table cfw-preview-table" data-cfw-area="tabellen" data-cfw-element="Standard Tabelle" data-cfw-group="Grundfarbe" data-i18n-attr="title:PREVIEW_EDIT_TABLE">
-              <thead data-cfw-area="tabellen" data-cfw-element="Standard Tabelle" data-cfw-group="Header" data-i18n-attr="title:PREVIEW_EDIT_TABLE"><tr><th data-i18n="PREVIEW_TABLE_NAME"></th><th data-i18n="PREVIEW_TABLE_TYPE"></th><th data-i18n="PREVIEW_TABLE_STATUS"></th><th data-i18n="PREVIEW_TABLE_ACTION"></th></tr></thead>
+            <table class="lb-table cfw-preview-table" data-cfw-area="tabellen" data-cfw-element="Standard Tabelle" data-cfw-group="Grundfarbe" title="<TMPL_VAR THEMES.PREVIEW_EDIT_TABLE ESCAPE=HTML>">
+              <thead data-cfw-area="tabellen" data-cfw-element="Standard Tabelle" data-cfw-group="Header" title="<TMPL_VAR THEMES.PREVIEW_EDIT_TABLE ESCAPE=HTML>"><tr><th><TMPL_VAR THEMES.PREVIEW_TABLE_NAME ESCAPE=HTML></th><th><TMPL_VAR THEMES.PREVIEW_TABLE_TYPE ESCAPE=HTML></th><th><TMPL_VAR THEMES.PREVIEW_TABLE_STATUS ESCAPE=HTML></th><th><TMPL_VAR THEMES.PREVIEW_TABLE_ACTION ESCAPE=HTML></th></tr></thead>
               <tbody>
-                <tr><td data-i18n="PREVIEW_TABLE_LIVING_ROOM"></td><td data-i18n="PREVIEW_TABLE_STANDARD"></td><td><span class="cfw-badge" data-i18n="PREVIEW_TABLE_ONLINE"></span></td><td><select class="lb-input" data-role="none"><option data-i18n="PREVIEW_TABLE_SELECTION"></option></select></td></tr>
-                <tr><td data-i18n="PREVIEW_TABLE_KITCHEN"></td><td data-i18n="PREVIEW_TABLE_COMPACT"></td><td data-i18n="PREVIEW_TABLE_STANDBY"></td><td><button class="lb-button" data-role="none" data-i18n="MAIN_BUTTONS_TEST"></button></td></tr>
-                <tr class="cfw-table-hover-demo" data-cfw-area="tabellen" data-cfw-element="Standard Tabelle" data-cfw-group="Hover" data-i18n-attr="title:PREVIEW_EDIT_TABLE"><td data-i18n="PREVIEW_TABLE_BATH"></td><td data-i18n="PREVIEW_TABLE_HOVER"></td><td data-i18n="PREVIEW_TABLE_OFFLINE"></td><td><input class="lb-input" data-i18n-attr="value:PREVIEW_TABLE_VALUE" data-role="none"></td></tr>
+                <tr><td><TMPL_VAR THEMES.PREVIEW_TABLE_LIVING_ROOM ESCAPE=HTML></td><td><TMPL_VAR THEMES.PREVIEW_TABLE_STANDARD ESCAPE=HTML></td><td><span class="cfw-badge"><TMPL_VAR THEMES.PREVIEW_TABLE_ONLINE ESCAPE=HTML></span></td><td><select class="lb-input" data-role="none"><option><TMPL_VAR THEMES.PREVIEW_TABLE_SELECTION ESCAPE=HTML></option></select></td></tr>
+                <tr><td><TMPL_VAR THEMES.PREVIEW_TABLE_KITCHEN ESCAPE=HTML></td><td><TMPL_VAR THEMES.PREVIEW_TABLE_COMPACT ESCAPE=HTML></td><td><TMPL_VAR THEMES.PREVIEW_TABLE_STANDBY ESCAPE=HTML></td><td><button class="lb-button" data-role="none"><TMPL_VAR THEMES.MAIN_BUTTONS_TEST ESCAPE=HTML></button></td></tr>
+                <tr class="cfw-table-hover-demo" data-cfw-area="tabellen" data-cfw-element="Standard Tabelle" data-cfw-group="Hover" title="<TMPL_VAR THEMES.PREVIEW_EDIT_TABLE ESCAPE=HTML>"><td><TMPL_VAR THEMES.PREVIEW_TABLE_BATH ESCAPE=HTML></td><td><TMPL_VAR THEMES.PREVIEW_TABLE_HOVER ESCAPE=HTML></td><td><TMPL_VAR THEMES.PREVIEW_TABLE_OFFLINE ESCAPE=HTML></td><td><input class="lb-input" data-role="none" value="<TMPL_VAR THEMES.PREVIEW_TABLE_VALUE ESCAPE=HTML>"></td></tr>
               </tbody>
             </table>
           </main>
@@ -245,22 +252,22 @@
 
   <section id="studioStatusBar" class="cfw-panel cfw-main-status cfw-status-window" role="status" aria-live="polite" style="display:block;position:relative;float:none;clear:both;width:50vw;max-width:50vw;min-width:0;margin:2cm auto 0 auto;box-sizing:border-box;">
     <div class="cfw-status-table">
-      <div class="cfw-status-label" data-i18n="MAIN_STATUS_TITLE"></div>
+      <div class="cfw-status-label"><TMPL_VAR THEMES.MAIN_STATUS_TITLE ESCAPE=HTML></div>
       <div id="status" class="cfw-status" aria-live="polite"></div>
     </div>
   </section>
   </section>
 
   <section id="cfwTabPreview" class="cfw-tab-panel cfw-embedded-panel" hidden>
-    <iframe id="cfwPreviewFrame" class="cfw-embedded-frame" src="/admin/system/themes/preview.cgi?page=preview" title="" data-i18n-attr="title:TABS_PREVIEW"></iframe>
+    <iframe id="cfwPreviewFrame" class="cfw-embedded-frame" src="/admin/system/themes/preview.cgi?page=preview&amp;lang=<TMPL_VAR LBLANG ESCAPE=HTML>" title="<TMPL_VAR THEMES.TABS_PREVIEW ESCAPE=HTML>"></iframe>
   </section>
 
   <section id="cfwTabWiki" class="cfw-tab-panel cfw-wiki-panel" hidden>
     <div class="cfw-wiki-hero cfw-panel">
       <div class="cfw-wiki-hero-copy">
-        <span class="cfw-wiki-eyebrow" data-i18n="WIKI_EYEBROW"></span>
-        <h2 data-i18n="WIKI_TITLE"></h2>
-        <p data-i18n="WIKI_INTRO"></p>
+        <span class="cfw-wiki-eyebrow"><TMPL_VAR THEMES.WIKI_EYEBROW ESCAPE=HTML></span>
+        <h2><TMPL_VAR THEMES.WIKI_TITLE ESCAPE=HTML></h2>
+        <p><TMPL_VAR THEMES.WIKI_INTRO ESCAPE=HTML></p>
       </div>
       <div class="cfw-wiki-hero-symbol" aria-hidden="true">
         <svg viewBox="0 0 64 64" focusable="false">
@@ -270,63 +277,62 @@
       </div>
     </div>
 
-    <nav class="cfw-wiki-nav cfw-panel" aria-label="" data-i18n-attr="aria-label:WIKI_NAVIGATION_ARIA">
-      <a href="#wiki-new-theme" data-i18n="WIKI_NAV_NEW_THEME"></a>
-      <a href="#wiki-edit" data-i18n="WIKI_NAV_EDIT"></a>
-      <a href="#wiki-wallpaper" data-i18n="WIKI_NAV_WALLPAPER"></a>
-      <a href="#wiki-save" data-i18n="WIKI_NAV_SAVE"></a>
-      <a href="#wiki-custom-css" data-i18n="WIKI_NAV_CUSTOM_CSS"></a>
-      <a href="#wiki-faq" data-i18n="WIKI_NAV_FAQ"></a>
+    <nav class="cfw-wiki-nav cfw-panel" aria-label="<TMPL_VAR THEMES.WIKI_NAVIGATION_ARIA ESCAPE=HTML>">
+      <a href="#wiki-new-theme"><TMPL_VAR THEMES.WIKI_NAV_NEW_THEME ESCAPE=HTML></a>
+      <a href="#wiki-edit"><TMPL_VAR THEMES.WIKI_NAV_EDIT ESCAPE=HTML></a>
+      <a href="#wiki-wallpaper"><TMPL_VAR THEMES.WIKI_NAV_WALLPAPER ESCAPE=HTML></a>
+      <a href="#wiki-save"><TMPL_VAR THEMES.WIKI_NAV_SAVE ESCAPE=HTML></a>
+      <a href="#wiki-faq"><TMPL_VAR THEMES.WIKI_NAV_FAQ ESCAPE=HTML></a>
     </nav>
 
     <div class="cfw-wiki-grid">
       <article id="wiki-new-theme" class="cfw-wiki-card cfw-panel">
         <div class="cfw-wiki-card-number">1</div>
         <div class="cfw-wiki-card-content">
-          <h3 data-i18n="WIKI_NEW_THEME_TITLE"></h3>
-          <p data-i18n="WIKI_NEW_THEME_INTRO"></p>
+          <h3><TMPL_VAR THEMES.WIKI_NEW_THEME_TITLE ESCAPE=HTML></h3>
+          <p><TMPL_VAR THEMES.WIKI_NEW_THEME_INTRO ESCAPE=HTML></p>
           <ol class="cfw-wiki-steps">
-            <li data-i18n-html="WIKI_NEW_THEME_STEP1"></li>
-            <li data-i18n-html="WIKI_NEW_THEME_STEP2"></li>
-            <li data-i18n-html="WIKI_NEW_THEME_STEP3"></li>
-            <li data-i18n-html="WIKI_NEW_THEME_STEP4"></li>
-            <li data-i18n-html="WIKI_NEW_THEME_STEP5"></li>
+            <li><TMPL_VAR THEMES.WIKI_NEW_THEME_STEP1 ESCAPE=NONE></li>
+            <li><TMPL_VAR THEMES.WIKI_NEW_THEME_STEP2 ESCAPE=NONE></li>
+            <li><TMPL_VAR THEMES.WIKI_NEW_THEME_STEP3 ESCAPE=NONE></li>
+            <li><TMPL_VAR THEMES.WIKI_NEW_THEME_STEP4 ESCAPE=NONE></li>
+            <li><TMPL_VAR THEMES.WIKI_NEW_THEME_STEP5 ESCAPE=NONE></li>
           </ol>
-          <div class="cfw-wiki-tip"><strong data-i18n="WIKI_TIP_LABEL"></strong> <span data-i18n="WIKI_NEW_THEME_TIP"></span></div>
+          <div class="cfw-wiki-tip"><strong><TMPL_VAR THEMES.WIKI_TIP_LABEL ESCAPE=HTML></strong> <span><TMPL_VAR THEMES.WIKI_NEW_THEME_TIP ESCAPE=HTML></span></div>
         </div>
       </article>
 
       <article id="wiki-edit" class="cfw-wiki-card cfw-panel">
         <div class="cfw-wiki-card-number">2</div>
         <div class="cfw-wiki-card-content">
-          <h3 data-i18n="WIKI_EDIT_TITLE"></h3>
-          <p data-i18n="WIKI_EDIT_INTRO"></p>
+          <h3><TMPL_VAR THEMES.WIKI_EDIT_TITLE ESCAPE=HTML></h3>
+          <p><TMPL_VAR THEMES.WIKI_EDIT_INTRO ESCAPE=HTML></p>
           <ol class="cfw-wiki-steps">
-            <li data-i18n-html="WIKI_EDIT_STEP1"></li>
-            <li data-i18n-html="WIKI_EDIT_STEP2"></li>
-            <li data-i18n-html="WIKI_EDIT_STEP3"></li>
-            <li data-i18n-html="WIKI_EDIT_STEP4"></li>
+            <li><TMPL_VAR THEMES.WIKI_EDIT_STEP1 ESCAPE=NONE></li>
+            <li><TMPL_VAR THEMES.WIKI_EDIT_STEP2 ESCAPE=NONE></li>
+            <li><TMPL_VAR THEMES.WIKI_EDIT_STEP3 ESCAPE=NONE></li>
+            <li><TMPL_VAR THEMES.WIKI_EDIT_STEP4 ESCAPE=NONE></li>
           </ol>
           <div class="cfw-wiki-property-list">
-            <span data-i18n="WIKI_EDIT_COLOR"></span>
-            <span data-i18n="WIKI_EDIT_TEXT"></span>
-            <span data-i18n="WIKI_EDIT_BORDER"></span>
-            <span data-i18n="WIKI_EDIT_HOVER"></span>
-            <span data-i18n="WIKI_EDIT_RADIUS"></span>
+            <span><TMPL_VAR THEMES.WIKI_EDIT_COLOR ESCAPE=HTML></span>
+            <span><TMPL_VAR THEMES.WIKI_EDIT_TEXT ESCAPE=HTML></span>
+            <span><TMPL_VAR THEMES.WIKI_EDIT_BORDER ESCAPE=HTML></span>
+            <span><TMPL_VAR THEMES.WIKI_EDIT_HOVER ESCAPE=HTML></span>
+            <span><TMPL_VAR THEMES.WIKI_EDIT_RADIUS ESCAPE=HTML></span>
           </div>
-          <div class="cfw-wiki-note" data-i18n="WIKI_EDIT_ADVANCED"></div>
+          <div class="cfw-wiki-note"><TMPL_VAR THEMES.WIKI_EDIT_ADVANCED ESCAPE=HTML></div>
         </div>
       </article>
 
       <article class="cfw-wiki-card cfw-panel">
         <div class="cfw-wiki-card-number">3</div>
         <div class="cfw-wiki-card-content">
-          <h3 data-i18n="WIKI_VALUES_TITLE"></h3>
+          <h3><TMPL_VAR THEMES.WIKI_VALUES_TITLE ESCAPE=HTML></h3>
           <ul class="cfw-wiki-checklist">
-            <li data-i18n="WIKI_VALUES_COLOR"></li>
-            <li data-i18n="WIKI_VALUES_RADIUS"></li>
-            <li data-i18n="WIKI_VALUES_BORDER"></li>
-            <li data-i18n="WIKI_VALUES_UNDO"></li>
+            <li><TMPL_VAR THEMES.WIKI_VALUES_COLOR ESCAPE=HTML></li>
+            <li><TMPL_VAR THEMES.WIKI_VALUES_RADIUS ESCAPE=HTML></li>
+            <li><TMPL_VAR THEMES.WIKI_VALUES_BORDER ESCAPE=HTML></li>
+            <li><TMPL_VAR THEMES.WIKI_VALUES_UNDO ESCAPE=HTML></li>
           </ul>
         </div>
       </article>
@@ -334,12 +340,12 @@
       <article id="wiki-wallpaper" class="cfw-wiki-card cfw-panel">
         <div class="cfw-wiki-card-number">4</div>
         <div class="cfw-wiki-card-content">
-          <h3 data-i18n="WIKI_WALLPAPER_TITLE"></h3>
+          <h3><TMPL_VAR THEMES.WIKI_WALLPAPER_TITLE ESCAPE=HTML></h3>
           <ol class="cfw-wiki-steps">
-            <li data-i18n-html="WIKI_WALLPAPER_STEP1"></li>
-            <li data-i18n-html="WIKI_WALLPAPER_STEP2"></li>
-            <li data-i18n-html="WIKI_WALLPAPER_STEP3"></li>
-            <li data-i18n-html="WIKI_WALLPAPER_STEP4"></li>
+            <li><TMPL_VAR THEMES.WIKI_WALLPAPER_STEP1 ESCAPE=NONE></li>
+            <li><TMPL_VAR THEMES.WIKI_WALLPAPER_STEP2 ESCAPE=NONE></li>
+            <li><TMPL_VAR THEMES.WIKI_WALLPAPER_STEP3 ESCAPE=NONE></li>
+            <li><TMPL_VAR THEMES.WIKI_WALLPAPER_STEP4 ESCAPE=NONE></li>
           </ol>
         </div>
       </article>
@@ -347,13 +353,13 @@
       <article id="wiki-save" class="cfw-wiki-card cfw-panel">
         <div class="cfw-wiki-card-number">5</div>
         <div class="cfw-wiki-card-content">
-          <h3 data-i18n="WIKI_SAVE_TITLE"></h3>
-          <p data-i18n="WIKI_SAVE_TEXT"></p>
+          <h3><TMPL_VAR THEMES.WIKI_SAVE_TITLE ESCAPE=HTML></h3>
+          <p><TMPL_VAR THEMES.WIKI_SAVE_TEXT ESCAPE=HTML></p>
           <ul class="cfw-wiki-checklist">
-            <li data-i18n="WIKI_SAVE_NAME"></li>
-            <li data-i18n="WIKI_SAVE_GENERATE"></li>
-            <li data-i18n="WIKI_SAVE_RELOAD"></li>
-            <li data-i18n="WIKI_SAVE_DELETE"></li>
+            <li><TMPL_VAR THEMES.WIKI_SAVE_NAME ESCAPE=HTML></li>
+            <li><TMPL_VAR THEMES.WIKI_SAVE_GENERATE ESCAPE=HTML></li>
+            <li><TMPL_VAR THEMES.WIKI_SAVE_RELOAD ESCAPE=HTML></li>
+            <li><TMPL_VAR THEMES.WIKI_SAVE_DELETE ESCAPE=HTML></li>
           </ul>
         </div>
       </article>
@@ -361,128 +367,56 @@
       <article class="cfw-wiki-card cfw-panel">
         <div class="cfw-wiki-card-number">6</div>
         <div class="cfw-wiki-card-content">
-          <h3 data-i18n="WIKI_PREVIEW_TITLE"></h3>
-          <p data-i18n="WIKI_PREVIEW_TEXT"></p>
-          <div class="cfw-wiki-tip"><strong data-i18n="WIKI_TIP_LABEL"></strong> <span data-i18n="WIKI_PREVIEW_TIP"></span></div>
+          <h3><TMPL_VAR THEMES.WIKI_PREVIEW_TITLE ESCAPE=HTML></h3>
+          <p><TMPL_VAR THEMES.WIKI_PREVIEW_TEXT ESCAPE=HTML></p>
+          <div class="cfw-wiki-tip"><strong><TMPL_VAR THEMES.WIKI_TIP_LABEL ESCAPE=HTML></strong> <span><TMPL_VAR THEMES.WIKI_PREVIEW_TIP ESCAPE=HTML></span></div>
         </div>
       </article>
 
       <section id="wiki-special-themes" class="cfw-wiki-special cfw-wiki-card-wide">
         <article class="cfw-wiki-special-card cfw-panel">
           <div class="cfw-wiki-special-icon" aria-hidden="true">◌</div>
-          <h3 data-i18n="WIKI_LIQUID_GLASS_TITLE"></h3>
-          <p data-i18n="WIKI_LIQUID_GLASS_TEXT"></p>
-          <p class="cfw-wiki-special-hint" data-i18n="WIKI_LIQUID_GLASS_HINT"></p>
+          <h3><TMPL_VAR THEMES.WIKI_LIQUID_GLASS_TITLE ESCAPE=HTML></h3>
+          <p><TMPL_VAR THEMES.WIKI_LIQUID_GLASS_TEXT ESCAPE=HTML></p>
+          <p class="cfw-wiki-special-hint"><TMPL_VAR THEMES.WIKI_LIQUID_GLASS_HINT ESCAPE=HTML></p>
         </article>
         <article class="cfw-wiki-special-card cfw-panel">
           <div class="cfw-wiki-special-icon cfw-wiki-special-icon-mac" aria-hidden="true">⌘</div>
-          <h3 data-i18n="WIKI_CLASSIC_MAC_TITLE"></h3>
-          <p data-i18n="WIKI_CLASSIC_MAC_TEXT"></p>
-          <p class="cfw-wiki-special-hint" data-i18n="WIKI_CLASSIC_MAC_HINT"></p>
+          <h3><TMPL_VAR THEMES.WIKI_CLASSIC_MAC_TITLE ESCAPE=HTML></h3>
+          <p><TMPL_VAR THEMES.WIKI_CLASSIC_MAC_TEXT ESCAPE=HTML></p>
+          <p class="cfw-wiki-special-hint"><TMPL_VAR THEMES.WIKI_CLASSIC_MAC_HINT ESCAPE=HTML></p>
         </article>
       </section>
-
-      <article id="wiki-custom-css" class="cfw-wiki-card cfw-wiki-card-wide cfw-wiki-contract cfw-wiki-contract-collapsible">
-        <details class="cfw-wiki-contract-details">
-          <summary class="cfw-wiki-contract-summary">
-            <span class="cfw-wiki-card-number">CSS</span>
-            <span data-i18n="WIKI_CUSTOM_CSS_TITLE"></span>
-          </summary>
-          <div class="cfw-wiki-card-content cfw-wiki-contract-content">
-            <p data-i18n="WIKI_CUSTOM_CSS_INTRO"></p>
-
-          <div class="cfw-wiki-contract-grid">
-            <section>
-              <h4 data-i18n="WIKI_CUSTOM_CSS_NAMING_TITLE"></h4>
-              <ul class="cfw-wiki-checklist">
-                <li data-i18n-html="WIKI_CUSTOM_CSS_NAMING_FILE"></li>
-                <li data-i18n-html="WIKI_CUSTOM_CSS_NAMING_ID"></li>
-                <li data-i18n="WIKI_CUSTOM_CSS_NAMING_CHARS"></li>
-              </ul>
-            </section>
-            <section>
-              <h4 data-i18n="WIKI_CUSTOM_CSS_HEADER_TITLE"></h4>
-              <ul class="cfw-wiki-checklist">
-                <li data-i18n="WIKI_CUSTOM_CSS_HEADER_INFO"></li>
-                <li data-i18n="WIKI_CUSTOM_CSS_HEADER_MARKER"></li>
-                <li data-i18n="WIKI_CUSTOM_CSS_HEADER_ENCODING"></li>
-              </ul>
-            </section>
-            <section>
-              <h4 data-i18n="WIKI_CUSTOM_CSS_STRUCTURE_TITLE"></h4>
-              <ul class="cfw-wiki-checklist">
-                <li data-i18n-html="WIKI_CUSTOM_CSS_STRUCTURE_SCOPE"></li>
-                <li data-i18n="WIKI_CUSTOM_CSS_STRUCTURE_TOKENS"></li>
-                <li data-i18n="WIKI_CUSTOM_CSS_STRUCTURE_GLOBAL"></li>
-                <li data-i18n="WIKI_CUSTOM_CSS_STRUCTURE_CONTRAST"></li>
-              </ul>
-            </section>
-            <section>
-              <h4 data-i18n="WIKI_CUSTOM_CSS_INSTALL_TITLE"></h4>
-              <ul class="cfw-wiki-checklist">
-                <li data-i18n-html="WIKI_CUSTOM_CSS_INSTALL_PATH"></li>
-                <li data-i18n="WIKI_CUSTOM_CSS_INSTALL_REFRESH"></li>
-                <li data-i18n="WIKI_CUSTOM_CSS_INSTALL_SELECT"></li>
-                <li data-i18n="WIKI_CUSTOM_CSS_INSTALL_JSON"></li>
-              </ul>
-            </section>
-          </div>
-
-          <div class="cfw-wiki-code-example">
-            <div class="cfw-wiki-code-title" data-i18n="WIKI_CUSTOM_CSS_EXAMPLE_TITLE"></div>
-            <pre><code>/*
- * LoxBerry CSS Framework User Theme
- * Theme: My Theme
- * Theme ID: user-example
- * Version: 1.0.0
- * Author: Your Name
- */
-body.theme-user-example,
-.theme-user-example {
-  --lb-bg: #101d2b;
-  --lb-text: #f8fafc;
-  --lb-primary: #166534;
-  --lb-primary-hover: #377b50;
-  --lb-border-color: #78a689;
-  --lb-card-bg: #122129;
-  --lb-btn-bg: #263b42;
-  --lb-btn-text: #f8fafc;
-  --lb-input-bg: #122129;
-  --lb-input-text: #f8fafc;
-  --lb-sidebar-bg: #05131b;
-  --lb-sidebar-text: #ffffff;
-}</code></pre>
-          </div>
-
-            <div class="cfw-wiki-tip"><strong data-i18n="WIKI_CUSTOM_CSS_CHECK_LABEL"></strong> <span data-i18n="WIKI_CUSTOM_CSS_CHECK_TEXT"></span></div>
-          </div>
-        </details>
-      </article>
 
       <article id="wiki-faq" class="cfw-wiki-card cfw-panel cfw-wiki-card-wide">
         <div class="cfw-wiki-card-number">?</div>
         <div class="cfw-wiki-card-content">
-          <h3 data-i18n="WIKI_FAQ_TITLE"></h3>
+          <h3><TMPL_VAR THEMES.WIKI_FAQ_TITLE ESCAPE=HTML></h3>
           <details>
-            <summary data-i18n="WIKI_FAQ_MULTIPLE_QUESTION"></summary>
-            <p data-i18n="WIKI_FAQ_MULTIPLE_ANSWER"></p>
+            <summary><TMPL_VAR THEMES.WIKI_FAQ_MULTIPLE_QUESTION ESCAPE=HTML></summary>
+            <p><TMPL_VAR THEMES.WIKI_FAQ_MULTIPLE_ANSWER ESCAPE=HTML></p>
           </details>
           <details>
-            <summary data-i18n="WIKI_FAQ_UNDO_QUESTION"></summary>
-            <p data-i18n="WIKI_FAQ_UNDO_ANSWER"></p>
+            <summary><TMPL_VAR THEMES.WIKI_FAQ_UNDO_QUESTION ESCAPE=HTML></summary>
+            <p><TMPL_VAR THEMES.WIKI_FAQ_UNDO_ANSWER ESCAPE=HTML></p>
           </details>
           <details>
-            <summary data-i18n="WIKI_FAQ_PROTECTED_QUESTION"></summary>
-            <p data-i18n="WIKI_FAQ_PROTECTED_ANSWER"></p>
+            <summary><TMPL_VAR THEMES.WIKI_FAQ_PROTECTED_QUESTION ESCAPE=HTML></summary>
+            <p><TMPL_VAR THEMES.WIKI_FAQ_PROTECTED_ANSWER ESCAPE=HTML></p>
           </details>
           <details>
-            <summary data-i18n="WIKI_FAQ_WALLPAPER_QUESTION"></summary>
-            <p data-i18n="WIKI_FAQ_WALLPAPER_ANSWER"></p>
+            <summary><TMPL_VAR THEMES.WIKI_FAQ_WALLPAPER_QUESTION ESCAPE=HTML></summary>
+            <p><TMPL_VAR THEMES.WIKI_FAQ_WALLPAPER_ANSWER ESCAPE=HTML></p>
           </details>
           <details>
-            <summary data-i18n="WIKI_FAQ_ACTIVATE_THEME_QUESTION"></summary>
-            <p data-i18n="WIKI_FAQ_ACTIVATE_THEME_ANSWER"></p>
-            <p class="cfw-wiki-special-hint" data-i18n="WIKI_FAQ_ACTIVATE_THEME_HINT"></p>
+            <summary><TMPL_VAR THEMES.WIKI_FAQ_VISIBILITY_QUESTION ESCAPE=HTML></summary>
+            <p><TMPL_VAR THEMES.WIKI_FAQ_VISIBILITY_ANSWER ESCAPE=HTML></p>
+            <p class="cfw-wiki-special-hint"><TMPL_VAR THEMES.WIKI_FAQ_VISIBILITY_HINT ESCAPE=HTML></p>
+          </details>
+          <details>
+            <summary><TMPL_VAR THEMES.WIKI_FAQ_ACTIVATE_THEME_QUESTION ESCAPE=HTML></summary>
+            <p><TMPL_VAR THEMES.WIKI_FAQ_ACTIVATE_THEME_ANSWER ESCAPE=HTML></p>
+            <p class="cfw-wiki-special-hint"><TMPL_VAR THEMES.WIKI_FAQ_ACTIVATE_THEME_HINT ESCAPE=HTML></p>
           </details>
         </div>
       </article>
@@ -492,22 +426,37 @@ body.theme-user-example,
 
 </div>
 
+<div id="unsavedChangesModal" class="cfw-modal" hidden role="dialog" aria-modal="true" aria-labelledby="unsavedChangesTitle" aria-describedby="unsavedChangesMessage">
+  <div class="cfw-modal-card">
+    <h2 id="unsavedChangesTitle"><TMPL_VAR THEMES.MESSAGES_UNSAVED_CHANGES ESCAPE=HTML></h2>
+    <p id="unsavedChangesMessage" class="cfw-help"><TMPL_VAR THEMES.MESSAGES_UNSAVED_LEAVE_CONFIRM ESCAPE=HTML></p>
+    <div class="cfw-modal-actions">
+      <button type="button" id="unsavedChangesCancel" class="cfw-button" data-role="none"><TMPL_VAR THEMES.MAIN_BUTTONS_CANCEL ESCAPE=HTML></button>
+      <button type="button" id="unsavedChangesDiscard" class="cfw-button cfw-button-primary" data-role="none"><TMPL_VAR THEMES.MAIN_BUTTONS_DISCARD ESCAPE=HTML></button>
+    </div>
+  </div>
+</div>
+
 <div id="saveModal" class="cfw-modal" hidden>
   <div class="cfw-modal-card">
-    <h2 data-i18n="SAVE_MODAL_TITLE"></h2>
-    <p class="cfw-help" data-i18n="SAVE_MODAL_HELP"></p>
-    <label class="cfw-label"><span data-i18n="SAVE_MODAL_DISPLAY_NAME"></span>
-      <input id="themeName" data-i18n-attr="value:SAVE_MODAL_DEFAULT_THEME_NAME" data-role="none">
+    <h2><TMPL_VAR THEMES.SAVE_MODAL_TITLE ESCAPE=HTML></h2>
+    <p class="cfw-help"><TMPL_VAR THEMES.SAVE_MODAL_HELP ESCAPE=HTML></p>
+    <label class="cfw-label"><span><TMPL_VAR THEMES.SAVE_MODAL_DISPLAY_NAME ESCAPE=HTML></span>
+      <input id="themeName" data-role="none" value="<TMPL_VAR THEMES.SAVE_MODAL_DEFAULT_THEME_NAME ESCAPE=HTML>">
     </label>
     <input id="themeId" type="hidden" value="">
-    <label class="cfw-label"><span data-i18n="SAVE_MODAL_VERSION"></span>
+    <label class="cfw-label"><span><TMPL_VAR THEMES.SAVE_MODAL_VERSION ESCAPE=HTML></span>
       <input id="themeVersion" value="0.1.0" data-role="none" readonly>
     </label>
 
+    <label id="themeVisibilitySetting" class="cfw-label cfw-check">
+      <input id="themeShowInMyLoxBerry" type="checkbox" data-role="none" checked>
+      <span><TMPL_VAR THEMES.SAVE_MODAL_SHOW_IN_MYLOXBERRY ESCAPE=HTML></span>
+    </label>
     <input id="baseTheme" type="hidden" value="core">
     <div class="cfw-modal-actions">
-      <button type="button" id="cancelSave" class="cfw-button" data-role="none" data-i18n="MAIN_BUTTONS_CANCEL"></button>
-      <button type="button" id="confirmSave" class="cfw-button cfw-button-primary" data-role="none" data-i18n="MAIN_BUTTONS_SAVE_GENERATE_CSS"></button>
+      <button type="button" id="cancelSave" class="cfw-button" data-role="none"><TMPL_VAR THEMES.MAIN_BUTTONS_CANCEL ESCAPE=HTML></button>
+      <button type="button" id="confirmSave" class="cfw-button cfw-button-primary" data-role="none"><TMPL_VAR THEMES.MAIN_BUTTONS_SAVE_GENERATE_CSS ESCAPE=HTML></button>
     </div>
   </div>
 </div>
@@ -515,25 +464,25 @@ body.theme-user-example,
 
 <div id="validationModal" class="cfw-modal cfw-validation-modal" hidden role="dialog" aria-modal="true" aria-labelledby="validationModalTitle">
   <div class="cfw-modal-card cfw-validation-modal-card">
-    <h2 id="validationModalTitle" data-i18n="VALIDATOR_TITLE"></h2>
+    <h2 id="validationModalTitle"><TMPL_VAR THEMES.VALIDATOR_TITLE ESCAPE=HTML></h2>
     <p id="validationSummary" class="cfw-help"></p>
     <div id="validationIssueList" class="cfw-validation-list"></div>
-    <p class="cfw-help cfw-validation-note" data-i18n="VALIDATOR_AUTO_FIX_NOTE"></p>
+    <p class="cfw-help cfw-validation-note"><TMPL_VAR THEMES.VALIDATOR_AUTO_FIX_NOTE ESCAPE=HTML></p>
     <div class="cfw-modal-actions cfw-validation-actions">
-      <button type="button" id="validationCancel" class="cfw-button" data-role="none" data-i18n="MAIN_BUTTONS_CANCEL"></button>
-      <button type="button" id="validationSaveAnyway" class="cfw-button" data-role="none" data-i18n="VALIDATOR_SAVE_ANYWAY"></button>
-      <button type="button" id="validationAutoFix" class="cfw-button cfw-button-primary" data-role="none" data-i18n="VALIDATOR_AUTO_FIX_SELECTED"></button>
+      <button type="button" id="validationCancel" class="cfw-button" data-role="none"><TMPL_VAR THEMES.MAIN_BUTTONS_CANCEL ESCAPE=HTML></button>
+      <button type="button" id="validationSaveAnyway" class="cfw-button" data-role="none"><TMPL_VAR THEMES.VALIDATOR_SAVE_ANYWAY ESCAPE=HTML></button>
+      <button type="button" id="validationAutoFix" class="cfw-button cfw-button-primary" data-role="none"><TMPL_VAR THEMES.VALIDATOR_AUTO_FIX_SELECTED ESCAPE=HTML></button>
     </div>
   </div>
 </div>
 
 <div id="deleteModal" class="cfw-modal" hidden>
   <div class="cfw-modal-card">
-    <h2 data-i18n="DELETE_MODAL_TITLE"></h2>
-    <p class="cfw-help" data-i18n="DELETE_MODAL_HELP"></p>
+    <h2><TMPL_VAR THEMES.DELETE_MODAL_TITLE ESCAPE=HTML></h2>
+    <p class="cfw-help"><TMPL_VAR THEMES.DELETE_MODAL_HELP ESCAPE=HTML></p>
     <div class="cfw-modal-actions">
-      <button type="button" id="cancelDelete" class="cfw-button" data-role="none" data-i18n="MAIN_BUTTONS_CANCEL"></button>
-      <button type="button" id="confirmDelete" class="cfw-button cfw-button-primary" data-role="none" data-i18n="MAIN_BUTTONS_DELETE"></button>
+      <button type="button" id="cancelDelete" class="cfw-button" data-role="none"><TMPL_VAR THEMES.MAIN_BUTTONS_CANCEL ESCAPE=HTML></button>
+      <button type="button" id="confirmDelete" class="cfw-button cfw-button-primary" data-role="none"><TMPL_VAR THEMES.MAIN_BUTTONS_DELETE ESCAPE=HTML></button>
     </div>
   </div>
 </div>
@@ -543,12 +492,12 @@ body.theme-user-example,
   <div class="cfw-modal-card cfw-status-modal-card">
     <div class="cfw-status-modal-header">
       <span id="statusModalIcon" class="cfw-status-modal-icon" aria-hidden="true">i</span>
-      <h2 id="statusModalTitle" data-i18n="STATUS_MODAL_INFO_TITLE"></h2>
+      <h2 id="statusModalTitle"><TMPL_VAR THEMES.STATUS_MODAL_INFO_TITLE ESCAPE=HTML></h2>
     </div>
     <p id="statusModalMessage" class="cfw-help"></p>
     <p id="statusModalHint" class="cfw-help cfw-status-modal-hint"></p>
     <div id="statusModalActions" class="cfw-modal-actions">
-      <button type="button" id="statusModalBack" class="cfw-button cfw-button-primary" data-role="none" data-i18n="MAIN_BUTTONS_BACK"></button>
+      <button type="button" id="statusModalBack" class="cfw-button cfw-button-primary" data-role="none"><TMPL_VAR THEMES.MAIN_BUTTONS_BACK ESCAPE=HTML></button>
     </div>
   </div>
 </div>
@@ -559,11 +508,11 @@ window.CFW_CORE_DATA = <TMPL_VAR CORE_DATA_JSON ESCAPE=NONE>;
 window.CFW_CORE_TOKENS = <TMPL_VAR CORE_TOKENS_JSON ESCAPE=NONE>;
 window.CFW_USER_THEMES = <TMPL_VAR USER_THEMES_JSON ESCAPE=NONE>;
 </script>
-<script src="/system/themes/js/cfw-theme-state.js?v=<TMPL_VAR VERSION>"></script>
-<script src="/system/themes/js/design-studio/color-utils.js?v=<TMPL_VAR VERSION>"></script>
-<script src="/system/themes/js/design-studio/theme-identity.js?v=<TMPL_VAR VERSION>"></script>
-<script src="/system/themes/js/design-studio/protected-themes.js?v=<TMPL_VAR VERSION>"></script>
-<script src="/system/themes/js/design-studio/wallpaper-range.js?v=<TMPL_VAR VERSION>"></script>
-<script src="/system/themes/js/design-studio/color-directions.js?v=<TMPL_VAR VERSION>"></script>
-<script src="/system/themes/js/design-studio.js?v=<TMPL_VAR VERSION>"></script>
-<script src="/system/themes/js/design-studio/sticky-edit-panels.js?v=<TMPL_VAR VERSION>"></script>
+<script src="/system/themes/js/cfw-theme-state.js?v=<TMPL_VAR STUDIO_STATE_VERSION>"></script>
+<script src="/system/themes/js/design-studio/color-utils.js?v=<TMPL_VAR STUDIO_COLOR_UTILS_VERSION>"></script>
+<script src="/system/themes/js/design-studio/theme-identity.js?v=<TMPL_VAR STUDIO_THEME_IDENTITY_VERSION>"></script>
+<script src="/system/themes/js/design-studio/protected-themes.js?v=<TMPL_VAR STUDIO_PROTECTED_THEMES_VERSION>"></script>
+<script src="/system/themes/js/design-studio/wallpaper-range.js?v=<TMPL_VAR STUDIO_WALLPAPER_RANGE_VERSION>"></script>
+<script src="/system/themes/js/design-studio/color-directions.js?v=<TMPL_VAR STUDIO_COLOR_DIRECTIONS_VERSION>"></script>
+<script src="/system/themes/js/design-studio.js?v=<TMPL_VAR STUDIO_JS_VERSION>"></script>
+<script src="/system/themes/js/design-studio/sticky-edit-panels.js?v=<TMPL_VAR STUDIO_STICKY_PANELS_VERSION>"></script>

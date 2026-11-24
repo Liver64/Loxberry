@@ -1,15 +1,23 @@
 <?php
-// Version: 3.0.0.5 - Resolve installed themes for shared headers.
+// Version: 3.0.0.8 - Version shared frontend assets from their file metadata.
 
 require_once "loxberry_system.php";
 
 class LBWeb
 {
-	public static $LBWEBVERSION = "3.0.0.5";
+	public static $LBWEBVERSION = "3.0.0.8";
+	private const CORE_THEME_IDS = array('classic-lb', 'clean-admin', 'glass', 'soft-rounded');
 	
 	public static $lbpluginpage = "/admin/system/index.cgi";
 	public static $lbsystempage = "/admin/system/index.cgi?form=system";
 		
+	private static function assetVersion($path)
+	{
+		clearstatcache(true, $path);
+		$stat = @stat($path);
+		return $stat !== false ? $stat['mtime'] . '-' . $stat['size'] : '0';
+	}
+
 	private static function assetUrl($url, $filepath)
 	{
 		if (!is_file($filepath)) {
@@ -30,8 +38,7 @@ class LBWeb
 		}
 
 		// Reserved core IDs resolve directly to shipped CSS without JSON metadata.
-		$coreIds = array('classic-lb', 'clean-admin', 'glass', 'soft-rounded');
-		if (in_array($id, $coreIds, true)) {
+		if (in_array($id, self::CORE_THEME_IDS, true)) {
 			$css = LBSHTMLDIR . "/css/themes/theme-$id.css";
 			return is_file($css) ? array('id' => $id, 'scope' => 'core', 'css' => $css,
 				'selectable' => true, 'url' => self::assetUrl("/system/css/themes/theme-$id.css", $css)) : null;
@@ -69,6 +76,10 @@ class LBWeb
 		$theme = self::themeInfo($id);
 		if ($theme && $theme['selectable']) {
 			return $theme;
+		}
+		if (!$theme && is_string($id) && preg_match('/^[a-z0-9][a-z0-9-]{0,63}$/D', $id)
+				&& !in_array($id, self::CORE_THEME_IDS, true)) {
+			return self::themeInfo('soft-rounded') ?? self::themeInfo('classic-lb');
 		}
 		return self::themeInfo('classic-lb');
 	}
@@ -131,6 +142,16 @@ class LBWeb
 		}
 		$headobj->param('THEME_CLASS', 'theme-' . $theme['id']);
 		$headobj->param('THEME_URL', $theme['url']);
+		$headobj->paramArray(array(
+			'LOXBERRY_CSS_VERSION' => self::assetVersion(LBSHTMLDIR . "/scripts/jquery/themes/main/loxberry.css"),
+			'JQM_ICONS_CSS_VERSION' => self::assetVersion(LBSHTMLDIR . "/scripts/jquery/themes/main/jquery.mobile.icons.min.css"),
+			'JQM_STRUCTURE_CSS_VERSION' => self::assetVersion(LBSHTMLDIR . "/scripts/jquery/jquery.mobile.structure-1.4.5.min.css"),
+			'DESIGN_TOKENS_VERSION' => self::assetVersion(LBSHTMLDIR . "/css/design-tokens.css"),
+			'MAIN_CSS_VERSION' => self::assetVersion(LBSHTMLDIR . "/css/main.css"),
+			'COMPONENTS_VERSION' => self::assetVersion(LBSHTMLDIR . "/css/components.css"),
+			'PRIMEICONS_VERSION' => self::assetVersion(LBSHTMLDIR . "/css/primeicons.css"),
+			'TABLE_SORT_VERSION' => self::assetVersion(LBSHTMLDIR . "/scripts/lb-table-sort.js"),
+		));
 
 		LBSystem::readlanguage($headobj, "language.ini", True);
 		return $headobj->outputString();
@@ -805,6 +826,11 @@ class LBTemplate
 			$this->template
 		);
 		foreach ($values as $tmplvar => $value) {
+			$escapedTag = "<TMPL_VAR $tmplvar ESCAPE=HTML>";
+			if (strpos($this->template, $escapedTag) !== false) {
+				$escapedValue = htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+				$this->template = str_replace($escapedTag, $escapedValue, $this->template);
+			}
 			$this->template = str_replace("<TMPL_VAR $tmplvar>", $value, $this->template);
 		}
 	}

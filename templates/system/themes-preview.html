@@ -1,4 +1,4 @@
-<!-- LoxBerry CSS Studio Preview - Version: 4.0.1.17 -->
+<!-- LoxBerry Design Studio Preview - Version: 4.0.1.48 - Version preview assets automatically. -->
 <!doctype html>
 <html lang="<TMPL_VAR LANGUAGE ESCAPE=HTML>">
 <head>
@@ -6,10 +6,10 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>LoxBerry DS Preview</title>
 
-	<link rel="stylesheet" href="/system/css/design-tokens.css">
-	<link rel="stylesheet" href="/system/css/primeicons.css">
-	<link rel="stylesheet" href="/system/css/main.css">
-	<link rel="stylesheet" href="/system/css/components.css">
+	<link rel="stylesheet" href="/system/css/design-tokens.css?v=<TMPL_VAR DESIGN_TOKENS_VERSION>">
+	<link rel="stylesheet" href="/system/css/primeicons.css?v=<TMPL_VAR PRIMEICONS_VERSION>">
+	<link rel="stylesheet" href="/system/css/main.css?v=<TMPL_VAR MAIN_CSS_VERSION>">
+	<link rel="stylesheet" href="/system/css/components.css?v=<TMPL_VAR COMPONENTS_VERSION>">
 
 
 	<link rel="stylesheet" href="<TMPL_VAR THEME_URL ESCAPE=HTML>">
@@ -863,8 +863,8 @@
 		}
 
 	</style>
-<link rel="stylesheet" href="/system/themes/css/preview.css?v=<TMPL_VAR VERSION>">
-<script src="/system/themes/js/preview.js?v=<TMPL_VAR VERSION>" defer></script>
+<link rel="stylesheet" href="/system/themes/css/preview.css?v=<TMPL_VAR PREVIEW_CSS_VERSION>">
+<script src="/system/themes/js/preview.js?v=<TMPL_VAR PREVIEW_JS_VERSION>" defer></script>
 </head>
 <body class="lb-layout <TMPL_VAR THEME_CLASS ESCAPE=HTML> lb-renderer-studio">
 	<aside class="lb-sidebar" id="preview_sidebar">
@@ -893,27 +893,39 @@
 	<div class="lb-main">
 		<header class="lb-header">
 			<div class="lb-header-left">
-<TMPL_VAR PREVIEW_0>			</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART0_LINE1 ESCAPE=NONE>
+			</div>
 			<h1 class="lb-header-title" id="top">LoxBerry Design System Preview</h1>
 			<div class="lb-header-actions">
-<TMPL_VAR PREVIEW_1>				<button type="button" class="lb-header-btn headerbutton_red" title="Demo Badge"><i class="pi pi-bell"></i><span class="lb-header-btn-badge">3</span></button>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART1_LINE1 ESCAPE=NONE>
+				<button type="button" class="lb-header-btn headerbutton_red" title="Demo Badge"><i class="pi pi-bell"></i><span class="lb-header-btn-badge">3</span></button>
 			</div>
 		</header>
 
 		<main class="lb-content">
 			<div class="lb-card" id="theme_colors">
-<TMPL_VAR PREVIEW_2>				<table class="lb-table lb-table-compact lb-preview-color-table">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART2_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART2_LINE2 ESCAPE=NONE>
+				<table class="lb-table lb-table-compact lb-preview-color-table">
 					<thead>
 						<tr>
-<TMPL_VAR PREVIEW_3>							<th>Token</th>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART3_LINE1 ESCAPE=NONE>
+							<th>Token</th>
 							<th>Code</th>
 						</tr>
 					</thead>
 					<tbody>
-<TMPL_VAR PREVIEW_4>						<tr data-color-token="--lb-card-bg"><td><span class="lb-preview-color-chip"></span> Card</td><td>--lb-card-bg</td><td class="lb-preview-color-code"></td></tr>
-<TMPL_VAR PREVIEW_5>						<tr data-color-token="--lb-text"><td><span class="lb-preview-color-chip"></span> Text</td><td>--lb-text</td><td class="lb-preview-color-code"></td></tr>
-<TMPL_VAR PREVIEW_6>						<tr data-color-token="--lb-sidebar-bg"><td><span class="lb-preview-color-chip"></span> Sidebar</td><td>--lb-sidebar-bg</td><td class="lb-preview-color-code"></td></tr>
-<TMPL_VAR PREVIEW_7>						<tr data-color-token="--lb-input-placeholder-text"><td><span class="lb-preview-color-chip"></span> Placeholder</td><td>--lb-input-placeholder-text</td><td class="lb-preview-color-code"></td></tr>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART4_LINE1 ESCAPE=NONE>
+						<tr data-color-token="--lb-card-bg"><td><span class="lb-preview-color-chip"></span> Card</td><td>--lb-card-bg</td><td class="lb-preview-color-code"></td></tr>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART5_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART5_LINE2 ESCAPE=NONE>
+						<tr data-color-token="--lb-text"><td><span class="lb-preview-color-chip"></span> Text</td><td>--lb-text</td><td class="lb-preview-color-code"></td></tr>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART6_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART6_LINE2 ESCAPE=NONE>
+						<tr data-color-token="--lb-sidebar-bg"><td><span class="lb-preview-color-chip"></span> Sidebar</td><td>--lb-sidebar-bg</td><td class="lb-preview-color-code"></td></tr>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART7_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART7_LINE2 ESCAPE=NONE>
+						<tr data-color-token="--lb-input-placeholder-text"><td><span class="lb-preview-color-chip"></span> Placeholder</td><td>--lb-input-placeholder-text</td><td class="lb-preview-color-code"></td></tr>
 						<tr data-color-token="--lb-btn-primary-bg"><td><span class="lb-preview-color-chip"></span> Primary Button</td><td>--lb-btn-primary-bg</td><td class="lb-preview-color-code"></td></tr>
 						<tr data-color-token="--lb-table-border-color"><td><span class="lb-preview-color-chip"></span> Table-Rand</td><td>--lb-table-border-color</td><td class="lb-preview-color-code"></td></tr>
 					</tbody>
@@ -921,14 +933,17 @@
 			</div>
 
 			<section id="forms">
-<TMPL_VAR PREVIEW_8>				<div class="lb-preview-grid">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART8_LINE1 ESCAPE=NONE>
+				<div class="lb-preview-grid">
 					<div class="lb-card" data-lb-real-glass="off">
 						<h4>Inputs / Selects</h4>
 						<div class="lb-form-row">
 							<label class="lb-form-label" for="text1">Text:</label>
 							<div class="lb-form-field">
 								<div class="lb-preview-control-stack">
-<TMPL_VAR PREVIEW_9>								</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART9_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART9_LINE2 ESCAPE=NONE>
+								</div>
 							</div>
 						</div>
 
@@ -936,7 +951,9 @@
 							<label class="lb-form-label" for="placeholder1">Placeholder:</label>
 							<div class="lb-form-field">
 								<div class="lb-preview-control-stack">
-<TMPL_VAR PREVIEW_10>								</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART10_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART10_LINE2 ESCAPE=NONE>
+								</div>
 							</div>
 						</div>
 
@@ -945,7 +962,8 @@
 							<div class="lb-form-field">
 								<div class="lb-preview-control-stack">
 									<input class="lb-input" type="time" id="time1" value="08:30" data-role="none">
-<TMPL_VAR PREVIEW_11>								</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART11_LINE1 ESCAPE=NONE>
+								</div>
 							</div>
 						</div>
 
@@ -953,7 +971,9 @@
 							<label class="lb-form-label" for="disabled1">Disabled row:</label>
 							<div class="lb-form-field">
 								<div class="lb-preview-control-stack">
-<TMPL_VAR PREVIEW_12>								</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART12_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART12_LINE2 ESCAPE=NONE>
+								</div>
 							</div>
 						</div>
 
@@ -961,7 +981,9 @@
 							<label class="lb-form-label" for="disabled2">Disabled input:</label>
 							<div class="lb-form-field">
 								<div class="lb-preview-control-stack">
-<TMPL_VAR PREVIEW_13>								</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART13_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART13_LINE2 ESCAPE=NONE>
+								</div>
 							</div>
 						</div>
 
@@ -970,17 +992,23 @@
 							<div class="lb-form-field">
 								<div class="lb-preview-control-stack">
 									<select class="lb-select" id="select1" data-role="none">
-<TMPL_VAR PREVIEW_14>									</select>
-<TMPL_VAR PREVIEW_15>								</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART14_LINE1 ESCAPE=NONE>
+									</select>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART15_LINE1 ESCAPE=NONE>
+								</div>
 							</div>
 						</div>
 
 						<div class="lb-form-row">
-<TMPL_VAR PREVIEW_16>							<div class="lb-form-field">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART16_LINE1 ESCAPE=NONE>
+							<div class="lb-form-field">
 								<div class="lb-preview-control-stack">
 									<select class="lb-select" id="select_placeholder" data-role="none">
-<TMPL_VAR PREVIEW_17>									</select>
-<TMPL_VAR PREVIEW_18>								</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART17_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART17_LINE2 ESCAPE=NONE>
+									</select>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART18_LINE1 ESCAPE=NONE>
+								</div>
 							</div>
 						</div>
 
@@ -988,7 +1016,9 @@
 							<label class="lb-form-label" for="textarea1">Textarea:</label>
 							<div class="lb-form-field">
 								<div class="lb-preview-control-stack">
-<TMPL_VAR PREVIEW_19>								</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART19_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART19_LINE2 ESCAPE=NONE>
+								</div>
 							</div>
 						</div>
 					</div>
@@ -996,7 +1026,8 @@
 						<h4>Checkbox / Radio / Toggle</h4>
 						<div class="lb-form-row">
 							<label class="lb-form-label">Checkbox:</label>
-<TMPL_VAR PREVIEW_20>						</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART20_LINE1 ESCAPE=NONE>
+						</div>
 						<div class="lb-form-row">
 							<label class="lb-form-label">Radio:</label>
 							<div class="lb-form-field">
@@ -1006,18 +1037,24 @@
 							</div>
 						</div>
 						<div class="lb-form-row">
-<TMPL_VAR PREVIEW_21>							<div class="lb-form-field">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART21_LINE1 ESCAPE=NONE>
+							<div class="lb-form-field">
 								<div class="lb-btn-group">
-<TMPL_VAR PREVIEW_22>									<input type="radio" name="radio-h" id="radio-h3" value="auto"><label for="radio-h3">Auto</label>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART22_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART22_LINE2 ESCAPE=NONE>
+									<input type="radio" name="radio-h" id="radio-h3" value="auto"><label for="radio-h3">Auto</label>
 								</div>
 								<div class="lb-preview-muted" style="margin-top:6px;"><code>lb-btn-group</code> horizontal</div>
 							</div>
 						</div>
 						<div class="lb-form-row">
-<TMPL_VAR PREVIEW_23>							<div class="lb-form-field">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART23_LINE1 ESCAPE=NONE>
+							<div class="lb-form-field">
 								<div class="lb-btn-group lb-btn-group-vertical">
 									<input type="radio" name="radio-vg" id="radio-vg1" value="auto" checked><label for="radio-vg1">Auto</label>
-<TMPL_VAR PREVIEW_24>								</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART24_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART24_LINE2 ESCAPE=NONE>
+								</div>
 								<div class="lb-preview-muted" style="margin-top:6px;"><span class="lb-preview-code">lb-btn-group lb-btn-group-vertical</span> · <span class="lb-preview-code">--lb-btn-group-vertical-width: 96px</span></div>
 							</div>
 						</div>
@@ -1035,37 +1072,50 @@
 				<div class="lb-section-title">Dropdowns / Select / Multiselect</div>
 				<div class="lb-preview-grid">
 					<div class="lb-card">
-<TMPL_VAR PREVIEW_25>						<div class="lb-form-row">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART25_LINE1 ESCAPE=NONE>
+						<div class="lb-form-row">
 							<label class="lb-form-label" for="select_optgroup">Dropdown:</label>
 							<div class="lb-form-field">
 								<select class="lb-select" id="select_optgroup" name="select_optgroup" data-role="none">
 									<optgroup label="Standard">
-<TMPL_VAR PREVIEW_26>									</optgroup>
-<TMPL_VAR PREVIEW_27>										<option value="debug">Debug</option>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART26_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART26_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART26_LINE3 ESCAPE=NONE>
+									</optgroup>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART27_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART27_LINE2 ESCAPE=NONE>
+										<option value="debug">Debug</option>
 									</optgroup>
 								</select>
 							</div>
-<TMPL_VAR PREVIEW_28>						</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART28_LINE1 ESCAPE=NONE>
+						</div>
 
 						<div class="lb-form-row">
-<TMPL_VAR PREVIEW_29>							<div class="lb-form-field">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART29_LINE1 ESCAPE=NONE>
+							<div class="lb-form-field">
 								<div class="lb-table-frame lb-table-frame-dropdowns lb-table-frame-mask-corners">
 									<table class="lb-table lb-table-compact lb-table-dropdowns-visible">
 										<thead>
-<TMPL_VAR PREVIEW_30>										</thead>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART30_LINE1 ESCAPE=NONE>
+										</thead>
 										<tbody>
 											<tr class="lb-table-body-row">
-<TMPL_VAR PREVIEW_31>												<td class="lb-table-cell">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART31_LINE1 ESCAPE=NONE>
+												<td class="lb-table-cell">
 													<select class="lb-select lb-select-layer" id="select_compact_table_demo" data-role="none">
 														<option>Normal</option>
-<TMPL_VAR PREVIEW_32>														<option>Debug</option>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART32_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART32_LINE2 ESCAPE=NONE>
+														<option>Debug</option>
 													</select>
 												</td>
 											</tr>
 										</tbody>
 									</table>
 								</div>
-<TMPL_VAR PREVIEW_33>							</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART33_LINE1 ESCAPE=NONE>
+							</div>
 						</div>
 
 						<div class="lb-form-row">
@@ -1075,21 +1125,27 @@
 									<option selected>Text-to-Speech</option>
 									<option>Radio</option>
 									<option selected>Weather</option>
-<TMPL_VAR PREVIEW_34>									<option>Debug</option>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART34_LINE1 ESCAPE=NONE>
+									<option>Debug</option>
 								</select>
-<TMPL_VAR PREVIEW_35>							</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART35_LINE1 ESCAPE=NONE>
+							</div>
 						</div>
 					</div>
 
 					<div class="lb-card">
-<TMPL_VAR PREVIEW_36>						<div class="lb-form-row">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART36_LINE1 ESCAPE=NONE>
+						<div class="lb-form-row">
 							<label class="lb-form-label" for="ms_features_summary">Features:</label>
 							<div class="lb-form-field">
-<TMPL_VAR PREVIEW_37>									<div class="lb-multiselect-menu">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART37_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART37_LINE2 ESCAPE=NONE>
+									<div class="lb-multiselect-menu">
 										<label class="lb-multiselect-option"><input type="checkbox" name="features" value="tts" checked> Text-to-Speech</label>
 										<label class="lb-multiselect-option"><input type="checkbox" name="features" value="radio"> Radio</label>
 										<label class="lb-multiselect-option"><input type="checkbox" name="features" value="weather" checked> Weather</label>
-<TMPL_VAR PREVIEW_38>										<label class="lb-multiselect-option"><input type="checkbox" name="features" value="debug"> Debug</label>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART38_LINE1 ESCAPE=NONE>
+										<label class="lb-multiselect-option"><input type="checkbox" name="features" value="debug"> Debug</label>
 									</div>
 								</details>
 								<div class="lb-multiselect-help">Core-Markup: <span class="lb-preview-code">details.lb-multiselect</span> + Checkboxen.</div>
@@ -1099,8 +1155,14 @@
 						<div class="lb-form-row">
 							<label class="lb-form-label" for="ms_list_summary">Liste:</label>
 							<div class="lb-form-field">
-<TMPL_VAR PREVIEW_39>									<div class="lb-multiselect-menu">
-<TMPL_VAR PREVIEW_40>									</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART39_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART39_LINE2 ESCAPE=NONE>
+									<div class="lb-multiselect-menu">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART40_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART40_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART40_LINE3 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART40_LINE4 ESCAPE=NONE>
+									</div>
 								</details>
 								<div class="lb-multiselect-help">Optionale Variante: <span class="lb-preview-code">details.lb-multiselect.lb-multiselect-list</span>.</div>
 							</div>
@@ -1112,42 +1174,61 @@
 								<div class="lb-table-frame lb-table-frame-dropdowns lb-table-frame-mask-corners">
 									<table class="lb-table lb-table-compact lb-table-dropdowns-visible">
 										<thead>
-<TMPL_VAR PREVIEW_41>										</thead>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART41_LINE1 ESCAPE=NONE>
+										</thead>
 										<tbody>
 											<tr class="lb-table-body-row">
 												<td class="lb-table-cell">Player</td>
 												<td class="lb-table-cell">
 												<span class="lb-tooltip-anchor">
-<TMPL_VAR PREVIEW_42>														<div class="lb-multiselect-menu">
-<TMPL_VAR PREVIEW_43>														</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART42_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART42_LINE2 ESCAPE=NONE>
+														<div class="lb-multiselect-menu">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART43_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART43_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART43_LINE3 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART43_LINE4 ESCAPE=NONE>
+														</div>
 													</details>
 													<span class="lb-tooltip" role="tooltip">
-<TMPL_VAR PREVIEW_44>													</span>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART44_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART44_LINE2 ESCAPE=NONE>
+													</span>
 												</span>
 												</td>
 											</tr>
 											<tr class="lb-table-body-row">
-<TMPL_VAR PREVIEW_45>												<td class="lb-table-cell">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART45_LINE1 ESCAPE=NONE>
+												<td class="lb-table-cell">
 													<select class="lb-select lb-select-layer" id="select_table_roomtype" data-role="none">
-<TMPL_VAR PREVIEW_46>													</select>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART46_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART46_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART46_LINE3 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART46_LINE4 ESCAPE=NONE>
+													</select>
 												</td>
 											</tr>
 										</tbody>
 									</table>
 								</div>
-<TMPL_VAR PREVIEW_47>							</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART47_LINE1 ESCAPE=NONE>
+							</div>
 						</div>
 
 						<div class="lb-form-row">
 							<label class="lb-form-label" for="ms_disabled_summary">Disabled:</label>
 							<div class="lb-form-field">
-<TMPL_VAR PREVIEW_48>									<div class="lb-multiselect-menu">
-<TMPL_VAR PREVIEW_49>									</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART48_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART48_LINE2 ESCAPE=NONE>
+									<div class="lb-multiselect-menu">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART49_LINE1 ESCAPE=NONE>
+									</div>
 								</details>
 							</div>
 						</div>
 
-<TMPL_VAR PREVIEW_50>					</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART50_LINE1 ESCAPE=NONE>
+					</div>
 				</div>
 			</section>
 
@@ -1192,10 +1273,16 @@
 				<div class="lb-card">
 					<div class="lb-preview-row">
 						<button class="lb-btn" type="button">Standard</button>
-<TMPL_VAR PREVIEW_51>						<button class="lb-btn lb-disabled" disabled type="button">Disabled</button>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART51_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART51_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART51_LINE3 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART51_LINE4 ESCAPE=NONE>
+						<button class="lb-btn lb-disabled" disabled type="button">Disabled</button>
 					</div>
 					<div class="lb-actions">
-<TMPL_VAR PREVIEW_52>					</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART52_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART52_LINE2 ESCAPE=NONE>
+					</div>
 				</div>
 			</section>
 
@@ -1204,45 +1291,67 @@
 				<div class="lb-preview-grid">
 					<div class="lb-card" data-lb-real-glass="off">
 						<h4>Card</h4>
-<TMPL_VAR PREVIEW_53>					</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART53_LINE1 ESCAPE=NONE>
+					</div>
 					<div>
 						<details class="lb-collapsible" open>
-<TMPL_VAR PREVIEW_54>						</details>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART54_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART54_LINE2 ESCAPE=NONE>
+						</details>
 						<details class="lb-collapsible">
-<TMPL_VAR PREVIEW_55>						</details>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART55_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART55_LINE2 ESCAPE=NONE>
+						</details>
 					</div>
 				</div>
-<TMPL_VAR PREVIEW_56>			</section>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART56_LINE1 ESCAPE=NONE>
+			</section>
 
 			<section id="tables">
-<TMPL_VAR PREVIEW_57>				<div class="lb-card" data-lb-real-glass="off" style="margin-bottom: var(--lb-space-md, 16px);">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART57_LINE1 ESCAPE=NONE>
+				<div class="lb-card" data-lb-real-glass="off" style="margin-bottom: var(--lb-space-md, 16px);">
 					<h4>Core-Regressionscheck</h4>
-<TMPL_VAR PREVIEW_58>				</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART58_LINE1 ESCAPE=NONE>
+				</div>
 				<div class="lb-preview-grid">
 					<div class="lb-card">
-<TMPL_VAR PREVIEW_59>						<table class="lb-table lb-table-sortable">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART59_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART59_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART59_LINE3 ESCAPE=NONE>
+						<table class="lb-table lb-table-sortable">
 							<thead>
 								<tr class="lb-table-header-row">
 									<th class="lb-table-header-cell lb-th-sortable" data-sort="asc">Name</th>
 									<th class="lb-table-header-cell">Status</th>
-<TMPL_VAR PREVIEW_60>								</tr>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART60_LINE1 ESCAPE=NONE>
+								</tr>
 							</thead>
 							<tbody>
-<TMPL_VAR PREVIEW_61>							</tbody>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART61_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART61_LINE2 ESCAPE=NONE>
+							</tbody>
 							<tfoot>
-<TMPL_VAR PREVIEW_62>							</tfoot>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART62_LINE1 ESCAPE=NONE>
+							</tfoot>
 						</table>
 					</div>
 					<div class="lb-preview-control-stack" style="gap:var(--lb-space-md, 16px);">
 					<div class="lb-card">
-<TMPL_VAR PREVIEW_63>						<table class="lb-table lb-table-compact lb-preview-token-table">
-<TMPL_VAR PREVIEW_64>							<tbody>
-<TMPL_VAR PREVIEW_65>							</tbody>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART63_LINE1 ESCAPE=NONE>
+						<table class="lb-table lb-table-compact lb-preview-token-table">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART64_LINE1 ESCAPE=NONE>
+							<tbody>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART65_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART65_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART65_LINE3 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART65_LINE4 ESCAPE=NONE>
+							</tbody>
 						</table>
 
 					</div>
 					<div class="lb-card" id="layout">
-<TMPL_VAR PREVIEW_71>						<div class="lb-preview-row">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART71_LINE1 ESCAPE=NONE>
+						<div class="lb-preview-row">
 							<button class="lb-header-btn" type="button"><i class="pi pi-home"></i></button>
 							<button class="lb-header-btn headerbutton_blue" type="button"><i class="pi pi-question"></i></button>
 							<button class="lb-header-btn headerbutton_red" type="button"><i class="pi pi-times"></i></button>
@@ -1251,9 +1360,17 @@
 					</div>
 					</div>
 					<div class="lb-card">
-<TMPL_VAR PREVIEW_66>						<table class="lb-table lb-table-compact lb-preview-token-table lb-preview-table-border-demo">
-<TMPL_VAR PREVIEW_67>							<tbody>
-<TMPL_VAR PREVIEW_68>							</tbody>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART66_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART66_LINE2 ESCAPE=NONE>
+						<table class="lb-table lb-table-compact lb-preview-token-table lb-preview-table-border-demo">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART67_LINE1 ESCAPE=NONE>
+							<tbody>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART68_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART68_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART68_LINE3 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART68_LINE4 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART68_LINE5 ESCAPE=NONE>
+							</tbody>
 						</table>
 					</div>
 				</div>
@@ -1263,24 +1380,41 @@
 
 
 			<section id="interactions">
-<TMPL_VAR PREVIEW_72>				<div class="lb-preview-grid">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART72_LINE1 ESCAPE=NONE>
+				<div class="lb-preview-grid">
 					<div class="lb-card">
-<TMPL_VAR PREVIEW_73>						<div class="lb-preview-row">
-<TMPL_VAR PREVIEW_74>						</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART73_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART73_LINE2 ESCAPE=NONE>
+						<div class="lb-preview-row">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART74_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART74_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART74_LINE3 ESCAPE=NONE>
+						</div>
 						<div class="lb-form-row" style="margin-top:12px;">
-<TMPL_VAR PREVIEW_75>						</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART75_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART75_LINE2 ESCAPE=NONE>
+						</div>
 						<div class="lb-form-row">
-<TMPL_VAR PREVIEW_76>							<div class="lb-form-field">
-<TMPL_VAR PREVIEW_77>							</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART76_LINE1 ESCAPE=NONE>
+							<div class="lb-form-field">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART77_LINE1 ESCAPE=NONE>
+							</div>
 						</div>
 					</div>
 
 					<div class="lb-preview-control-stack" style="gap:var(--lb-space-md, 16px);">
 					<div class="lb-card">
-<TMPL_VAR PREVIEW_78>						<div class="lb-preview-row" style="padding-top:24px;">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART78_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART78_LINE2 ESCAPE=NONE>
+						<div class="lb-preview-row" style="padding-top:24px;">
 							<span class="lb-tooltip-anchor">
-<TMPL_VAR PREVIEW_79>								<span class="lb-tooltip" role="tooltip">
-<TMPL_VAR PREVIEW_80>								</span>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART79_LINE1 ESCAPE=NONE>
+								<span class="lb-tooltip" role="tooltip">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART80_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART80_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART80_LINE3 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART80_LINE4 ESCAPE=NONE>
+								</span>
 							</span>
 						</div>
 						<div class="lb-preview-muted" style="margin-top:10px;"><code>lb-tooltip-anchor</code> + <code>lb-tooltip</code></div>
@@ -1291,97 +1425,138 @@
 						<h4>Tokens</h4>
 						<table class="lb-table lb-table-compact lb-preview-token-table">
 							<tbody>
-<TMPL_VAR PREVIEW_81>							</tbody>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART81_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART81_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART81_LINE3 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART81_LINE4 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART81_LINE5 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART81_LINE6 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART81_LINE7 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART81_LINE8 ESCAPE=NONE>
+							</tbody>
 						</table>
 					</div>
 				</div>
 			</section>
 
 			<section id="states">
-<TMPL_VAR PREVIEW_82>				<div class="lb-preview-grid">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART82_LINE1 ESCAPE=NONE>
+				<div class="lb-preview-grid">
 					<div class="lb-card">
 						<h4>Validation</h4>
 						<div class="lb-form-row">
-<TMPL_VAR PREVIEW_83>							<div class="lb-form-field">
-<TMPL_VAR PREVIEW_84>							</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART83_LINE1 ESCAPE=NONE>
+							<div class="lb-form-field">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART84_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART84_LINE2 ESCAPE=NONE>
+							</div>
 						</div>
 					</div>
 					<div class="lb-card">
 						<h4>Modal</h4>
-<TMPL_VAR PREVIEW_85>					</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART85_LINE1 ESCAPE=NONE>
+					</div>
 				</div>
 			</section>
 
 			<section id="appstore">
-<TMPL_VAR PREVIEW_86>				<div class="lb-preview-appstore-grid">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART86_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART86_LINE2 ESCAPE=NONE>
+				<div class="lb-preview-appstore-grid">
 
 					<article class="lb-preview-app-card">
 						<div class="lb-preview-app-card-head">
 							<div class="lb-preview-app-logo"><i class="pi pi-circle-fill"></i></div>
 							<div style="flex:1;min-width:0">
 								<h4 class="lb-preview-app-title">RoboRock</h4>
-<TMPL_VAR PREVIEW_87>							</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART87_LINE1 ESCAPE=NONE>
+							</div>
 							<span class="lb-preview-app-badge">STABLE</span>
 						</div>
-<TMPL_VAR PREVIEW_88>					</article>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART88_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART88_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART88_LINE3 ESCAPE=NONE>
+					</article>
 
 					<article class="lb-preview-app-card">
 						<div class="lb-preview-app-card-head">
 							<div class="lb-preview-app-logo"><i class="pi pi-bolt"></i></div>
 							<div style="flex:1;min-width:0">
 								<h4 class="lb-preview-app-title">TP-Link Plug Control</h4>
-<TMPL_VAR PREVIEW_89>							</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART89_LINE1 ESCAPE=NONE>
+							</div>
 							<span class="lb-preview-app-badge">STABLE</span>
 						</div>
-<TMPL_VAR PREVIEW_90>					</article>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART90_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART90_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART90_LINE3 ESCAPE=NONE>
+					</article>
 
 					<article class="lb-preview-app-card">
 						<div class="lb-preview-app-card-head">
 							<div class="lb-preview-app-logo"><i class="pi pi-key"></i></div>
 							<div style="flex:1;min-width:0">
 								<h4 class="lb-preview-app-title">Lox-Tools</h4>
-<TMPL_VAR PREVIEW_91>							</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART91_LINE1 ESCAPE=NONE>
+							</div>
 							<span class="lb-preview-app-badge">STABLE</span>
 						</div>
-<TMPL_VAR PREVIEW_92>					</article>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART92_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART92_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART92_LINE3 ESCAPE=NONE>
+					</article>
 
 					<article class="lb-preview-app-card">
 						<div class="lb-preview-app-card-head">
 							<div class="lb-preview-app-logo"><i class="pi pi-sun"></i></div>
 							<div style="flex:1;min-width:0">
 								<h4 class="lb-preview-app-title">PV Solcast NG</h4>
-<TMPL_VAR PREVIEW_93>							</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART93_LINE1 ESCAPE=NONE>
+							</div>
 							<span class="lb-preview-app-badge">STABLE</span>
 						</div>
-<TMPL_VAR PREVIEW_94>					</article>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART94_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART94_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART94_LINE3 ESCAPE=NONE>
+					</article>
 
 					<article class="lb-preview-app-card">
 						<div class="lb-preview-app-card-head">
 							<div class="lb-preview-app-logo"><i class="pi pi-home"></i></div>
 							<div style="flex:1;min-width:0">
 								<h4 class="lb-preview-app-title">What Happened</h4>
-<TMPL_VAR PREVIEW_95>							</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART95_LINE1 ESCAPE=NONE>
+							</div>
 							<span class="lb-preview-app-badge">STABLE</span>
 						</div>
-<TMPL_VAR PREVIEW_96>					</article>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART96_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART96_LINE2 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART96_LINE3 ESCAPE=NONE>
+					</article>
 				</div>
 				<details class="lb-collapsible" style="margin-top:16px;">
-<TMPL_VAR PREVIEW_97>					<pre class="lb-preview-code-block"><code>&lt;section id=&quot;appstore&quot;&gt;
-<TMPL_VAR PREVIEW_98>  &lt;div class=&quot;lb-preview-appstore-grid&quot;&gt;
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART97_LINE1 ESCAPE=NONE>
+					<pre class="lb-preview-code-block"><code>&lt;section id=&quot;appstore&quot;&gt;
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART98_LINE1 ESCAPE=NONE>
+  &lt;div class=&quot;lb-preview-appstore-grid&quot;&gt;
     &lt;article class=&quot;lb-preview-app-card&quot;&gt;
       &lt;div class=&quot;lb-preview-app-card-head&quot;&gt;
         &lt;div class=&quot;lb-preview-app-logo&quot;&gt;&lt;i class=&quot;pi pi-home&quot;&gt;&lt;/i&gt;&lt;/div&gt;
         &lt;div style=&quot;flex:1;min-width:0&quot;&gt;
           &lt;h4 class=&quot;lb-preview-app-title&quot;&gt;Demo Plugin&lt;/h4&gt;
-<TMPL_VAR PREVIEW_99>        &lt;/div&gt;
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART99_LINE1 ESCAPE=NONE>
+        &lt;/div&gt;
         &lt;span class=&quot;lb-preview-app-badge&quot;&gt;STABLE&lt;/span&gt;
       &lt;/div&gt;
-<TMPL_VAR PREVIEW_100>      &lt;div class=&quot;lb-preview-app-meta&quot;&gt;
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART100_LINE1 ESCAPE=NONE>
+      &lt;div class=&quot;lb-preview-app-meta&quot;&gt;
         &lt;span class=&quot;lb-preview-app-tag&quot;&gt;v1.0.0&lt;/span&gt;
         &lt;span class=&quot;lb-preview-app-tag&quot;&gt;DE, EN&lt;/span&gt;
-<TMPL_VAR PREVIEW_101>      &lt;/div&gt;
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART101_LINE1 ESCAPE=NONE>
+      &lt;/div&gt;
       &lt;div class=&quot;lb-preview-app-actions&quot;&gt;
-<TMPL_VAR PREVIEW_102>        &lt;a class=&quot;lb-btn lb-btn-sm&quot; href=&quot;#&quot;&gt;Wiki&lt;/a&gt;
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART102_LINE1 ESCAPE=NONE>
+        &lt;a class=&quot;lb-btn lb-btn-sm&quot; href=&quot;#&quot;&gt;Wiki&lt;/a&gt;
         &lt;a class=&quot;lb-btn lb-btn-sm&quot; href=&quot;#&quot;&gt;Forum&lt;/a&gt;
       &lt;/div&gt;
     &lt;/article&gt;
@@ -1408,23 +1583,33 @@
 
 	<div class="lb-helppanel" id="preview_help_panel">
 		<div class="lb-helppanel-header">
-<TMPL_VAR PREVIEW_103>			<button class="lb-helppanel-close" type="button" id="preview_help_close">×</button>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART103_LINE1 ESCAPE=NONE>
+			<button class="lb-helppanel-close" type="button" id="preview_help_close">×</button>
 		</div>
 		<div class="lb-helppanel-content">
-<TMPL_VAR PREVIEW_104>		</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART104_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART104_LINE2 ESCAPE=NONE>
+		</div>
 	</div>
 
 	<dialog class="lb-modal" id="preview_modal">
-<TMPL_VAR PREVIEW_105>		<div class="lb-modal-content">
-<TMPL_VAR PREVIEW_106>		</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART105_LINE1 ESCAPE=NONE>
+		<div class="lb-modal-content">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART106_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART106_LINE2 ESCAPE=NONE>
+		</div>
 	</dialog>
 
 
 	<dialog class="lb-modal lb-preview-code-dialog" id="preview_code_dialog">
-<TMPL_VAR PREVIEW_107>		<div class="lb-modal-content">
-<TMPL_VAR PREVIEW_108>			<pre class="lb-preview-code-block"><code id="preview_code_output"></code></pre>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART107_LINE1 ESCAPE=NONE>
+		<div class="lb-modal-content">
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART108_LINE1 ESCAPE=NONE>
+			<pre class="lb-preview-code-block"><code id="preview_code_output"></code></pre>
 			<div class="lb-actions">
-<TMPL_VAR PREVIEW_109>			</div>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART109_LINE1 ESCAPE=NONE>
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART109_LINE2 ESCAPE=NONE>
+			</div>
 			<div class="lb-preview-muted" id="preview_code_status" aria-live="polite"></div>
 		</div>
 	</dialog>
@@ -1526,7 +1711,8 @@
 			if (!dialog || !output) return;
 			var labelText = String(label.textContent || '').replace(/\s+/g, ' ').trim().replace(/:$/, '');
 			output.textContent = buildPreviewSnippetForLabel(label);
-<TMPL_VAR PREVIEW_110>			if (status) status.textContent = '';
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART110_LINE1 ESCAPE=NONE>
+			if (status) status.textContent = '';
 			if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', 'open');
 		}
 
@@ -1540,7 +1726,8 @@
 				label.classList.add('lb-preview-code-label');
 				label.setAttribute('tabindex', '0');
 				label.setAttribute('role', 'button');
-<TMPL_VAR PREVIEW_111>				label.addEventListener('click', function (event) {
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART111_LINE1 ESCAPE=NONE>
+				label.addEventListener('click', function (event) {
 					event.preventDefault();
 					event.stopPropagation();
 					openPreviewCodeDialog(label);
@@ -1557,7 +1744,8 @@
 				copyBtn.addEventListener('click', function (event) {
 					event.preventDefault();
 					copyPreviewCodeText(output.textContent || '', output, function (ok) {
-<TMPL_VAR PREVIEW_112>					});
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART112_LINE1 ESCAPE=NONE>
+					});
 				});
 			}
 		}
@@ -1719,7 +1907,8 @@
 			if (!details) return;
 			var summary = details.querySelector('summary');
 			if (!summary) return;
-<TMPL_VAR PREVIEW_113>			var labels = [];
+<TMPL_VAR THEMES.PREVIEW_DOCUMENT_PART113_LINE1 ESCAPE=NONE>
+			var labels = [];
 			details.querySelectorAll('.lb-multiselect-option input[type="checkbox"]:checked').forEach(function (input) {
 				var label = input.closest('.lb-multiselect-option');
 				var text = label ? String(label.textContent || '').trim() : String(input.value || '').trim();

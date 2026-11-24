@@ -1,5 +1,6 @@
 #!/usr/bin/perl
-# LoxBerry CSS Studio - Version: 4.0.1.20
+# LoxBerry Design Studio - Version: 4.0.1.48
+# Liefert CSS und Assets für User-Themes aus.
 
 use strict;
 use warnings;
@@ -8,6 +9,7 @@ use Cwd qw(realpath);
 use LoxBerry::System;
 use Digest::SHA ();
 
+# Dateianfragen auf GET und HEAD beschränken.
 my $method = $ENV{REQUEST_METHOD} // 'GET';
 if ($method ne 'GET' && $method ne 'HEAD') {
 	_print_error(405, 'Method Not Allowed', 'GET, HEAD');
@@ -17,7 +19,7 @@ my $path_info = $ENV{PATH_INFO} // '';
 $path_info =~ s{^/+}{};
 _print_error(404, 'Not Found') if $path_info eq '';
 
-# Serve only user theme files and assets from the flat Studio data directory.
+# Pfadsegmente prüfen und nur erlaubte Dateitypen ausliefern.
 my @parts = split m{/+}, $path_info;
 _print_error(404, 'Not Found') if !@parts;
 
@@ -51,11 +53,12 @@ my $requested = "$root/$relative";
 my $file_real = realpath($requested);
 _print_error(404, 'Not Found') if !defined $file_real || !-f $file_real;
 
-# realpath() resolves symlinks. The prefix check therefore also prevents a
-# symlink inside the theme tree from escaping data/system/themes.
+# realpath() löst symbolische Links auf. Der Präfixvergleich stellt sicher,
+# dass das Ziel innerhalb von data/system/themes liegt.
 my $prefix = $root_real . '/';
 _print_error(403, 'Forbidden') if index($file_real, $prefix) != 0;
 
+# Dateimetadaten und ETag ermitteln. Nur URLs mit passendem Inhalts-Hash langfristig cachen.
 my @st = stat($file_real);
 my $size = $st[7] // 0;
 my $mtime = $st[9] // 0;
@@ -74,6 +77,7 @@ my $cache_control = $is_versioned
 	? 'public, max-age=31536000, immutable'
 	: 'no-cache';
 
+# Bei unverändertem ETag mit HTTP 304 antworten.
 if (defined $etag && defined $ENV{HTTP_IF_NONE_MATCH} && $ENV{HTTP_IF_NONE_MATCH} eq $etag) {
 	print "Status: 304 Not Modified\r\n";
 	print "ETag: $etag\r\n";
@@ -82,6 +86,7 @@ if (defined $etag && defined $ENV{HTTP_IF_NONE_MATCH} && $ENV{HTTP_IF_NONE_MATCH
 	exit 0;
 }
 
+# Last-Modified im HTTP-Datumsformat aufbereiten.
 my @weekday = qw(Sun Mon Tue Wed Thu Fri Sat);
 my @month = qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec);
 my @gmt = gmtime($mtime);
@@ -101,6 +106,7 @@ print "\r\n";
 
 exit 0 if $method eq 'HEAD';
 
+# Die Datei binär und in Blöcken übertragen.
 open(my $fh, '<', $file_real) or _print_error(500, 'Internal Server Error');
 binmode($fh);
 binmode(STDOUT);

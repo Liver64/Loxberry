@@ -1,4 +1,4 @@
-// LoxBerry CSS Studio Preview - Version: 4.0.1.20
+// LoxBerry Design Studio Preview - Version: 4.0.1.48
 (function () { 'use strict';
 
   // The browser top layer prevents table overflow and stacking contexts from clipping tooltips.

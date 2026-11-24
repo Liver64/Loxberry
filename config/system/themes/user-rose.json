@@ -1,7 +1,7 @@
 {
    "css" : "theme-user-rose.css",
    "custom_css" : "/* Custom CSS */\n\n/* DESIGN STUDIO NEW THEME FORMTABLE */\n.formtable { background: transparent !important; }",
-   "file_version" : "4.0.1.20",
+   "file_version" : "4.0.1.48",
    "id" : "user-rose",
    "import_meta" : {},
    "name" : "Rose",
@@ -9,7 +9,7 @@
    "studio" : {
       "deletable" : true,
       "editable" : true,
-      "generator" : "CSS-Studio"
+      "generator" : "Design Studio"
    },
    "studio_model" : {
       "Input|Input Text|Grundfarbe" : {

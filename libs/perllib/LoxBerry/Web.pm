@@ -16,7 +16,7 @@ use CGI::Carp qw(fatalsToBrowser set_message);
 set_message('Depending of what you have done, report this error to the plugin developer or the LoxBerry-Core team.<br>Further information you may find in the error logs.');
 
 package LoxBerry::Web;
-our $VERSION = "3.0.0.4";
+our $VERSION = "3.0.0.5";
 our $DEBUG;
 
 use base 'Exporter';
@@ -137,6 +137,17 @@ sub head
 	my $systemcall = defined $LoxBerry::System::lbpplugindir ? undef : 1;
 	$headobj->param( IS_CORE_PAGE => $systemcall ? 1 : 0 );
 	$headobj->param( LOAD_JQM     => (!$systemcall && !$nojqm) ? 1 : 0 );
+
+	$headobj->param(
+		LOXBERRY_CSS_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/scripts/jquery/themes/main/loxberry.css"),
+		JQM_ICONS_CSS_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/scripts/jquery/themes/main/jquery.mobile.icons.min.css"),
+		JQM_STRUCTURE_CSS_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/scripts/jquery/jquery.mobile.structure-1.4.5.min.css"),
+		DESIGN_TOKENS_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/css/design-tokens.css"),
+		MAIN_CSS_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/css/main.css"),
+		COMPONENTS_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/css/components.css"),
+		PRIMEICONS_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/css/primeicons.css"),
+		TABLE_SORT_VERSION => LoxBerry::Theme::asset_version("$LoxBerry::System::lbshtmldir/scripts/lb-table-sort.js"),
+	);
 
 	# Theme support through the central registry.
 	my $theme_id = LoxBerry::Theme::normalize_theme($LoxBerry::System::lbtheme // 'classic-lb');

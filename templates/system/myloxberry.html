@@ -1,4 +1,4 @@
-<!-- Version: 4.0.1.24 - Report theme errors through LoxBerry notifications. -->
+<!-- Version: 4.0.1.25 - Keep hidden themes out of the selector. -->
 <!-- ** START template/system/myloxberry.html 08.01.2019 21:38:45 ************************************************************************************ -->
 <TMPL_IF form1>
 	<form method="post" data-ajax="false" name="main_form" id="main_form" action="<TMPL_VAR SELFURL>" style="max-width:80%;margin:0 auto">
@@ -130,19 +130,8 @@
 				});
 			}
 
-			function ensureCurrentThemeOption() {
-				var optionExists = $("#themeselector option").filter(function() {
-					return this.value === currentTheme;
-				}).length > 0;
-				if (!optionExists && /^user-[a-z0-9][a-z0-9_-]*$/.test(currentTheme)) {
-					var group = $('<optgroup label="User Themes" data-generated="current-theme"></optgroup>');
-					group.append($('<option></option>').attr('value', currentTheme).text(currentTheme));
-					$('#themeselector').append(group);
-				}
-			}
-
 			function setCurrentThemeSelection() {
-				ensureCurrentThemeOption();
+				// An active hidden theme remains active without adding an option.
 				$("#themeselector").val(currentTheme);
 			}
 

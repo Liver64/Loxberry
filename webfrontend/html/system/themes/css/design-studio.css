@@ -1,4 +1,4 @@
-/* LoxBerry CSS Studio - Version: 4.0.1.22 */
+/* LoxBerry Design Studio - Version: 4.0.1.48 */
 
 .cfw-page { max-width: 1860px; margin: 0 auto; padding: 14px; }
 .cfw-toolbar { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:14px; }
@@ -2001,6 +2001,8 @@
 .cfw-page.cfw-design-studio.cfw-protected-theme-readonly [data-cfw-tab="workbench"],
 .cfw-page.cfw-design-studio.cfw-protected-theme-readonly #cfwTabWorkbench,
 .cfw-page.cfw-design-studio.cfw-protected-theme-readonly #saveTheme,
+.cfw-page.cfw-design-studio.cfw-protected-theme-readonly #validateTheme,
+.cfw-page.cfw-design-studio.cfw-protected-theme-readonly #duplicateTheme,
 .cfw-page.cfw-design-studio.cfw-protected-theme-readonly #deleteTheme,
 .cfw-page.cfw-design-studio.cfw-protected-theme-readonly #undoTheme {
   display: none !important;
@@ -4408,3 +4410,85 @@ body > .cfw-modal .cfw-modal-card textarea::placeholder {
 .cfw-page.cfw-wallpaper-only .cfw-token-pill,
 .cfw-page.cfw-wallpaper-only .cfw-left-secondary-stack { display: none !important; }
 .cfw-page.cfw-wallpaper-only .cfw-left { grid-template-columns: minmax(0, 1fr); }
+
+/* The save dialog uses a native checkbox rather than the preview input styles. */
+#saveModal #themeVisibilitySetting {
+  align-items: center;
+  margin-top: 12px;
+  cursor: pointer;
+}
+#saveModal #themeShowInMyLoxBerry {
+  -webkit-appearance: auto !important;
+  appearance: auto !important;
+  accent-color: var(--lb-primary);
+  background: revert !important;
+  border: revert !important;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  flex: 0 0 18px;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+#saveModal #themeShowInMyLoxBerry:focus-visible {
+  outline: 2px solid var(--lb-primary);
+  outline-offset: 2px;
+}
+
+/* Right-align theme status in browsers with a customizable native picker. */
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  #userThemeSelect {
+    appearance: base-select !important;
+  }
+  #userThemeSelect::picker(select) {
+    appearance: base-select;
+    width: anchor-size(width);
+    max-width: calc(100vw - 16px);
+    min-width: 0;
+    background: var(--lb-input-bg, Canvas);
+    color: var(--lb-input-text, CanvasText);
+    border: 1px solid var(--lb-input-border, var(--lb-border-color));
+    border-radius: var(--lb-radius-input, 8px);
+  }
+  #userThemeSelect option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #userThemeSelect option::checkmark { order: -1; }
+  #userThemeSelect option:not(:disabled):focus,
+  #userThemeSelect option:not(:disabled):hover {
+    background: var(--lb-btn-primary-bg, Highlight);
+    color: var(--lb-btn-primary-text, HighlightText);
+  }
+  #userThemeSelect .cfw-theme-status-dot {
+    margin-inline-start: auto;
+    flex: none;
+  }
+}
+
+/* Keep theme options regular weight and show the draft placeholder as disabled. */
+#userThemeSelect,
+#userThemeSelect option {
+  font-weight: 400;
+}
+#userThemeSelect option:not(:disabled) {
+  color: var(--lb-input-text, CanvasText);
+}
+#userThemeSelect option:disabled,
+#userThemeSelect:has(option[value=""]:checked) {
+  color: GrayText;
+}
+
+.cfw-preview-theme-visibility:not([hidden]) {
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  white-space: normal;
+}

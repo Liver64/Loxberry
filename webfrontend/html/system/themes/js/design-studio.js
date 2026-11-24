@@ -1,4 +1,4 @@
-// LoxBerry CSS Studio - Version: 4.0.1.22 (read-only core theme options)
+// LoxBerry Design Studio - Version: 4.0.1.48 - Confirm theme switches in the Studio modal
 (function () {
   'use strict';
 
@@ -108,6 +108,12 @@
   var pendingDeleteTheme = null;
   var themeId = document.getElementById('themeId');
   var themeName = document.getElementById('themeName');
+  var themeVisibility = document.getElementById('themeShowInMyLoxBerry');
+  var themeVisibilitySetting = document.getElementById('themeVisibilitySetting');
+  var previewThemeVisibility = document.getElementById('previewThemeVisibility');
+  var previewThemeListed = document.getElementById('previewThemeListed');
+  var savePreviewThemeVisibility = document.getElementById('savePreviewThemeVisibility');
+  var savingPreviewVisibility = false;
   var themeVersion = document.getElementById('themeVersion');
   var mappedTokenCount = document.getElementById('mappedTokenCount');
   var previewCaption = document.getElementById('previewCaption');
@@ -155,7 +161,7 @@
   var liquidGlassPreviewLoad = null;
   var liquidGlassPreviewTokens = {};
 
-  var i18nLanguage = (window.CFW_LANGUAGE || window.LBLANG || 'en').toLowerCase().indexOf('de') === 0 ? 'de' : 'en';
+  var i18nLanguage = (window.CFW_LANGUAGE || window.LBLANG || 'en').toLowerCase().slice(0, 2);
   var i18nDictionary = (window.LBDesignStudioLangs && (window.LBDesignStudioLangs[i18nLanguage] || window.LBDesignStudioLangs.de || window.LBDesignStudioLangs.en)) || {};
 
   function i18nGet(path) {
@@ -322,25 +328,6 @@
     var key = json && json.error_key;
     if (key) return t('SERVER_ERRORS_' + key, i18nGet(key) || (json && json.error) || tx(fallbackKey), json.error_values || values || {});
     return tx(fallbackKey, values);
-  }
-
-  function applyI18n(root) {
-    root = root || document;
-    root.querySelectorAll('[data-i18n]').forEach(function (node) {
-      node.textContent = t(node.getAttribute('data-i18n'), node.textContent || '');
-    });
-    root.querySelectorAll('[data-i18n-html]').forEach(function (node) {
-      node.innerHTML = t(node.getAttribute('data-i18n-html'), node.innerHTML || '');
-    });
-    root.querySelectorAll('[data-i18n-attr]').forEach(function (node) {
-      String(node.getAttribute('data-i18n-attr') || '').split(';').forEach(function (part) {
-        var pair = part.split(':');
-        if (pair.length !== 2) return;
-        var attr = pair[0].trim();
-        var key = pair[1].trim();
-        if (attr && key) node.setAttribute(attr, t(key, node.getAttribute(attr) || ''));
-      });
-    });
   }
 
   var studioModel = {};
@@ -1193,6 +1180,7 @@
     if (themeName) themeName.value = tx('GLOBAL_COLOR_NEW_THEME');
     if (themeId) themeId.value = 'theme-user-neues-theme';
     if (themeVersion) themeVersion.value = '0.1.0';
+    if (themeVisibility) themeVisibility.checked = true;
     var previewTokens = applyDesignRules(Object.assign({}, workingTokens));
     syncCurrentControlsFromTokens(workingTokens);
     applyTokensToPreviewRoot(previewTokens);
@@ -1207,6 +1195,14 @@
     var source = selected && selected.theme;
     var readOnly = source && source.type !== 'core' && source.studio && source.studio.editable === false;
     document.getElementById('saveTheme').disabled = !!readOnly;
+    document.getElementById('validateTheme').disabled = !!readOnly || skipsThemeValidation();
+    document.getElementById('duplicateTheme').disabled = !!readOnly;
+    document.querySelector('.cfw-page.cfw-design-studio').classList.toggle('cfw-protected-theme-readonly', !!readOnly);
+    if (readOnly && document.querySelector('[data-cfw-tab="workbench"].is-active')) switchTab('preview');
+    previewThemeVisibility.hidden = !readOnly || source.studio.mode !== 'readonly';
+    previewThemeListed.checked = !!source && source.show_in_myloxberry !== false;
+    previewThemeListed.disabled = savingPreviewVisibility;
+    savePreviewThemeVisibility.disabled = true;
     updateDeleteThemeButton();
   }
 
@@ -2195,7 +2191,8 @@
       wallpaperState: cloneStudioObject(wallpaperState || { enabled: false, image: '', brightness: 100, opacity: 100 }),
       themeIdValue: themeId ? (themeId.value || '') : '',
       themeNameValue: themeName ? (themeName.value || '') : '',
-      themeVersionValue: themeVersion ? (themeVersion.value || '') : ''
+      themeVersionValue: themeVersion ? (themeVersion.value || '') : '',
+      showInMyLoxBerry: !themeVisibility || themeVisibility.checked
     };
   }
 
@@ -2203,6 +2200,7 @@
     if (!snapshot) return '';
     var comparable = cloneStudioObject(snapshot);
 
+    delete comparable.label;
     delete comparable.selection;
     delete comparable.controls;
     return JSON.stringify(comparable);
@@ -2224,7 +2222,7 @@
   }
 
   function updateDirtyState() {
-    if ((!undoStack.length && !redoStack.length) || !savedThemeSignature) {
+    if (!savedThemeSignature) {
       setDirtyIndicator(false);
       return false;
     }
@@ -2240,16 +2238,13 @@
   }
 
   function hasPendingStudioEdits() {
-    if (!undoStack.length && !redoStack.length) {
-      setDirtyIndicator(false);
-      return false;
-    }
     return updateDirtyState();
   }
 
   function closeUnsavedChangesModal() {
     if (unsavedModal) unsavedModal.hidden = true;
     pendingThemeSelection = null;
+    if (userThemeSelect) userThemeSelect.focus();
   }
 
   function requestThemeSelection(value) {
@@ -2258,7 +2253,8 @@
       return;
     }
     pendingThemeSelection = value;
-    if (unsavedModal) unsavedModal.hidden = false;
+    unsavedModal.hidden = false;
+    unsavedModalCancel.focus();
   }
 
   function applyThemeSelection(requestedValue) {
@@ -2338,6 +2334,7 @@
     if (themeId) themeId.value = snapshot.themeIdValue || '';
     if (themeName) themeName.value = snapshot.themeNameValue || '';
     if (themeVersion) themeVersion.value = snapshot.themeVersionValue || '';
+    if (themeVisibility) themeVisibility.checked = snapshot.showInMyLoxBerry !== false;
     if (customCss) customCss.value = snapshot.customCssValue || importedCss || '';
 
     if (snapshot.selection && areas[snapshot.selection.area]) {
@@ -2951,7 +2948,10 @@
 
   function renderPropertyInspector() {
     var selectionPanel = document.querySelector('.cfw-selection-inspector');
-    if (selectionPanel) selectionPanel.style.display = hasActiveEditorSelection && !isWallpaperOnlyTheme() ? '' : 'none';
+    var settingsPanel = document.querySelector('.cfw-slider-panel');
+    var showSelection = hasActiveEditorSelection && !isWallpaperOnlyTheme();
+    if (selectionPanel) selectionPanel.style.display = showSelection ? '' : 'none';
+    if (settingsPanel) settingsPanel.style.display = showSelection ? '' : 'none';
     if (!propertyInspector) return;
     var areaName = currentArea();
     var variantName = currentElement();
@@ -3871,6 +3871,8 @@
       setStatus(protectedStudioThemeMessage(themeId.value), true);
       return;
     }
+    if (themeVisibilitySetting) themeVisibilitySetting.style.display = isWallpaperOnlyTheme() ? 'none' : '';
+    if (themeVisibility) themeVisibility.disabled = isWallpaperOnlyTheme();
     saveModal.hidden = false;
   }
   function closeSaveModal() { saveModal.hidden = true; }
@@ -4118,7 +4120,12 @@
     validationModal.hidden = false;
   }
 
+  function skipsThemeValidation() {
+    return !!themeId && themeId.value === 'user-horror';
+  }
+
   function runThemeValidation(forSave) {
+    if (skipsThemeValidation()) return;
     showValidationResult(validateThemeTokens(), !!forSave);
   }
 
@@ -4160,7 +4167,7 @@
     }
 
     var protectedWallpaperOnly = isWallpaperOnlyTheme();
-    if (!skipValidation && !protectedWallpaperOnly) {
+    if (!skipValidation && !protectedWallpaperOnly && !skipsThemeValidation()) {
       runThemeValidation(true);
       return;
     }
@@ -4188,9 +4195,10 @@
       import_meta: protectedWallpaperOnly ? null : lastImportMeta,
       wallpaper: wallpaperPayload,
       protected_wallpaper_only: protectedWallpaperOnly,
-      studio_version: '4.0.1.22',
+      studio_version: '4.0.1.27',
       lang: i18nLanguage
     };
+    if (!protectedWallpaperOnly && themeVisibility) payload.show_in_myloxberry = themeVisibility.checked;
     setStatus(tx('MESSAGES_SAVING_THEME'), false);
     var selectedSource = selectedUserThemeInfo();
     payload.revision = selectedSource && selectedSource.theme.id === payload.id ? (selectedSource.theme.revision || '') : '';
@@ -4202,12 +4210,17 @@
       .then(function (response) { return response.json(); })
       .then(function (json) {
         if (!json.ok) throw new Error(localizedServerError(json, 'MESSAGES_SAVE_FAILED'));
+        if (json.active_theme_fallback) {
+          window.location.reload();
+          return;
+        }
         closeSaveModal();
         payload.id = json.id || payload.id;
         payload.name = json.name || payload.name;
         payload.version = json.version || payload.version;
         payload.revision = json.revision || '';
         payload.type = 'user';
+        if (typeof json.show_in_myloxberry === 'boolean') payload.show_in_myloxberry = json.show_in_myloxberry;
 
         if (json.tokens && typeof json.tokens === 'object') {
           payload.tokens = enforceForcedOpaqueTokens(Object.assign({}, json.tokens));
@@ -4392,6 +4405,7 @@
     if (themeId) themeId.value = '';
     if (themeName) themeName.value = tx('GLOBAL_COLOR_NEW_THEME');
     if (themeVersion) themeVersion.value = '0.1.0';
+    if (themeVisibility) themeVisibility.checked = true;
     if (customCss) customCss.value = tx('CUSTOM_CSS_DEFAULT_TEXT');
     if (wallpaperEnabled) wallpaperEnabled.checked = false;
     if (wallpaperImage) wallpaperImage.value = '';
@@ -4430,7 +4444,19 @@
       opt.disabled = theme.type === 'core';
       if (opt.disabled) opt.setAttribute('aria-disabled', 'true');
       var version = theme.version && String(theme.version).toLowerCase() !== 'css-only' ? ' (' + theme.version + ')' : '';
-      opt.textContent = (theme.name || theme.id || ('Theme ' + (index + 1))) + version;
+      // Native option elements use text symbols to show status in the closed and open selector.
+      var label = (theme.name || theme.id || ('Theme ' + (index + 1))) + version;
+      var listed = theme.selectable !== false && theme.selectable !== 0 &&
+        (!Object.prototype.hasOwnProperty.call(theme, 'show_in_myloxberry') || !!theme.show_in_myloxberry);
+      var visibility = tx(listed ? 'REGISTRY_LISTED_IN_MYLOXBERRY' : 'REGISTRY_HIDDEN_IN_MYLOXBERRY');
+      opt.appendChild(document.createTextNode(label + ' '));
+      var dot = document.createElement('span');
+      dot.className = 'cfw-theme-status-dot';
+      dot.textContent = listed ? '\uD83D\uDFE2' : '\uD83D\uDD34';
+      dot.setAttribute('aria-hidden', 'true');
+      opt.appendChild(dot);
+      opt.title = visibility;
+      opt.setAttribute('aria-label', label + ' - ' + visibility);
       userThemeSelect.appendChild(opt);
     });
     updateDeleteThemeButton();
@@ -4466,6 +4492,7 @@
     if (themeId) themeId.value = theme.id;
     if (themeName) themeName.value = normalizeThemeDisplayName(theme.name || theme.id || 'User Theme');
     if (themeVersion) themeVersion.value = theme.version || '0.1.0';
+    if (themeVisibility) themeVisibility.checked = theme.show_in_myloxberry !== false;
     updateLiquidGlassPackagePreviewMode();
     setWallpaperFromTheme(theme);
 
@@ -4522,7 +4549,10 @@
       id: payload.id,
       name: payload.name || payload.id,
       version: payload.version || '0.1.0',
-      revision: payload.revision || '', type: 'user', studio: { editable: true, deletable: true },
+      revision: payload.revision || '', type: 'user',
+      studio: existing >= 0 ? userThemes[existing].studio : { editable: true, deletable: true },
+      show_in_myloxberry: typeof payload.show_in_myloxberry === 'boolean' ? payload.show_in_myloxberry :
+        (existing < 0 || userThemes[existing].show_in_myloxberry !== false),
       tokens: payload.tokens || {},
       custom_css: normalizeCustomCssValue(payload.custom_css || ''),
       studio_model: payload.studio_model || {},
@@ -4626,7 +4656,7 @@
   function embeddedRendererSrc(tabName) {
     var page = tabName === 'preview' ? 'preview' : (tabName === 'documentation' ? 'help' : '');
     if (!page) return '';
-    var src = '/admin/system/themes/preview.cgi?page=' + encodeURIComponent(page);
+    var src = '/admin/system/themes/preview.cgi?page=' + encodeURIComponent(page) + '&lang=' + encodeURIComponent(i18nLanguage);
     var themeId = currentStudioThemeId();
     if (themeId) src += '&theme=' + encodeURIComponent(themeId);
     return src;
@@ -5192,6 +5222,7 @@
       themeId.value = slugifyThemeName(name);
       if (customCss && previousId) customCss.value = customCss.value.replace(new RegExp('\\.theme-' + previousId + '(?![a-z0-9-])', 'g'), '.theme-' + themeId.value);
       themeVersion.value = '0.1.0';
+      if (themeVisibility) themeVisibility.checked = true;
       if (wallpaperImage) wallpaperImage.value = image || '';
       wallpaperState.image = image || '';
       if (userThemeSelect) { userThemeSelect.value=''; userThemeSelect.setAttribute('data-current-selection',''); }
@@ -5204,7 +5235,6 @@
 
   window.CFW_DESIGN_STUDIO = { t: t, switchTab: switchTab };
 
-  applyI18n(document);
   document.getElementById('duplicateTheme').addEventListener('click',duplicateCurrentTheme);
 
   renderColorPresetPalette();
@@ -5241,6 +5271,55 @@
   if (redoThemeButton) redoThemeButton.addEventListener('click', function () { redoLastChange(); });
   resetHistory();
   [colorPicker, alphaRange, brightnessRange, radiusRange, borderWidthRange, shadowRange, customCss, wallpaperEnabled, wallpaperImage, wallpaperBrightness, wallpaperOpacity].forEach(bindUndoControl);
+  function updatePreviewVisibilityButton() {
+    var selected = selectedUserThemeInfo();
+    savePreviewThemeVisibility.disabled = savingPreviewVisibility || !selected ||
+      previewThemeListed.checked === (selected.theme.show_in_myloxberry !== false);
+  }
+
+  previewThemeListed.addEventListener('change', updatePreviewVisibilityButton);
+  savePreviewThemeVisibility.addEventListener('click', function () {
+    var selected = selectedUserThemeInfo();
+    if (!selected || previewThemeVisibility.hidden || savingPreviewVisibility) return;
+    var theme = selected.theme;
+    savingPreviewVisibility = true;
+    previewThemeListed.disabled = true;
+    updatePreviewVisibilityButton();
+    fetch('theme-save.cgi', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-LoxBerry-Studio': '1' },
+      body: JSON.stringify({ action: 'set-visibility', id: theme.id, revision: theme.revision,
+        show_in_myloxberry: previewThemeListed.checked })
+    })
+      .then(function (response) { return response.json(); })
+      .then(function (json) {
+        if (!json.ok) throw new Error(localizedServerError(json, 'MESSAGES_SAVE_FAILED'));
+        if (json.active_theme_fallback) {
+          window.location.reload();
+          return;
+        }
+        theme.show_in_myloxberry = json.show_in_myloxberry;
+        theme.revision = json.revision;
+        var current = userThemeSelect.value;
+        populateUserThemeSelect();
+        userThemeSelect.value = current;
+        updateDeleteThemeButton();
+        setStatus(tx(json.show_in_myloxberry ? 'REGISTRY_LISTED_IN_MYLOXBERRY' : 'REGISTRY_HIDDEN_IN_MYLOXBERRY'), false, 'success');
+      })
+      .catch(function (error) { setStatus(error.message, true); })
+      .finally(function () {
+        savingPreviewVisibility = false;
+        previewThemeListed.disabled = false;
+        updatePreviewVisibilityButton();
+      });
+  });
+  if (themeVisibility) themeVisibility.addEventListener('change', function () {
+    // A native checkbox can emit change after the pointer-up handler has run.
+    var before = makeUndoSnapshot('theme-visibility');
+    before.showInMyLoxBerry = !themeVisibility.checked;
+    pushUndoSnapshot('theme-visibility', before);
+    updateDirtyState();
+  });
 
   document.getElementById('saveTheme').addEventListener('click', openSaveModal);
   if (validateThemeButton) validateThemeButton.addEventListener('click', function () { runThemeValidation(false); });
@@ -5365,13 +5444,29 @@
   if (unsavedModalCancel) unsavedModalCancel.addEventListener('click', closeUnsavedChangesModal);
   if (unsavedModalDiscard) unsavedModalDiscard.addEventListener('click', function () {
     var requestedValue = pendingThemeSelection;
-    if (unsavedModal) unsavedModal.hidden = true;
-    pendingThemeSelection = null;
+    closeUnsavedChangesModal();
+    if (requestedValue === null) return;
     if (userThemeSelect) userThemeSelect.value = requestedValue;
     applyThemeSelection(requestedValue);
   });
   if (unsavedModal) unsavedModal.addEventListener('click', function (event) {
     if (event.target === unsavedModal) closeUnsavedChangesModal();
+  });
+  if (unsavedModal) unsavedModal.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeUnsavedChangesModal();
+    } else if (event.key === 'Tab') {
+      var first = unsavedModalCancel;
+      var last = unsavedModalDiscard;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
   });
 
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Version: 4.0.1.24 - Load the active theme through the registry. -->
+<!-- Version: 4.0.1.39 - Version shared frontend assets automatically. -->
 <html lang="<TMPL_VAR LANG>">
 <!-- head.html START -->
 <head>
@@ -9,23 +9,23 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=3, user-scalable=yes">
 
 	<!-- jQuery Mobile theme CSS — always (provides base fonts, colors, form styles) -->
-	<link rel="stylesheet" href="/system/scripts/jquery/themes/main/loxberry.css?v=25" />
+	<link rel="stylesheet" href="/system/scripts/jquery/themes/main/loxberry.css?v=<TMPL_VAR LOXBERRY_CSS_VERSION>" />
 	<!-- jQuery Mobile structure + icons — only for plugins using jQuery Mobile -->
 	<TMPL_IF LOAD_JQM>
-	<link rel="stylesheet" href="/system/scripts/jquery/themes/main/jquery.mobile.icons.min.css" />
-	<link rel="stylesheet" href="/system/scripts/jquery/jquery.mobile.structure-1.4.5.min.css" />
+	<link rel="stylesheet" href="/system/scripts/jquery/themes/main/jquery.mobile.icons.min.css?v=<TMPL_VAR JQM_ICONS_CSS_VERSION>" />
+	<link rel="stylesheet" href="/system/scripts/jquery/jquery.mobile.structure-1.4.5.min.css?v=<TMPL_VAR JQM_STRUCTURE_CSS_VERSION>" />
 	</TMPL_IF>
 
 	<!-- Design System CSS — always -->
-	<link rel="stylesheet" href="/system/css/design-tokens.css?v=25" />
-	<link rel="stylesheet" href="/system/css/main.css?v=25" />
-	<link rel="stylesheet" href="/system/css/components.css?v=27" />
+	<link rel="stylesheet" href="/system/css/design-tokens.css?v=<TMPL_VAR DESIGN_TOKENS_VERSION>" />
+	<link rel="stylesheet" href="/system/css/main.css?v=<TMPL_VAR MAIN_CSS_VERSION>" />
+	<link rel="stylesheet" href="/system/css/components.css?v=<TMPL_VAR COMPONENTS_VERSION>" />
 	<TMPL_IF THEME_URL><link rel="stylesheet" href="<TMPL_VAR THEME_URL ESCAPE=HTML>" /></TMPL_IF>
 	<link rel="shortcut icon" href="/system/images/favicon.ico" />
 	<link rel="icon" type="image/png" href="/system/images/favicon-96x96.png" sizes="96x96" />
 	<link rel="icon" type="image/png" href="/system/images/favicon-32x32.png" sizes="32x32" />
 	<link rel="icon" type="image/png" href="/system/images/favicon-16x16.png" sizes="16x16" />
-	<link href="/system/css/primeicons.css" rel="stylesheet" />
+	<link href="/system/css/primeicons.css?v=<TMPL_VAR PRIMEICONS_VERSION>" rel="stylesheet" />
 
 	<!-- jQuery Core — always -->
 	<script src="/system/scripts/jquery/jquery-1.12.4.min.js"></script>
@@ -147,7 +147,7 @@
 		});
 	</script>
 	<script src="/system/scripts/browser.js"></script>
-	<script src="/system/scripts/lb-table-sort.js?v=25"></script>
+	<script src="/system/scripts/lb-table-sort.js?v=<TMPL_VAR TABLE_SORT_VERSION>"></script>
 	<!-- HTMLHEAD sent by the plugin author: -->
 	<TMPL_VAR HTMLHEAD>
 </head>

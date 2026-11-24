@@ -1,5 +1,6 @@
 #!/usr/bin/perl
-# LoxBerry CSS Studio - Version: 4.0.1.22
+# LoxBerry Design-Studio - Version: 4.0.1.48
+# Validiert und speichert User-Themes sowie deren Sichtbarkeit.
 use strict;
 use warnings;
 use utf8;
@@ -10,11 +11,37 @@ use MIME::Base64 qw(decode_base64);
 use Encode qw(encode);
 use Digest::SHA qw(sha256_hex);
 use ThemeStudio ();
+
+# JSON-Anfrage einlesen und den Theme-Speicher sperren.
 my $data = ThemeStudio::request();
+ThemeStudio::begin_action(($data->{action} // '') eq 'set-visibility' ? 'visibility' : 'save', $data->{id});
 my ($config_root, $theme_dir);
 eval { ThemeStudio::lock(); ($config_root, $theme_dir) = ThemeStudio::user_roots(); 1 }
-    or ThemeStudio::error('500 Internal Server Error', 'saveFailed', 'Theme storage is unavailable');
+    or ThemeStudio::error('500 Internal Server Error', 'saveFailed', 'Theme storage is unavailable', $@);
 my $id = $data->{id};
+if (($data->{action} // '') eq 'set-visibility') {
+    # Bei sichtbaren Vorschau-Themes darf nur die Sichtbarkeit in Mein LoxBerry geändert werden.
+    my $theme = LoxBerry::Theme::get_theme($id);
+    ThemeStudio::error('403 Forbidden', 'REGISTRY_PROTECTED', 'Theme visibility cannot be edited')
+        unless $theme && $theme->{type} eq 'user' && $theme->{selectable}
+            && ref($theme->{studio}) eq 'HASH' && $theme->{studio}{visible}
+            && ($theme->{studio}{mode} // '') eq 'readonly' && !$theme->{studio}{editable};
+    ThemeStudio::error('409 Conflict', 'themeChanged', 'Theme changed; reload the Studio')
+        if !defined($data->{revision}) || $data->{revision} ne ThemeStudio::revision($theme);
+    my $visible = $data->{show_in_myloxberry};
+    ThemeStudio::error('400 Bad Request', 'invalidJsonPayload', 'Invalid theme visibility')
+        unless JSON::PP::is_bool($visible);
+    my $config = eval { JSON::PP->new->decode(ThemeStudio::read_text($theme->{config_path})) };
+    ThemeStudio::error('500 Internal Server Error', 'saveFailed', 'Could not read theme metadata', $@)
+        if ref($config) ne 'HASH';
+    $config->{show_in_myloxberry} = $visible;
+    my $json = JSON::PP->new->canonical->pretty->utf8->encode($config);
+    my $fallback = _publish_theme($id, $visible, [[$theme->{config_path}, $json, 0600]]);
+    ThemeStudio::response('200 OK', { ok => JSON::PP::true, show_in_myloxberry => $visible,
+        revision => ThemeStudio::revision($theme), active_theme_fallback => $fallback });
+}
+
+# Schreibberechtigung und gespeicherte Revision prüfen.
 my $existing = ThemeStudio::writable_theme($id, 0);
 if ($existing && (!defined($data->{revision}) || $data->{revision} ne ThemeStudio::revision($existing))) {
     ThemeStudio::error('409 Conflict', 'themeChanged', 'Theme changed; reload the Studio');
@@ -23,6 +50,16 @@ if (!$existing && defined($data->{revision}) && $data->{revision} ne '') {
     ThemeStudio::error('409 Conflict', 'themeChanged', 'The source theme is no longer registered');
 }
 my $wallpaper_only = $existing && ref($existing->{studio}) eq 'HASH' && ($existing->{studio}{mode} // '') eq 'wallpaper-only';
+# Die Sichtbarkeit in Mein LoxBerry getrennt von der Aktivierbarkeit und der aktiven Auswahl verwalten.
+my $show_in_myloxberry = !$existing || !exists($existing->{show_in_myloxberry}) || $existing->{show_in_myloxberry}
+    ? JSON::PP::true : JSON::PP::false;
+if (!$wallpaper_only && exists($data->{show_in_myloxberry})) {
+    ThemeStudio::error('400 Bad Request', 'invalidJsonPayload', 'Invalid theme visibility')
+        if !JSON::PP::is_bool($data->{show_in_myloxberry});
+    $show_in_myloxberry = $data->{show_in_myloxberry};
+}
+
+# Anzeigenamen validieren und Versionsnummer für das Speichern bestimmen.
 my $name = $wallpaper_only ? $existing->{name} : $data->{name};
 ThemeStudio::error('400 Bad Request', 'invalidThemeName', 'Invalid display name') if !defined($name) || ref($name) || length($name) > 128 || $name =~ /[\x00-\x1f]/;
 $name =~ s/^\s+|\s+$//g;
@@ -36,6 +73,8 @@ my $tokens = ref($data->{tokens}) eq 'HASH' ? $data->{tokens} : {};
 my $custom_css = defined($data->{custom_css}) && !ref($data->{custom_css}) ? $data->{custom_css} : '';
 ThemeStudio::error('400 Bad Request', 'invalidCustomCss', 'Invalid custom CSS') if length($custom_css) > 1024 * 1024 || $custom_css =~ /\x00/;
 my $import_meta = ref($data->{import_meta}) eq 'HASH' ? $data->{import_meta} : {};
+
+# Wallpaper prüfen und gegebenenfalls eine Bilddatei zur Veröffentlichung vormerken.
 my @asset_writes;
 my $wallpaper_src = ref($data->{wallpaper}) eq 'HASH' ? $data->{wallpaper} : {};
 my $wallpaper_image = '';
@@ -70,7 +109,7 @@ my $wallpaper = {
     brightness => _clamp_num($wallpaper_src->{brightness}, 0, 150, 100),
     opacity => _clamp_num($wallpaper_src->{opacity}, 0, 100, 100),
 };
-# Restricted themes preserve every stored field except wallpaper settings and revision metadata.
+# Bei Wallpaper-Themes nur Wallpaper-Einstellungen und Versionsdaten ändern.
 if ($wallpaper_only) {
     my $editable = JSON::PP->new->decode(ThemeStudio::read_text($existing->{config_path}));
     $editable->{wallpaper} = $wallpaper;
@@ -84,12 +123,60 @@ if ($wallpaper_only) {
     my $brightness = $wallpaper->{brightness} / 100;
     $css .= "\n/* STUDIO WALLPAPER OVERRIDE START */\nbody.theme-$id\:\:before { background-image: $background !important; opacity: $opacity !important; filter: brightness($brightness) !important; }\n/* STUDIO WALLPAPER OVERRIDE END */\n";
     my @writes = (@asset_writes, [$existing->{css_path}, encode('UTF-8', $css), 0644], [$existing->{config_path}, JSON::PP->new->canonical->pretty->utf8->encode($editable), 0600]);
-    eval { ThemeStudio::commit(\@writes); 1 } or ThemeStudio::error('500 Internal Server Error', 'saveFailed', 'Could not publish wallpaper');
+    eval { ThemeStudio::commit(\@writes); 1 } or ThemeStudio::error('500 Internal Server Error', 'saveFailed', 'Could not publish wallpaper', $@);
     my $saved = LoxBerry::Theme::get_theme($id);
     ThemeStudio::response('200 OK', { ok => JSON::PP::true, id => $id, name => $name, type => 'user', version => $version,
         tokens => $editable->{tokens}, custom_css => $editable->{custom_css}, wallpaper => $wallpaper,
         revision => ThemeStudio::revision($saved), public_css => $saved->{css_url}, css_written => JSON::PP::true });
 }
+
+# Dateien veröffentlichen. Wird das aktive Theme ausgeblendet, Soft & Rounded aktivieren.
+sub _publish_theme {
+    my ($id, $show_in_myloxberry, $writes) = @_;
+    my ($general, $general_config, $fallback_id);
+    if (!$show_in_myloxberry) {
+        eval {
+            require LoxBerry::System::General;
+            # Fehlende Konfiguration nicht versehentlich als leere JSON-Datei anlegen.
+            my $path = "$LoxBerry::System::lbsconfigdir/general.json";
+            die 'general.json is missing or unreadable' if !-f $path || !-r $path;
+            $general = LoxBerry::System::General->new();
+            $general_config = $general->open(lockexclusive => 1, locktimeout => 5)
+                or die 'Cannot read or lock general.json within five seconds';
+            die 'Invalid Base configuration in general.json'
+                if ref($general_config) ne 'HASH' || ref($general_config->{Base}) ne 'HASH'
+                    || ref($general_config->{Base}{Theme});
+            if (($general_config->{Base}{Theme} // '') eq $id) {
+                my $fallback = LoxBerry::Theme::get_theme('soft-rounded');
+                die 'Soft & Rounded is unavailable' if !$fallback || $fallback->{type} ne 'core' || !$fallback->{selectable};
+                $fallback_id = $fallback->{id};
+            }
+            # Ohne aktiven Theme-Wechsel wird die Systemsperre sofort freigegeben.
+            undef $general if !$fallback_id;
+            1;
+        } or do {
+            ThemeStudio::error('500 Internal Server Error', 'saveFailed', 'Could not prepare the Soft & Rounded fallback', $@);
+        };
+    }
+
+    my $apply_fallback = $fallback_id ? sub {
+        # write() liefert bei unveränderten Daten ebenfalls undef. Nur echte Änderungen schreiben.
+        if (($general_config->{Base}{Theme} // '') ne $fallback_id) {
+            $general_config->{Base}{Theme} = $fallback_id;
+            $general->write() or die 'Cannot activate Soft & Rounded';
+        }
+    } : undef;
+    eval { ThemeStudio::commit($writes, $apply_fallback); 1 } or do {
+        ThemeStudio::error('500 Internal Server Error', 'saveFailed', 'Could not publish theme files', $@);
+    };
+    undef $general;
+    if ($fallback_id) {
+        ThemeStudio::log_event('OK', "Activated fallback $fallback_id");
+        ThemeStudio::regenerate_legacy_headers();
+    }
+    return $fallback_id;
+}
+
 sub _respond { ThemeStudio::response(@_); }
 sub _error_payload { return { ok => JSON::PP::false, error_key => $_[0], error => $_[1], error_values => $_[2] }; }
 sub _theme_file_url_for_css {
@@ -97,6 +184,8 @@ sub _theme_file_url_for_css {
     return '/admin/system/themes/theme-file.cgi/' . $value if $value =~ m{\Aassets/[A-Za-z0-9_./-]+\z};
     return $value;
 }
+
+# Farben für die CSS-Erzeugung normalisieren und Kontraste berechnen.
 sub _make_css_color_opaque {
     my ($value) = @_;
     $value = defined $value ? "$value" : '';
@@ -291,6 +380,7 @@ sub _sync_primary_slider_value_tokens {
     }
 }
 
+# Eingabewerte begrenzen und Texte für die CSS-Ausgabe aufbereiten.
 sub _clamp_int {
     my ($value, $min, $max, $default) = @_;
     $value = defined $value && $value =~ /^-?\d+$/ ? int($value) : $default;
@@ -352,6 +442,7 @@ sub _sync_wallpaper_header_metadata {
     return "/*\n$metadata*/\n\n" . $css_content;
 }
 
+# Zulässige CSS-Tokens übernehmen und daraus fehlende semantische Werte ableiten.
 my %clean_tokens;
 sub _blocked_token {
     my ($token) = @_;
@@ -378,7 +469,7 @@ for my $token (sort keys %{$tokens}) {
 _sync_primary_slider_value_tokens(\%clean_tokens) if keys(%clean_tokens);
 _sync_tinted_surface_tokens(\%clean_tokens) if keys(%clean_tokens);
 
-if (keys(%clean_tokens)) {
+if ($id ne 'user-horror' && keys(%clean_tokens)) {
     _enforce_saved_text_contrast(\%clean_tokens, '--lb-text', '--lb-bg', 4.5, '#f8fafc', '#111827');
     _enforce_saved_text_contrast(\%clean_tokens, '--lb-text-secondary', '--lb-bg', 4.5, '#e5e7eb', '#374151');
     _enforce_saved_text_contrast(\%clean_tokens, '--lb-text-muted', '--lb-bg', 3.0, '#cbd5e1', '#4b5563');
@@ -448,20 +539,21 @@ if (!keys(%clean_tokens) && $meaningful_custom_css eq '' && !$wallpaper->{enable
     _respond('400 Bad Request', _error_payload('emptyTheme', 'emptyTheme', {}));
 }
 
+# Registry-Eintrag und generiertes Stylesheet vorbereiten.
 my $css_file = "theme-$id.css";
 my $editable = {
-    file_version => '4.0.1.22', id => $id, name => $name, type => 'user', version => $version,
-    selectable => JSON::PP::true, css => $css_file, tokens => \%clean_tokens,
+    file_version => '4.0.1.27', id => $id, name => $name, type => 'user', version => $version,
+    selectable => JSON::PP::true, show_in_myloxberry => $show_in_myloxberry, css => $css_file, tokens => \%clean_tokens,
     custom_css => $custom_css, studio_model => (ref($data->{studio_model}) eq 'HASH' ? $data->{studio_model} : {}),
     import_meta => $import_meta, wallpaper => $wallpaper,
-    studio => { generator => 'CSS-Studio', editable => JSON::PP::true, deletable => JSON::PP::true },
-    studio_version => '4.0.1.22',
+    studio => { generator => 'Design Studio', editable => JSON::PP::true, deletable => JSON::PP::true },
+    studio_version => '4.0.1.27',
 };
 my $header_name = _css_header_value($name);
 my $css = "/*\n";
-$css .= " * CSS-Studio\n";
+$css .= " * Design Studio\n";
 $css .= " * Generated by LoxBerry CSS Framework Design Studio\n";
-$css .= " * Version: $version\n * File-Version: 4.0.1.22\n * Theme: $header_name ($id)\n";
+$css .= " * Version: $version\n * File-Version: 4.0.1.48\n * Theme: $header_name ($id)\n";
 $css .= " * Source-JSON: config/system/themes/$id.json\n";
 $css .= " * Runtime scope: body.theme-$id / .theme-$id\n";
 if ($wallpaper->{enabled} && $wallpaper->{image}) {
@@ -514,6 +606,7 @@ $css .= "  background: var(--lb-bg, transparent) !important;\n";
 $css .= "  color: var(--lb-text, inherit) !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-btn:not(.ui-select > .ui-btn), body.theme-$id .ui-btn:not(.ui-select > .ui-btn):visited, body.theme-$id .ui-btn:not(.ui-select > .ui-btn):link, body.theme-$id a.ui-btn:not(.ui-select > .ui-btn), body.theme-$id button.ui-btn:not(.ui-select > .ui-btn),\n";
 $css .= ".theme-$id .ui-btn:not(.ui-select > .ui-btn), .theme-$id .ui-btn:not(.ui-select > .ui-btn):visited, .theme-$id .ui-btn:not(.ui-select > .ui-btn):link, .theme-$id a.ui-btn:not(.ui-select > .ui-btn), .theme-$id button.ui-btn:not(.ui-select > .ui-btn) {\n";
 $css .= "  background-image: none !important;\n";
@@ -526,6 +619,7 @@ $css .= "  border-radius: var(--lb-btn-radius, var(--lb-radius, 4px)) !important
 $css .= "  text-shadow: none !important;\n";
 $css .= "  box-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-btn:not(.ui-select > .ui-btn):hover, body.theme-$id a.ui-btn:not(.ui-select > .ui-btn):hover, body.theme-$id button.ui-btn:not(.ui-select > .ui-btn):hover,\n";
 $css .= ".theme-$id .ui-btn:not(.ui-select > .ui-btn):hover, .theme-$id a.ui-btn:not(.ui-select > .ui-btn):hover, .theme-$id button.ui-btn:not(.ui-select > .ui-btn):hover {\n";
 $css .= "  background-image: none !important;\n";
@@ -535,6 +629,7 @@ $css .= "  border-color: var(--lb-btn-hover-border, var(--lb-btn-border, var(--l
 $css .= "  text-shadow: none !important;\n";
 $css .= "  box-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-btn:not(.ui-select > .ui-btn).ui-btn-active, body.theme-$id .ui-btn:not(.ui-select > .ui-btn).ui-state-persist, body.theme-$id .ui-btn-active:not(.ui-select > .ui-btn),\n";
 $css .= ".theme-$id .ui-btn:not(.ui-select > .ui-btn).ui-btn-active, .theme-$id .ui-btn:not(.ui-select > .ui-btn).ui-state-persist, .theme-$id .ui-btn-active:not(.ui-select > .ui-btn) {\n";
 $css .= "  background-image: none !important;\n";
@@ -554,6 +649,7 @@ $css .= "  border-color: var(--lb-input-border, var(--lb-btn-border, var(--lb-bo
 $css .= "  text-shadow: none !important;\n";
 $css .= "  box-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-checkbox .ui-btn.ui-checkbox-on, body.theme-$id .ui-radio .ui-btn.ui-radio-on,\n";
 $css .= ".theme-$id .ui-checkbox .ui-btn.ui-checkbox-on, .theme-$id .ui-radio .ui-btn.ui-radio-on {\n";
 $css .= "  background-color: var(--lb-active-bg, var(--lb-btn-primary-bg, var(--lb-primary, #007aff))) !important;\n";
@@ -568,12 +664,15 @@ $css .= "  border: 2px solid var(--lb-checkbox-border, var(--lb-radio-border, va
 $css .= "  box-shadow: none !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-checkbox .ui-btn::after, .theme-$id .ui-checkbox .ui-btn::after {\n";
 $css .= "  border-radius: var(--lb-checkbox-radius, 3px) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-radio .ui-btn::after, .theme-$id .ui-radio .ui-btn::after {\n";
 $css .= "  border-radius: 999px !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-checkbox .ui-btn.ui-checkbox-on::after, body.theme-$id .ui-radio .ui-btn.ui-radio-on::after,\n";
 $css .= ".theme-$id .ui-checkbox .ui-btn.ui-checkbox-on::after, .theme-$id .ui-radio .ui-btn.ui-radio-on::after {\n";
 $css .= "  background-color: var(--lb-checkbox-checked-bg, var(--lb-radio-checked-bg, var(--lb-active-text, var(--lb-btn-primary-text, #fff)))) !important;\n";
@@ -581,37 +680,45 @@ $css .= "  border-color: var(--lb-checkbox-checked-border, var(--lb-radio-checke
 $css .= "  box-shadow: none !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-checkbox .ui-btn.ui-checkbox-on::after, .theme-$id .ui-checkbox .ui-btn.ui-checkbox-on::after {\n";
 $css .= "  background-image: var(--lb-checkbox-check-icon, url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23000000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 6.5L4.5 9.5L10 3'/%3E%3C/svg%3E\")) !important;\n";
 $css .= "  background-repeat: no-repeat !important;\n";
 $css .= "  background-position: center !important;\n";
 $css .= "  background-size: 12px 12px !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-radio .ui-btn.ui-radio-on::after, .theme-$id .ui-radio .ui-btn.ui-radio-on::after {\n";
 $css .= "  background-image: none !important;\n";
 $css .= "  box-shadow: inset 0 0 0 4px var(--lb-active-bg, var(--lb-btn-primary-bg, var(--lb-primary, #007aff))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-controlgroup-controls .ui-btn, .theme-$id .ui-controlgroup-controls .ui-btn {\n";
 $css .= "  border-radius: 0 !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-controlgroup-controls .ui-btn:first-child, .theme-$id .ui-controlgroup-controls .ui-btn:first-child {\n";
 $css .= "  border-top-left-radius: var(--lb-btn-radius, var(--lb-radius, 4px)) !important;\n";
 $css .= "  border-bottom-left-radius: var(--lb-btn-radius, var(--lb-radius, 4px)) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-controlgroup-controls .ui-btn:last-child, .theme-$id .ui-controlgroup-controls .ui-btn:last-child {\n";
 $css .= "  border-top-right-radius: var(--lb-btn-radius, var(--lb-radius, 4px)) !important;\n";
 $css .= "  border-bottom-right-radius: var(--lb-btn-radius, var(--lb-radius, 4px)) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-slider-track, .theme-$id .ui-slider-track {\n";
 $css .= "  background-image: none !important;\n";
 $css .= "  background-color: var(--lb-slider-track-bg, var(--lb-border-color, rgba(0,0,0,.18))) !important;\n";
 $css .= "  border-color: var(--lb-slider-border, var(--lb-border-color, rgba(0,0,0,.18))) !important;\n";
 $css .= "  box-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-slider-bg, .theme-$id .ui-slider-bg {\n";
 $css .= "  background-image: none !important;\n";
 $css .= "  background-color: var(--lb-slider-fill-bg, var(--lb-slider-active-bg, var(--lb-active-bg, var(--lb-primary, #007aff)))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-slider-handle, body.theme-$id .ui-slider-track .ui-btn.ui-slider-handle,\n";
 $css .= ".theme-$id .ui-slider-handle, .theme-$id .ui-slider-track .ui-btn.ui-slider-handle {\n";
 $css .= "  background-image: none !important;\n";
@@ -631,20 +738,24 @@ $css .= "  border-radius: var(--lb-switch-radius, var(--lb-toggle-radius, var(--
 $css .= "  box-shadow: none !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-slider-switch .ui-slider-label, .theme-$id .ui-slider-switch .ui-slider-label {\n";
 $css .= "  background-image: none !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "  box-shadow: none !important;\n";
 $css .= "  font-family: var(--lb-font) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-slider-switch .ui-slider-label-a, .theme-$id .ui-slider-switch .ui-slider-label-a {\n";
 $css .= "  background-color: var(--lb-switch-on-bg, var(--lb-toggle-active-bg, var(--lb-active-bg, var(--lb-primary, #007aff)))) !important;\n";
 $css .= "  color: var(--lb-switch-on-text, var(--lb-toggle-active-text, var(--lb-active-text, var(--lb-btn-primary-text, #fff)))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-slider-switch .ui-slider-label-b, .theme-$id .ui-slider-switch .ui-slider-label-b {\n";
 $css .= "  background-color: var(--lb-switch-off-bg, var(--lb-toggle-bg, var(--lb-btn-bg, rgba(0,0,0,.18)))) !important;\n";
 $css .= "  color: var(--lb-switch-off-text, var(--lb-toggle-text, var(--lb-btn-text, var(--lb-text, inherit)))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-slider-switch .ui-slider-handle, body.theme-$id .ui-slider-switch .ui-btn.ui-slider-handle,\n";
 $css .= ".theme-$id .ui-slider-switch .ui-slider-handle, .theme-$id .ui-slider-switch .ui-btn.ui-slider-handle {\n";
 $css .= "  background-image: none !important;\n";
@@ -654,6 +765,7 @@ $css .= "  border-radius: var(--lb-toggle-thumb-radius, var(--lb-toggle-knob-rad
 $css .= "  box-shadow: var(--lb-switch-thumb-shadow, var(--lb-toggle-thumb-shadow, 0 1px 4px rgba(0,0,0,.22))) !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-flipswitch, .theme-$id .ui-flipswitch {\n";
 $css .= "  background-image: none !important;\n";
 $css .= "  background-color: var(--lb-switch-off-bg, var(--lb-toggle-bg, var(--lb-btn-bg, rgba(0,0,0,.18)))) !important;\n";
@@ -662,10 +774,12 @@ $css .= "  border-radius: var(--lb-switch-radius, var(--lb-toggle-radius, var(--
 $css .= "  box-shadow: none !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-flipswitch.ui-flipswitch-active, .theme-$id .ui-flipswitch.ui-flipswitch-active {\n";
 $css .= "  background-color: var(--lb-switch-on-bg, var(--lb-toggle-active-bg, var(--lb-active-bg, var(--lb-primary, #007aff)))) !important;\n";
 $css .= "  color: var(--lb-switch-on-text, var(--lb-toggle-active-text, var(--lb-active-text, var(--lb-btn-primary-text, #fff)))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .ui-flipswitch .ui-flipswitch-on, .theme-$id .ui-flipswitch .ui-flipswitch-on {\n";
 $css .= "  background-image: none !important;\n";
 $css .= "  background-color: var(--lb-switch-thumb-bg, var(--lb-toggle-thumb-bg, var(--lb-toggle-knob-bg, #fff))) !important;\n";
@@ -755,11 +869,13 @@ $css .= "html body.theme-$id #page_content table.formtable table:not(.lb-table):
 $css .= "  color: var(--lb-text, inherit) !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "html body.theme-$id #page_content table.formtable > :is(thead, tbody, tfoot) > tr > :is(th, td) > :is(h1, h2, h3, h4, h5, h6, label, legend),\n";
 $css .= "html body.theme-$id #page_content table.formtable table:not(.lb-table):not(.dataTable):not(.ui-table) > :is(thead, tbody, tfoot) > tr > :is(th, td) > :is(h1, h2, h3, h4, h5, h6, label, legend) {\n";
 $css .= "  color: var(--lb-text, inherit) !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "html body.theme-$id #page_content table.formtable > :is(thead, tbody, tfoot) > tr > :is(th, td) > font,\n";
 $css .= "html body.theme-$id #page_content table.formtable table:not(.lb-table):not(.dataTable):not(.ui-table) > :is(thead, tbody, tfoot) > tr > :is(th, td) > font {\n";
 $css .= "  color: var(--lb-text-secondary, var(--lb-text, inherit)) !important;\n";
@@ -775,6 +891,7 @@ $css .= "body.theme-$id #page_content fieldset > legend, .theme-$id #page_conten
 $css .= "  color: var(--lb-text, inherit) !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id #page_content .lb-form-help, .theme-$id #page_content .lb-form-help,\n";
 $css .= "body.theme-$id #page_content .hint, .theme-$id #page_content .hint,\n";
 $css .= "body.theme-$id #page_content [style*='color: var(--lb-gray-400)'], .theme-$id #page_content [style*='color: var(--lb-gray-400)'],\n";
@@ -828,6 +945,7 @@ $css .= "body.theme-$id #page_content #topic_groups_container label, .theme-$id 
 $css .= "  color: var(--lb-card-text, var(--lb-text, inherit)) !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id #page_content .mqttgw-topic-payload, .theme-$id #page_content .mqttgw-topic-payload,\n";
 $css .= "body.theme-$id #page_content .mqttgw-group-count, .theme-$id #page_content .mqttgw-group-count,\n";
 $css .= "body.theme-$id #page_content .mqttgw-status-detail, .theme-$id #page_content .mqttgw-status-detail,\n";
@@ -849,6 +967,7 @@ $css .= "body.theme-$id #page_content .trans_table th, .theme-$id #page_content 
 $css .= "  color: var(--lb-text, inherit) !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id #page_content .topic_payload, .theme-$id #page_content .topic_payload {\n";
 $css .= "  color: var(--lb-primary, var(--lb-text, inherit)) !important;\n";
 $css .= "}\n";
@@ -879,6 +998,7 @@ $css .= "  border-collapse: separate !important;\n";
 $css .= "  border-spacing: 0 !important;\n";
 $css .= "  overflow: hidden;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id table.lb-table thead, body.theme-$id table.lb-table th, body.theme-$id .lb-table thead, body.theme-$id .lb-table th,\n";
 $css .= ".theme-$id table.lb-table thead, .theme-$id table.lb-table th, .theme-$id .lb-table thead, .theme-$id .lb-table th {\n";
 $css .= "  background-color: var(--lb-table-header-bg, var(--lb-table-bg, transparent));\n";
@@ -887,6 +1007,7 @@ $css .= "  border-color: var(--lb-table-header-border-color, var(--lb-table-head
 $css .= "  border-style: solid !important;\n";
 $css .= "  border-width: 0 var(--lb-table-cell-border-width, 1px) var(--lb-table-cell-border-width, 1px) 0 !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id table.lb-table td, body.theme-$id .lb-table td,\n";
 $css .= ".theme-$id table.lb-table td, .theme-$id .lb-table td {\n";
 $css .= "  background-color: var(--lb-table-row-bg, var(--lb-table-bg, transparent));\n";
@@ -901,19 +1022,23 @@ $css .= ".theme-$id table.lb-table .lb-table-header-cell, .theme-$id .lb-table .
 $css .= "  color: var(--lb-table-header-text, var(--lb-table-text, inherit)) !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id table.lb-table .lb-table-cell, body.theme-$id .lb-table .lb-table-cell,\n";
 $css .= ".theme-$id table.lb-table .lb-table-cell, .theme-$id .lb-table .lb-table-cell {\n";
 $css .= "  color: var(--lb-table-row-text, var(--lb-table-text, inherit)) !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id table.lb-table tr > th:last-child, body.theme-$id table.lb-table tr > td:last-child, body.theme-$id .lb-table tr > th:last-child, body.theme-$id .lb-table tr > td:last-child,\n";
 $css .= ".theme-$id table.lb-table tr > th:last-child, .theme-$id table.lb-table tr > td:last-child, .theme-$id .lb-table tr > th:last-child, .theme-$id .lb-table tr > td:last-child {\n";
 $css .= "  border-right-width: 0 !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id table.lb-table tbody tr:last-child > td, body.theme-$id table.lb-table tfoot tr:last-child > td, body.theme-$id .lb-table tbody tr:last-child > td, body.theme-$id .lb-table tfoot tr:last-child > td,\n";
 $css .= ".theme-$id table.lb-table tbody tr:last-child > td, .theme-$id table.lb-table tfoot tr:last-child > td, .theme-$id .lb-table tbody tr:last-child > td, .theme-$id .lb-table tfoot tr:last-child > td {\n";
 $css .= "  border-bottom-width: 0 !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-btn-group, .theme-$id .lb-btn-group {\n";
 $css .= "  border: 1px solid var(--lb-input-border, var(--lb-btn-group-border, var(--lb-btn-group-inactive-border, var(--lb-border-color, var(--lb-border, #d7e7d9))))) !important;\n";
 $css .= "  border-radius: var(--lb-btn-group-radius, var(--lb-btn-radius, var(--lb-radius-button, var(--lb-radius-sm, 10px)))) !important;\n";
@@ -924,6 +1049,7 @@ $css .= "  align-items: stretch !important;\n";
 $css .= "  background-clip: padding-box !important;\n";
 $css .= "  box-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-btn-group button:not(.ui-btn-active):not(.lb-active):not(.is-active),\n";
 $css .= "body.theme-$id .lb-btn-group .ui-btn:not(.ui-btn-active):not(.lb-active):not(.is-active),\n";
 $css .= ".theme-$id .lb-btn-group button:not(.ui-btn-active):not(.lb-active):not(.is-active),\n";
@@ -932,6 +1058,7 @@ $css .= "  background-color: var(--lb-btn-group-inactive-bg, var(--lb-btn-group-
 $css .= "  color: var(--lb-btn-group-inactive-text, var(--lb-btn-group-active-bg, var(--lb-active-bg, #007aff))) !important;\n";
 $css .= "  border-color: var(--lb-btn-group-inactive-border, var(--lb-btn-group-border, var(--lb-border-color, var(--lb-border, #d7e7d9)))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-btn-group button:not(.ui-btn-active):not(.lb-active):not(.is-active):hover,\n";
 $css .= "body.theme-$id .lb-btn-group .ui-btn:not(.ui-btn-active):not(.lb-active):not(.is-active):hover,\n";
 $css .= ".theme-$id .lb-btn-group button:not(.ui-btn-active):not(.lb-active):not(.is-active):hover,\n";
@@ -943,6 +1070,7 @@ $css .= "  box-shadow: none !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "  filter: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-btn-group button.ui-btn-active,\n";
 $css .= "body.theme-$id .lb-btn-group button.lb-active,\n";
 $css .= "body.theme-$id .lb-btn-group button.is-active,\n";
@@ -959,26 +1087,31 @@ $css .= "  background-color: var(--lb-btn-group-active-bg, var(--lb-active-bg, #
 $css .= "  color: var(--lb-btn-group-active-text, var(--lb-active-text, #fff)) !important;\n";
 $css .= "  border-color: var(--lb-btn-group-inactive-border, var(--lb-btn-group-border, var(--lb-border-color, var(--lb-border, #d7e7d9)))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-btn-group input:checked + label, .theme-$id .lb-btn-group input:checked + label {\n";
 $css .= "  background-color: var(--lb-btn-group-active-bg, var(--lb-active-bg, #007aff)) !important;\n";
 $css .= "  color: var(--lb-btn-group-active-text, var(--lb-active-text, #fff)) !important;\n";
 $css .= "  border-color: var(--lb-btn-group-inactive-border, var(--lb-btn-group-border, var(--lb-border-color, var(--lb-border, #d7e7d9)))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-btn-group input:not(:checked) + label, .theme-$id .lb-btn-group input:not(:checked) + label {\n";
 $css .= "  background-color: var(--lb-btn-group-inactive-bg, var(--lb-btn-group-active-text, #fff)) !important;\n";
 $css .= "  color: var(--lb-btn-group-inactive-text, var(--lb-btn-group-active-bg, var(--lb-active-bg, #007aff))) !important;\n";
 $css .= "  border-color: var(--lb-btn-group-inactive-border, var(--lb-btn-group-border, var(--lb-border-color, var(--lb-border, #d7e7d9)))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-btn-group > a, body.theme-$id .lb-btn-group > label, body.theme-$id .lb-btn-group > button, body.theme-$id .lb-btn-group > .ui-btn,\n";
 $css .= ".theme-$id .lb-btn-group > a, .theme-$id .lb-btn-group > label, .theme-$id .lb-btn-group > button, .theme-$id .lb-btn-group > .ui-btn {\n";
 $css .= "  border: 0 !important;\n";
 $css .= "  border-right: 1px solid var(--lb-input-border, var(--lb-btn-group-border, var(--lb-btn-group-inactive-border, var(--lb-border-color, var(--lb-border, #d7e7d9))))) !important;\n";
 $css .= "  box-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-btn-group > a:last-child, body.theme-$id .lb-btn-group > label:last-child, body.theme-$id .lb-btn-group > button:last-child, body.theme-$id .lb-btn-group > .ui-btn:last-child,\n";
 $css .= ".theme-$id .lb-btn-group > a:last-child, .theme-$id .lb-btn-group > label:last-child, .theme-$id .lb-btn-group > button:last-child, .theme-$id .lb-btn-group > .ui-btn:last-child {\n";
 $css .= "  border-right: 0 !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-btn-group > a.ui-btn-active, body.theme-$id .lb-btn-group > a.lb-active, body.theme-$id .lb-btn-group > a.is-active,\n";
 $css .= "body.theme-$id .lb-btn-group > label.ui-btn-active, body.theme-$id .lb-btn-group > label.lb-active, body.theme-$id .lb-btn-group > label.is-active,\n";
 $css .= "body.theme-$id .lb-btn-group > button.ui-btn-active, body.theme-$id .lb-btn-group > button.lb-active, body.theme-$id .lb-btn-group > button.is-active,\n";
@@ -989,6 +1122,7 @@ $css .= "  background-color: var(--lb-btn-group-active-bg, var(--lb-active-bg, #
 $css .= "  color: var(--lb-btn-group-active-text, var(--lb-active-text, #fff)) !important;\n";
 $css .= "  border-color: var(--lb-btn-group-inactive-border, var(--lb-btn-group-border, var(--lb-border-color, var(--lb-border, #d7e7d9)))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-btn-group input:not(:checked) + label:hover, .theme-$id .lb-btn-group input:not(:checked) + label:hover {\n";
 $css .= "  background-color: var(--lb-btn-group-hover-bg, var(--lb-btn-group-active-bg, var(--lb-active-bg, #007aff))) !important;\n";
 $css .= "  color: var(--lb-btn-group-hover-text, var(--lb-btn-group-active-text, var(--lb-active-text, #fff))) !important;\n";
@@ -997,9 +1131,11 @@ $css .= "  box-shadow: none !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "  filter: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-toggle, .theme-$id .lb-toggle {\n";
 $css .= "  border-radius: var(--lb-switch-radius, var(--lb-toggle-radius, var(--lb-toggle-slider-radius, 999px))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-toggle .lb-toggle-slider, body.theme-$id .lb-toggle input:not(:checked) + .lb-toggle-slider, .theme-$id .lb-toggle .lb-toggle-slider, .theme-$id .lb-toggle input:not(:checked) + .lb-toggle-slider {\n";
 $css .= "  background-color: var(--lb-switch-off-bg, var(--lb-toggle-bg, rgba(0,0,0,.22))) !important;\n";
 $css .= "  border-color: var(--lb-switch-border, var(--lb-toggle-border, var(--lb-border-color, rgba(0,0,0,.18)))) !important;\n";
@@ -1008,6 +1144,7 @@ $css .= "  border-width: 1px !important;\n";
 $css .= "  border-radius: var(--lb-switch-radius, var(--lb-toggle-radius, var(--lb-toggle-slider-radius, 999px))) !important;\n";
 $css .= "  box-sizing: border-box !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-toggle input:checked + .lb-toggle-slider, .theme-$id .lb-toggle input:checked + .lb-toggle-slider {\n";
 $css .= "  background-color: var(--lb-switch-on-bg, var(--lb-toggle-active-bg, var(--lb-active-bg, var(--lb-primary, #007aff)))) !important;\n";
 $css .= "  border-color: var(--lb-switch-border, var(--lb-toggle-border, var(--lb-border-color, rgba(0,0,0,.18)))) !important;\n";
@@ -1016,6 +1153,7 @@ $css .= "  border-width: 1px !important;\n";
 $css .= "  border-radius: var(--lb-switch-radius, var(--lb-toggle-radius, var(--lb-toggle-slider-radius, 999px))) !important;\n";
 $css .= "  box-sizing: border-box !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-toggle .lb-toggle-slider:before, body.theme-$id .lb-toggle .lb-toggle-slider:after, .theme-$id .lb-toggle .lb-toggle-slider:before, .theme-$id .lb-toggle .lb-toggle-slider:after {\n";
 $css .= "  background-color: var(--lb-switch-thumb-bg, var(--lb-toggle-thumb-bg, var(--lb-toggle-knob-bg, #fff))) !important;\n";
 $css .= "  border-radius: var(--lb-toggle-thumb-radius, var(--lb-toggle-knob-radius, var(--lb-switch-radius, 999px))) !important;\n";
@@ -1023,16 +1161,20 @@ $css .= "  top: 50% !important;\n";
 $css .= "  bottom: auto !important;\n";
 $css .= "  translate: 0 -50% !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id input[type=checkbox], .theme-$id input[type=checkbox] {\n";
 $css .= "  accent-color: var(--lb-checkbox-checked-bg, var(--lb-primary, var(--lb-active-bg, #007aff))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id input[type=radio], .theme-$id input[type=radio] {\n";
 $css .= "  accent-color: var(--lb-radio-checked-bg, var(--lb-primary, var(--lb-active-bg, #007aff))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-slider, .theme-$id .lb-slider {\n";
 $css .= "  /* V225: prefer explicit slider tokens; older themes fall back to their own active/button/primary color. */\n";
 $css .= "  accent-color: var(--lb-slider-fill-bg, var(--lb-slider-active-bg, var(--lb-range-active-bg, var(--lb-active-bg, var(--lb-btn-primary-bg, var(--lb-primary, #007aff)))))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-slider::-webkit-slider-runnable-track, .theme-$id .lb-slider::-webkit-slider-runnable-track {\n";
 $css .= "  height: var(--lb-slider-track-height, var(--lb-range-track-height, 6px)) !important;\n";
 $css .= "  min-height: 0 !important;\n";
@@ -1041,6 +1183,7 @@ $css .= "  box-sizing: border-box !important;\n";
 $css .= "  background: linear-gradient(to right, var(--lb-slider-fill-bg, var(--lb-slider-active-bg, var(--lb-range-active-bg, var(--lb-active-bg, var(--lb-btn-primary-bg, var(--lb-primary, #007aff)))))) 0%, var(--lb-slider-fill-bg, var(--lb-slider-active-bg, var(--lb-range-active-bg, var(--lb-active-bg, var(--lb-btn-primary-bg, var(--lb-primary, #007aff)))))) var(--lb-slider-fill, 50%), var(--lb-slider-track-bg, var(--lb-slider-bg, rgba(0,0,0,.22))) var(--lb-slider-fill, 50%), var(--lb-slider-track-bg, var(--lb-slider-bg, rgba(0,0,0,.22))) 100%) !important;\n";
 $css .= "  border-color: var(--lb-slider-border, var(--lb-border-color, rgba(0,0,0,.18))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-slider::-moz-range-track, .theme-$id .lb-slider::-moz-range-track {\n";
 $css .= "  height: var(--lb-slider-track-height, var(--lb-range-track-height, 6px)) !important;\n";
 $css .= "  min-height: 0 !important;\n";
@@ -1049,12 +1192,14 @@ $css .= "  box-sizing: border-box !important;\n";
 $css .= "  background-color: var(--lb-slider-track-bg, var(--lb-slider-bg, rgba(0,0,0,.22))) !important;\n";
 $css .= "  border-color: var(--lb-slider-border, var(--lb-border-color, rgba(0,0,0,.18))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-slider::-moz-range-progress, .theme-$id .lb-slider::-moz-range-progress {\n";
 $css .= "  height: var(--lb-slider-track-height, var(--lb-range-track-height, 6px)) !important;\n";
 $css .= "  min-height: 0 !important;\n";
 $css .= "  border-radius: var(--lb-slider-track-radius, 999px) !important;\n";
 $css .= "  background-color: var(--lb-slider-fill-bg, var(--lb-slider-active-bg, var(--lb-range-active-bg, var(--lb-active-bg, var(--lb-btn-primary-bg, var(--lb-primary, #007aff)))))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-slider::-webkit-slider-thumb, .theme-$id .lb-slider::-webkit-slider-thumb {\n";
 $css .= "  margin-top: var(--lb-slider-thumb-offset, calc((var(--lb-slider-track-height, var(--lb-range-track-height, 6px)) - var(--lb-slider-thumb-size, 20px)) / 2)) !important;\n";
 $css .= "  width: var(--lb-slider-thumb-size, 20px) !important;\n";
@@ -1066,6 +1211,7 @@ $css .= "  border-color: var(--lb-slider-thumb-border-color, var(--lb-slider-thu
 $css .= "  box-shadow: var(--lb-slider-thumb-shadow, 0 1px 5px rgba(0,0,0,.25)) !important;\n";
 $css .= "  box-sizing: border-box !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-slider::-moz-range-thumb, .theme-$id .lb-slider::-moz-range-thumb {\n";
 $css .= "  width: var(--lb-slider-thumb-size, 20px) !important;\n";
 $css .= "  height: var(--lb-slider-thumb-size, 20px) !important;\n";
@@ -1076,9 +1222,11 @@ $css .= "  border-color: var(--lb-slider-thumb-border-color, var(--lb-slider-thu
 $css .= "  box-shadow: var(--lb-slider-thumb-shadow, 0 1px 5px rgba(0,0,0,.25)) !important;\n";
 $css .= "  box-sizing: border-box !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-slider::-webkit-slider-thumb:hover, .theme-$id .lb-slider::-webkit-slider-thumb:hover, body.theme-$id .lb-slider::-moz-range-thumb:hover, .theme-$id .lb-slider::-moz-range-thumb:hover {\n";
 $css .= "  box-shadow: var(--lb-slider-thumb-hover-shadow, 0 0 0 7px var(--lb-focus-ring-strong, rgba(37,99,235,.18)), var(--lb-slider-thumb-shadow, 0 1px 5px rgba(0,0,0,.25))) !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .lb-tooltip, body.theme-$id [role=tooltip], .theme-$id .lb-tooltip, .theme-$id [role=tooltip] {\n";
 $css .= "  background-color: var(--lb-tooltip-bg, var(--lb-primary-hover, #2e8b57)) !important;\n";
 $css .= "  color: var(--lb-tooltip-text, var(--lb-sidebar-text, #fff)) !important;\n";
@@ -1100,6 +1248,7 @@ $css .= "  color: var(--lb-text, inherit) !important;\n";
 $css .= "  -webkit-text-fill-color: var(--lb-text, inherit) !important;\n";
 $css .= "  text-shadow: none !important;\n";
 $css .= "}\n";
+
 $css .= "body.theme-$id .widget a.nolinkstyle:hover,\n";
 $css .= "body.theme-$id .widget a.nolinkstyle:focus-visible,\n";
 $css .= ".theme-$id .widget a.nolinkstyle:hover,\n";
@@ -1272,12 +1421,15 @@ $css .= "}\n";
 
 my $json = JSON::PP->new->canonical->pretty->utf8->encode($editable);
 my @writes = (@asset_writes, ["$theme_dir/$css_file", encode('UTF-8', $css), 0644], ["$config_root/$id.json", $json, 0600]);
-eval { ThemeStudio::commit(\@writes); 1 }
-    or ThemeStudio::error('500 Internal Server Error', 'saveFailed', 'Could not publish theme files');
+
+# Theme-Dateien gemeinsam veröffentlichen und die gespeicherte Revision zurückgeben.
+my $fallback_id = _publish_theme($id, $show_in_myloxberry, \@writes);
 my $saved = LoxBerry::Theme::get_theme($id);
 ThemeStudio::response('200 OK', {
     ok => JSON::PP::true, id => $id, name => $name, version => $version, type => 'user',
     tokens => \%clean_tokens, custom_css => $custom_css, wallpaper => $wallpaper,
+    show_in_myloxberry => $show_in_myloxberry,
+    ($fallback_id ? (active_theme_fallback => $fallback_id) : ()),
     revision => ThemeStudio::revision($saved),
     theme_json => "config/system/themes/$id.json", css => "data/system/themes/$css_file",
     public_css => LoxBerry::Theme::theme_css_url($id), css_written => JSON::PP::true,

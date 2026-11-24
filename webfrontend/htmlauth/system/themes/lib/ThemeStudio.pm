@@ -1,4 +1,4 @@
-# LoxBerry CSS Studio - Version: 4.0.1.22
+# LoxBerry Design Studio - Version: 4.0.1.48
 package ThemeStudio;
 use strict;
 use warnings;
@@ -8,10 +8,12 @@ use Cwd qw(realpath);
 use File::Path qw(make_path);
 use File::Temp qw(tempfile);
 use Fcntl qw(:DEFAULT :flock);
+use Errno qw(EAGAIN EWOULDBLOCK EINTR);
+use Time::HiRes qw(clock_gettime CLOCK_MONOTONIC sleep);
 use Digest::SHA qw(sha256_hex);
 use LoxBerry::System ();
 use LoxBerry::Theme ();
-our $VERSION = '4.0.1.22';
+our $VERSION = '4.0.1.48';
 our $LOCK;
 
 sub read_text {
@@ -68,31 +70,125 @@ sub json_script {
 }
 
 sub language {
-    my $lang = LoxBerry::System::lblanguage() =~ /^de/i ? 'de' : 'en';
+    my $lang = LoxBerry::System::lblanguage();
+    my %phrases = LoxBerry::System::readlanguage(undef, undef, 1);
     my %dictionary;
-    # These files use INI sections and JSON-escaped quoted string values.
-    for my $code ('en', ($lang ne 'en' ? $lang : ())) {
-        my $path = "$LoxBerry::System::lbstemplatedir/lang/help_themes_$code.ini";
-        my $text = read_text($path);
-        for my $line (split /\n/, $text) {
-            next if $line !~ /^([A-Z][A-Z0-9_]*)=(".*")\s*$/;
-            my ($key, $quoted) = ($1, $2);
-            my $value = JSON::PP->new->decode($quoted);
-            $dictionary{$key} = $value;
-        }
+    # Das SDK liefert Systemphrasen als UTF-8-Bytes und ergänzt fehlende Übersetzungen aus Englisch.
+    for my $key (keys %phrases) {
+        next if $key !~ /^THEMES\.(.+)$/;
+        my $name = $1;
+        my $value = $phrases{$key};
+        $dictionary{$name} = Encode::is_utf8($value) ? $value : Encode::decode('UTF-8', $value);
     }
     return ($lang, \%dictionary);
 }
 
+# Pro Anfrage einen SDK-Log mit Aktion und Theme-ID verwenden.
+my ($action_log, $action_name, $action_theme);
+my $log_attempted = 0;
+
+sub begin_action {
+    ($action_name, $action_theme) = @_;
+    $action_theme = valid_id($action_theme) ? $action_theme : '(invalid)';
+    log_event('INF', 'Started');
+}
+
+sub log_event {
+    my ($level, $message) = @_;
+    my $ok = eval {
+        require LoxBerry::Log;
+        if (!$log_attempted) {
+            $log_attempted = 1;
+            $action_log = LoxBerry::Log->new(
+                package => 'themes', name => 'studio',
+                filename => "$LoxBerry::System::lbslogdir/themes/ds-studio.log", append => 1,
+                loglevel => 7, stdout => 0, stderr => 0,
+            );
+        }
+        if ($action_log) {
+            my $context = ($action_name // 'studio') . ' [' . ($action_theme // '-') . ']';
+            $action_log->$level("$context: $message");
+        }
+        1;
+    };
+    warn "Studio logging failed: $@" if !$ok;
+    return $action_log;
+}
+
+# Technische Fehler mit Detail-Link und gegebenenfalls Logdatei melden.
+sub technical_error {
+    my ($key, $message, $detail) = @_;
+    my $log = log_event('ERR', $message . (defined($detail) && $detail ne '' ? "\n$detail" : ''));
+    my $sent;
+    my $ok = eval {
+        require LoxBerry::Log;
+        my (undef, $dictionary) = eval { language() };
+        $dictionary ||= {};
+        my $text = $dictionary->{$key} // $dictionary->{TECHNICAL_OPERATION_FAILED} // $message;
+        my %notification = (
+            PACKAGE => 'themes', NAME => $key, SEVERITY => 3,
+            MESSAGE => $text, LINK => '/admin/system/themes/studio.cgi',
+        );
+        $notification{LOGFILE} = $log->filename if $log && $log->filename;
+        $sent = LoxBerry::Log::notify_ext(\%notification);
+        1;
+    };
+    warn "Studio notification failed: " . ($@ || 'SDK returned no confirmation') . "\n"
+        if !$ok || !$sent;
+    return $sent ? 1 : 0;
+}
+
+# Bereits gespeicherte Themes bleiben bei einem Fehler der Header-Erzeugung gespeichert.
+sub regenerate_legacy_headers {
+    my $ok = eval {
+        my $generator = "$LoxBerry::System::lbshtmlauthdir/tools/generatelegacytemplates.pl";
+        die "Legacy header generator is missing: $generator" if !-f $generator;
+        my $command = $generator;
+        $command =~ s/'/'"'"'/g;
+        my $interpreter = $^X;
+        $interpreter =~ s/'/'"'"'/g;
+        my %args = (
+            command => "'$interpreter' '$command' --force",
+            intro => 'Regenerating legacy headers',
+            ok => 'Legacy headers regenerated',
+            error => 'Legacy header generation failed',
+        );
+        my $log = log_event('INF', 'Regenerating legacy headers');
+        $args{log} = $log if $log;
+        my ($exitcode, $output, $error) = LoxBerry::System::execute(\%args);
+        die "Legacy header generator exited with " . (defined($exitcode) ? $exitcode : 'no status')
+            . "\n" . ($output // '') . "\n" . ($error // '')
+            if !defined($exitcode) || $exitcode != 0;
+        log_event('OK', 'Legacy headers regenerated');
+        1;
+    };
+    if (!$ok) {
+        my $detail = $@;
+        technical_error('TECHNICAL_HEADERS_FAILED', 'Theme saved, but legacy headers could not be regenerated', $detail);
+        return 0;
+    }
+    return 1;
+}
+
 sub response {
     my ($status, $payload) = @_;
+    if (defined($action_name) && $status =~ /^2[0-9][0-9]/) {
+        log_event('OK', 'Completed');
+    }
     print "Status: $status\r\nContent-Type: application/json; charset=utf-8\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n\r\n";
     print JSON::PP->new->utf8->canonical->encode($payload);
     exit;
 }
 
 sub error {
-    my ($status, $key, $message) = @_;
+    my ($status, $key, $message, $detail) = @_;
+    if ($key eq 'STUDIO_BUSY') {
+        log_event('WARN', "$status $key: $message");
+    } elsif ($status =~ /^5[0-9][0-9]/) {
+        technical_error('TECHNICAL_OPERATION_FAILED', "$key: $message", $detail);
+    } elsif (defined $action_name) {
+        log_event('WARN', "$status $key: $message");
+    }
     response($status, { ok => JSON::PP::false, error_key => $key, error => $message });
 }
 
@@ -144,7 +240,23 @@ sub lock {
     my $path = "$config/.studio.lock";
     die 'Unsafe Studio lock' if -l $path;
     sysopen($LOCK, $path, O_CREAT | O_RDWR, 0600) or die "Cannot open Studio lock: $!";
-    flock($LOCK, LOCK_EX) or die "Cannot lock Studio: $!";
+    # Belegte Sperren höchstens fünf Sekunden lang mit kurzen Pausen erneut prüfen.
+    my $deadline = clock_gettime(CLOCK_MONOTONIC) + 5;
+    while (!flock($LOCK, LOCK_EX | LOCK_NB)) {
+        my $reason = 0 + $!;
+        if ($reason != EAGAIN && $reason != EWOULDBLOCK && $reason != EINTR) {
+            my $message = "$!";
+            close($LOCK);
+            undef $LOCK;
+            die "Cannot lock Studio: $message";
+        }
+        if (clock_gettime(CLOCK_MONOTONIC) >= $deadline) {
+            close($LOCK);
+            undef $LOCK;
+            error('503 Service Unavailable', 'STUDIO_BUSY', 'Studio is busy; retry shortly');
+        }
+        sleep(0.05);
+    }
     return $LOCK;
 }
 
@@ -191,7 +303,7 @@ sub safe_asset {
 }
 
 sub commit {
-    my ($writes) = @_;
+    my ($writes, $after_publish) = @_;
     my @staged;
     my @published;
     my $ok = eval {
@@ -218,10 +330,13 @@ sub commit {
             rename($item->{temp}, $item->{target}) or die "Cannot publish $item->{target}: $!";
             push @published, $item;
         }
+        # Keep snapshots until a dependent configuration update has succeeded.
+        $after_publish->() if $after_publish;
         1;
     };
     my $failure = $@;
     if (!$ok) {
+        log_event('WARN', "Publishing failed; restoring " . scalar(@published) . " file(s)");
         for my $item (reverse @published) {
             if (defined $item->{old}) {
                 (my $dir = $item->{target}) =~ s{/[^/]+\z}{};
@@ -235,6 +350,7 @@ sub commit {
         }
     }
     unlink($_->{temp}) for grep { -f $_->{temp} } @staged;
+    log_event('OK', 'Previous theme files restored') if !$ok;
     die $failure if !$ok;
     return 1;
 }

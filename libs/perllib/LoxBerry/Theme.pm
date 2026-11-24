@@ -4,7 +4,7 @@ use strict;
 use warnings;
 
 package LoxBerry::Theme;
-our $VERSION = "4.0.1.21";
+our $VERSION = "4.0.1.39";
 
 use base 'Exporter';
 our @EXPORT_OK = qw(
@@ -15,9 +15,11 @@ our @EXPORT_OK = qw(
 	current_theme
 	theme_css_path
 	theme_css_url
+	asset_version
 );
 
 use JSON ();
+use JSON::PP ();
 use LoxBerry::System ();
 use Digest::SHA ();
 
@@ -31,6 +33,14 @@ my %CORE_THEMES = (
 );
 
 sub is_core_theme { return defined($_[0]) && exists $CORE_THEMES{$_[0]} ? 1 : 0; }
+
+# Version static assets using file metadata, matching the PHP header.
+sub asset_version
+{
+	my ($path) = @_;
+	my @stat = stat($path);
+	return @stat ? "$stat[9]-$stat[7]" : '0';
+}
 
 sub _file_version
 {
@@ -107,7 +117,7 @@ sub _read_config
 	close($fh);
 
 	my $cfg;
-	eval { $cfg = JSON::from_json($json); };
+	eval { $cfg = JSON::decode_json($json); };
 	return undef if $@ || ref($cfg) ne 'HASH';
 	return $cfg;
 }
@@ -127,6 +137,12 @@ sub get_theme
 
 	my $type = $scope eq 'core' ? 'core' : 'user';
 	return undef if defined $cfg->{type} && $cfg->{type} ne $type;
+
+	# Default these themes to hidden in My LoxBerry unless explicitly enabled.
+	if ($type eq 'user' && !exists $cfg->{show_in_myloxberry}
+			&& ($id eq 'user-horror' || $id eq 'user-classic-mac')) {
+		$cfg->{show_in_myloxberry} = JSON::PP::false;
+	}
 
 	my $selectable = exists $cfg->{selectable} ? ($cfg->{selectable} ? 1 : 0) : 1;
 	my $name = defined $cfg->{name} && $cfg->{name} ne '' ? $cfg->{name} : $id;
@@ -184,6 +200,11 @@ sub normalize_theme
 	my ($id) = @_;
 	my $theme = get_theme($id);
 	return $theme->{id} if $theme && $theme->{selectable};
+
+	if (!$theme && _valid_theme_id($id) && !is_core_theme($id)) {
+		my $fallback = get_theme('soft-rounded');
+		return $fallback->{id} if $fallback && $fallback->{selectable};
+	}
 
 	my $fallback = get_theme('classic-lb');
 	return 'classic-lb' if $fallback && $fallback->{selectable};
