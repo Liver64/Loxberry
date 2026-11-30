@@ -12,7 +12,7 @@ use LoxBerry::System;
 
 ################################################################
 package LoxBerry::Log;
-our $VERSION = "3.0.0.4";
+our $VERSION = "3.0.0.5";
 our $DEBUG;
 
 # This object is the object the exported LOG* functions use
@@ -160,14 +160,16 @@ sub new
 		my $dir = File::Basename::dirname($self->{filename});
 		if (! -d $dir) {
 			require File::Path;
-			File::Path::make_path($dir);
+			# make_path returns every folder it created - all of them belong
+			# to loxberry, not only the last one (#1612)
+			my @created = File::Path::make_path($dir);
 			eval {
 				if(!$self->{loxberry_uid}) {
 					my (undef,undef,$uid,$gid) = getpwnam('loxberry');
 					$self->{loxberry_uid} = $uid;
-					$self->{loxberry_uid} = $gid;
+					$self->{loxberry_gid} = $gid;
 				}
-				chown $self->{loxberry_uid}, $self->{loxberry_uid}, $dir;
+				chown $self->{loxberry_uid}, $self->{loxberry_gid}, ( @created ? @created : $dir );
 			};
 		}
 	}
@@ -183,7 +185,8 @@ sub new
 		$self->{dbkey} = $self->log_db_get_session_by_filename();
 	} elsif($self->{append} && !$self->{nofile}) {
 		$self->{dbh} = log_db_init_database();
-		$self->{dbkey} = log_db_query_id($self->{dbh}, $self);
+		# An existing file may contain output written before its first LOGSTART.
+		$self->{dbkey} = log_db_query_id($self->{dbh}, $self, 1);
 		# print STDERR "Appending to file $self->{filename} with key $self->{dbkey}\n";
 	}
 	
@@ -251,15 +254,6 @@ sub open
 	my $fh;
 
 	eval {
-		if(!$self->{loxberry_uid}) {
-			my (undef,undef,$uid,$gid) = getpwnam('loxberry');
-			$self->{loxberry_uid} = $uid;
-			$self->{loxberry_uid} = $gid;
-		}
-		chown $self->{loxberry_uid}, $self->{loxberry_uid}, $fh;
-		chmod 0666, $fh;
-	};
-	eval {
 		open($fh, $writetype, $self->{filename});
 		#flock($fh, 2);
 		$self->{'_FH'} = $fh if($fh);
@@ -267,6 +261,23 @@ sub open
 	if ($@) {
 		print STDERR "Cannot open logfile " . $self->{filename} . " (writetype " . $writetype . "): $@";
 		return;
+	}
+	# A logfile created by root (e.g. the update check, mqtt-handler) belongs to
+	# loxberry, so that log_maint.pl (runs as loxberry) can gzip and truncate it
+	# (#1612). The chown has to follow the open - before, it ran on the still
+	# empty filehandle and never had any effect.
+	if ( $< == 0 && $self->{'_FH'} ) {
+		eval {
+			if(!$self->{loxberry_uid}) {
+				my (undef,undef,$uid,$gid) = getpwnam('loxberry');
+				$self->{loxberry_uid} = $uid;
+				$self->{loxberry_gid} = $gid;
+			}
+			my @st = stat($self->{'_FH'});
+			if ( defined $self->{loxberry_uid} && @st && $st[4] != $self->{loxberry_uid} ) {
+				chown $self->{loxberry_uid}, $self->{loxberry_gid}, $self->{'_FH'};
+			}
+		};
 	}
 }
 
@@ -755,6 +766,7 @@ sub log_db_query_id
 	
 	my $dbh = shift;
 	my %p = %{shift()};
+	my $missing_ok = shift;
 		
 	# Check mandatory fields
 	Carp::cluck "log_db_query_id: No FILENAME defined\n" if (!$p{filename});
@@ -767,7 +779,8 @@ sub log_db_query_id
 	my $qu = "SELECT LOGKEY FROM logs WHERE FILENAME LIKE '$p{filename}' ORDER BY LOGSTART DESC LIMIT 1;"; 
 	my ($logid) = $dbh->selectrow_array($qu) or
 		do {
-				Carp::carp "log_db_query_id: No database entry found for given filename $p{filename}. File will be created.\n";
+				Carp::carp "log_db_query_id: No database entry found for given filename $p{filename}. File will be created.\n"
+					if !$missing_ok || $dbh->err;
 				return undef;
 			};
 	
@@ -1093,6 +1106,7 @@ sub log_db_recreate_session
 # get_logs
 # Input: (optional) package, name
 # Output: Array with hashref to log entries
+# Sorted by package/name, then modification time, start time and key descending.
 ################################################################
 # PUBLIC FUNCTION
 sub get_logs
@@ -1112,7 +1126,7 @@ sub get_logs
 	$qu .= "WHERE " if ($package);
 	$qu .= "PACKAGE = '$package' AND NAME = '$name' " if ($package && $name);
 	$qu .= "PACKAGE = '$package' " if ($package && !$name);
-	$qu .= "ORDER BY PACKAGE, NAME, LASTMODIFIED DESC ";
+	$qu .= "ORDER BY PACKAGE, NAME, LASTMODIFIED DESC, LOGSTART DESC, LOGKEY DESC ";
 	print STDERR "   Query: $qu\n" if ($DEBUG);
 	
 	my $logshr = $dbh->selectall_arrayref($qu, { Slice => {} });
@@ -1243,7 +1257,7 @@ sub notify
 			chown $uid, $gid, $dbfile;
 		}
 	};
-	notify_send_mail(\%data);
+	notify_send_channels(\%data);
 	
 	print STDERR "<--- notify\n" if ($DEBUG);
 
@@ -1279,7 +1293,7 @@ sub notify_ext
 	
 	#require Encode;	
 	#$data->{MESSAGE} = Encode::encode("utf8", $data->{MESSAGE});
-	notify_insert_notification($dbh, $data);
+	notify_insert_notification($dbh, notify_strip_channels($data));
 	my $dbfile = $dbh->sqlite_db_filename();
 	$dbh->disconnect;
 	eval {
@@ -1291,16 +1305,22 @@ sub notify_ext
 		}
 	};
 
-	notify_send_mail($data);
+	notify_send_channels($data);
 
-	# Publish notification stats to MQTT (non-blocking background call)
+	notify_mqtt_publish();
+
+	print STDERR "<--- notify_ext finished\n" if ($DEBUG);
+
+}
+
+# Publish the notification counters to MQTT (non-blocking background call).
+# Called whenever notifications are created or deleted (#1618).
+sub notify_mqtt_publish
+{
 	my $publisher = "$LoxBerry::System::lbhomedir/sbin/mqtt-notify-publisher.pl";
 	if (-f $publisher) {
 		system("perl $publisher >/dev/null 2>&1 &");
 	}
-
-	print STDERR "<--- notify_ext finished\n" if ($DEBUG);
-
 }
 
 
@@ -1476,6 +1496,141 @@ sub notify_send_mail
 
 
 ################################################################
+# Channel dispatcher (mail / telegram)
+################################################################
+
+# Path of the telegram provider (overridable for tests)
+our $telegram_provider = "$LoxBerry::System::lbssbindir/notifyproviders/telegram.pl";
+
+# INTERNAL FUNCTION
+# Returns a hash of the requested channels. Missing/empty/unknown-only = all channels
+sub notify_parse_channels
+{
+	my ($data) = @_;
+	my @values;
+	foreach my $key (grep { /^CHANNELS(\[\d+\])?$/ } keys %$data) {
+		my $val = $data->{$key};
+		next if (!defined $val);
+		# \0 separates repeated form fields joined by CGI::Vars (CHANNELS=mail&CHANNELS=telegram)
+		push @values, ref($val) eq 'ARRAY' ? @$val : split(/[,\0]/, $val);
+	}
+	my %set;
+	foreach my $v (@values) {
+		next if (!defined $v);
+		$v =~ s/^\s+|\s+$//g;
+		$v = lc($v);
+		$set{$v} = 1 if ($v eq 'mail' or $v eq 'telegram');
+	}
+	%set = (mail => 1, telegram => 1) if (!%set);
+	return \%set;
+}
+
+# INTERNAL FUNCTION
+# Returns a shallow copy without the CHANNELS fields (original stays untouched)
+sub notify_strip_channels
+{
+	my %copy = %{shift()};
+	delete $copy{$_} foreach (grep { /^CHANNELS(\[\d+\])?$/ } keys %copy);
+	return \%copy;
+}
+
+# INTERNAL FUNCTION
+sub notify_send_channels
+{
+	my ($data) = @_;
+	my $channels = notify_parse_channels($data);
+	notify_send_mail($data) if ($channels->{mail});
+	if ($channels->{telegram}) {
+		# Telegram must never break notify() of the caller
+		eval { notify_send_telegram($data); 1; } or print STDERR "notify: telegram channel failed: $@";
+	}
+}
+
+# INTERNAL FUNCTION
+# Is a notification wanted via telegram according to the telegram.json config?
+sub notify_telegram_wanted
+{
+	my ($p, $tcfg) = @_;
+	return 0 if (!$tcfg);
+	return 0 if ($p->{SEVERITY} != 3 && $p->{SEVERITY} != 6);
+	return 0 if (!LoxBerry::System::is_enabled($tcfg->{ACTIVATE_TELEGRAM}));
+	return 0 if (!defined $tcfg->{BOT_TOKEN} or $tcfg->{BOT_TOKEN} eq '');
+	my $hasrecipient = 0;
+	foreach my $r (@{ $tcfg->{RECIPIENTS} || [] }) {
+		if (ref($r) eq 'HASH' and defined $r->{CHAT_ID} and $r->{CHAT_ID} ne '') {
+			$hasrecipient = 1;
+			last;
+		}
+	}
+	return 0 if (!$hasrecipient);
+	my $n = $tcfg->{NOTIFICATION} || {};
+	return 0 if (!LoxBerry::System::is_enabled($n->{TELEGRAM_SYSTEM_ERRORS}) && $p->{_ISSYSTEM} && $p->{SEVERITY} == 3);
+	return 0 if (!LoxBerry::System::is_enabled($n->{TELEGRAM_SYSTEM_INFOS}) && $p->{_ISSYSTEM} && $p->{SEVERITY} == 6);
+	return 0 if (!LoxBerry::System::is_enabled($n->{TELEGRAM_PLUGIN_ERRORS}) && $p->{_ISPLUGIN} && $p->{SEVERITY} == 3);
+	return 0 if (!LoxBerry::System::is_enabled($n->{TELEGRAM_PLUGIN_INFOS}) && $p->{_ISPLUGIN} && $p->{SEVERITY} == 6);
+	return 1;
+}
+
+# INTERNAL FUNCTION
+# Builds the command line for the telegram provider
+sub notify_telegram_command
+{
+	my ($p) = @_;
+	require JSON;
+	require Encode;
+	# Callers hand over UTF-8 bytes (Perl without "use utf8", language files, the Python
+	# gateway via $ARGV) or characters ("use utf8"). JSON::to_json would treat bytes as
+	# Latin-1 characters and system() would encode them a second time ("EingÃ¤nge").
+	# So: bytes -> characters first, then encode exactly once.
+	my %chars;
+	foreach my $key (keys %$p) {
+		my $val = $p->{$key};
+		if (defined $val and !ref($val) and !utf8::is_utf8($val) and $val =~ /[\x80-\xFF]/) {
+			my $dec = eval { Encode::decode('UTF-8', $val, Encode::FB_CROAK() | Encode::LEAVE_SRC()) };
+			$val = $dec if (defined $dec);
+		}
+		$chars{$key} = $val;
+	}
+	return "$telegram_provider " . quotemeta(JSON->new->utf8->encode(\%chars));
+}
+
+# INTERNAL FUNCTION
+sub notify_send_telegram
+{
+	my %p = %{shift()};
+	
+	# LoxBerry::JSON->open creates missing files even with readonly - only open an existing one
+	my $tfile = "$LoxBerry::System::lbsconfigdir/telegram.json";
+	return if (! -e $tfile);
+	require LoxBerry::JSON;
+	my $tcfgobj = LoxBerry::JSON->new();
+	# A damaged telegram.json makes parse() die - never let that reach the caller
+	my $tcfg = eval { $tcfgobj->open(filename => $tfile, readonly => 1) };
+	return if (!$tcfg);
+	return if (!notify_telegram_wanted(\%p, $tcfg));
+	
+	my $plugintitle;
+	if (!$p{_ISSYSTEM}) {
+		my $plugin = LoxBerry::System::plugindata($p{PACKAGE});
+		$plugintitle = defined $plugin->{PLUGINDB_TITLE} ? $plugin->{PLUGINDB_TITLE} : $p{PACKAGE};
+	}
+	
+	$p{SEVERITY_STR} = "INFO" if ($p{SEVERITY} == 6);
+	$p{SEVERITY_STR} = "ERROR" if ($p{SEVERITY} == 3);
+	$p{PLUGINTITLE} = $plugintitle;
+	
+	if ($p{LOGFILE}) {
+		$p{LOGFILE_REL} = $p{LOGFILE};
+		$p{LOGFILE_REL} =~ s/^$LoxBerry::System::lbhomedir\///;
+		$p{LOGFILE_REL} =~ s/^log\///;
+	}
+	
+	# Run in background, the provider reports errors on its own
+	system(notify_telegram_command(\%p) . " >/dev/null 2>&1 &");
+}
+
+
+################################################################
 # get_notifications
 # Input: (optional) specific notification event filter
 # Output: Hash with notifications
@@ -1634,10 +1789,13 @@ sub delete_notifications
 	print STDERR "   Deletelist: $deletelist\n" if ($DEBUG);
 	$dbh->do("DELETE FROM notifications_attr WHERE keyref IN ($deletelist);");
 	$dbh->do("DELETE FROM notifications WHERE notifykey IN ($deletelist);");
-	
+
 	print STDERR "   Commit\n" if ($DEBUG);
-	$dbh->do("COMMIT;"); 
-	
+	$dbh->do("COMMIT;");
+
+	# Something was deleted - update the MQTT counters (#1618)
+	notify_mqtt_publish();
+
 	print STDERR "<--- delete_notifications\n" if ($DEBUG);
 	
 }
@@ -1654,13 +1812,16 @@ sub delete_notification_key
 	my $dbh = notify_init_database();
 	return undef if (! $dbh);
 
-	$dbh->do("BEGIN TRANSACTION;"); 
+	$dbh->do("BEGIN TRANSACTION;");
 	$dbh->do("DELETE FROM notifications_attr WHERE keyref = $key;");
-	$dbh->do("DELETE FROM notifications WHERE notifykey = $key;");
-	
+	my $deleted = $dbh->do("DELETE FROM notifications WHERE notifykey = $key;");
+
 	print STDERR "   Commit\n" if ($DEBUG);
-	$dbh->do("COMMIT;"); 
-	
+	$dbh->do("COMMIT;");
+
+	# Only if the key existed - update the MQTT counters (#1618)
+	notify_mqtt_publish() if ( $deleted && $deleted > 0 );
+
 	print STDERR "<--- delete_notification_key\n" if ($DEBUG);
 	
 }

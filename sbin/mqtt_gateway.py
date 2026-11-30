@@ -259,10 +259,20 @@ def parse_miniservers(general_data: dict) -> dict:
     return result
 
 def parse_subscriptions(subs_data: dict) -> list:
+    """Subscriptions from subscriptions.json. A topic or JSON path that is not
+    a non-empty string is skipped with a warning: an object Id (saved by the
+    WebUI before #1610) made every subscribe fail."""
     result = []
     for sub in subs_data.get("Subscriptions", []):
+        if not isinstance(sub, dict) or not isinstance(sub.get("Id"), str) or not sub["Id"]:
+            LOGWARN(f"Subscription skipped - topic is not a text: {sub.get('Id') if isinstance(sub, dict) else sub!r}")
+            continue
         json_fields = []
         for field in sub.get("Json", []):
+            if not isinstance(field, dict) or not isinstance(field.get("Id"), str) or not field["Id"]:
+                LOGWARN(f"JSON field of {sub['Id']} skipped - path is not a text: "
+                        f"{field.get('Id') if isinstance(field, dict) else field!r}")
+                continue
             json_fields.append({
                 "id":             field["Id"],
                 "toms":           [str(t) for t in field.get("Toms", [])],
@@ -412,8 +422,7 @@ async def config_watcher() -> None:
                         await _mqtt_client.unsubscribe(topic)
                         LOGINF(f"Unsubscribed: {topic}")
                     for topic in new_topics - old_topics:
-                        await _mqtt_client.subscribe(topic)
-                        LOGINF(f"Subscribed: {topic}")
+                        await mqtt_subscribe_one(_mqtt_client, topic)
 
         except Exception as exc:
             LOGERR(f"Config reload failed: {exc} — keeping current config")
@@ -422,6 +431,19 @@ async def config_watcher() -> None:
 
 # ─── MQTT Listener ────────────────────────────────────────────────────────────
 _mqtt_client = None
+
+async def mqtt_subscribe_one(client, topic) -> bool:
+    """Subscribe one topic. A topic the MQTT client rejects is logged and
+    skipped - before, one bad subscription crashed the listener in a loop and
+    no topic after it was ever subscribed (#1610). Connection errors are raised
+    as before (the listener reconnects)."""
+    try:
+        await client.subscribe(topic)
+    except (ValueError, TypeError) as exc:
+        LOGERR(f"Subscribe rejected for topic {topic!r} ({exc}) - skipped. Please check it in the Subscriptions tab.")
+        return False
+    LOGINF(f"Subscribed: {topic}")
+    return True
 
 def _gw_topic_base() -> str:
     """<short-hostname>/mqttgateway/ — compatible with V1 topic layout."""
@@ -472,8 +494,7 @@ async def mqtt_listener(queue: asyncio.Queue, mqtt_config: dict) -> None:
                 LOGINF(f"Gateway topic base: {base}")
 
                 for sub in _subscriptions:
-                    await client.subscribe(sub["id"])
-                    LOGINF(f"Subscribed: {sub['id']}")
+                    await mqtt_subscribe_one(client, sub["id"])
 
                 await client.publish(base + "status", "Connected", retain=True)
                 await client.publish(
@@ -628,9 +649,19 @@ async def _process_mqtt(item: dict, status_event: asyncio.Event) -> None:
                       sub["noncached"], sub["resetaftersend"]))
 
     if is_retain:
-        # Broker delivers retained messages on subscribe → cache only, no Miniserver forward
+        # Retained messages (broker delivery on subscribe) go to the Miniserver
+        # like any other message, as in Gateway V1 (#1622): after a gateway
+        # start the send memory is empty, so the Miniserver gets the current
+        # value of every retained topic; after an MQTT reconnect only values
+        # that differ from what was sent. Exception: reset-after-send topics
+        # (pulses, e.g. a Shelly button switching a light) - a retained 1 must
+        # not fire a pulse at every gateway start. They stay cache-only, and
+        # the per-MS value is 0 (the pulse resting state), so the next real 1
+        # is a pulse again.
+        pulses = [s for s in sends if s[5]]
+        sends  = [s for s in sends if not s[5]]
         now = datetime.now()
-        for vi_name, udp_name, value, ms_ids, noncached, resetaftersend in sends:
+        for vi_name, udp_name, value, ms_ids, noncached, resetaftersend in pulses:
             ms_list = [str(m) for m in ms_ids] or [_default_ms]
             entry = _cache.setdefault(vi_name, make_cache_entry(value, ms_list))
             entry["value"]              = str(value)
@@ -638,15 +669,14 @@ async def _process_mqtt(item: dict, status_event: asyncio.Event) -> None:
             entry["udp_name"]           = udp_name
             entry["last_updated"]       = now.isoformat(timespec="seconds")
             entry["last_updated_epoch"] = int(now.timestamp())
-            # Seed per-MS value so the first real message with the same value
-            # is not forwarded (matches single-MS retain behaviour).
             for ms_id in ms_list:
-                pm = entry.setdefault("per_ms", {}).setdefault(str(ms_id), make_per_ms_entry(value))
-                pm["value"] = str(value)
-            LOGDEB(f"Retain: cache-only: {vi_name} = {value}")
-        if sends:
+                pm = entry.setdefault("per_ms", {}).setdefault(str(ms_id), make_per_ms_entry("0"))
+                pm["value"] = "0"
+            LOGDEB(f"Retain: pulse topic cache-only (no pulse at start): {vi_name} = {value}")
+        if pulses:
             status_event.set()
-        return
+        if not sends:
+            return
 
     # Fan out: one 'sends' job per target miniserver. Each send tuple carries
     # the VI's full target list (ms_list) for cache bookkeeping in the worker.
@@ -1227,6 +1257,86 @@ async def fw_housekeeping() -> None:
             fw_save_state()
         await notify_flush()
 
+# ─── Send memory like Gateway V1 (#1620, #1622) ──────────────────────────────
+# V2 sends a value only if it differs from the last value delivered to that
+# miniserver (should_send_ms). V1 (LoxBerry::MQTTGateway::IO mshttp_send_mem2,
+# LoxBerry::IO msudp_send_mem) forgets what it sent:
+#  - every hour ($mem_sendall_sec = 3600): the next message of every value is
+#    sent again, also when unchanged - e.g. a VI that fell back to its default
+#    after a validation timeout gets its value back;
+#  - after a miniserver restart, detected at most every 5 minutes from a
+#    smaller packet counter /dev/lan/txp (lastMSRebootCheck).
+# Like V1 nothing is sent actively: forgetting only lets the next incoming
+# message through. VIs the firewall guard marks missing stay blocked.
+MEM_SENDALL_SEC     = 3600   # V1: $mem_sendall_sec
+MS_REBOOT_CHECK_SEC = 300    # V1: lastMSRebootCheck < time-300
+_ms_mem: dict = {}   # ms_id -> {"flush": monotonic, "txp_at": monotonic, "txp": int|None, "task": Task|None}
+
+def ms_mem_forget(ms_id: str) -> int:
+    """Forget the values delivered to this miniserver (per_ms value = None), so
+    the next message of every VI is sent again. Returns the number of VIs."""
+    n = 0
+    for entry in _cache.values():
+        pm = entry.get("per_ms", {}).get(str(ms_id))
+        if pm and pm.get("value") is not None:
+            pm["value"] = None
+            n += 1
+    return n
+
+def ms_mem_tick(session, ms_id: str, now: float | None = None) -> None:
+    """Called before every send job of a miniserver: hourly forget, and start
+    the restart check (in the background, so the job is not delayed)."""
+    now = time.monotonic() if now is None else now
+    st = _ms_mem.get(ms_id)
+    if st is None:
+        # Gateway start: begin the hour now (the send memory is empty anyway).
+        st = _ms_mem[ms_id] = {"flush": now, "txp_at": 0.0, "txp": None, "task": None}
+    if now - st["flush"] >= MEM_SENDALL_SEC:
+        st["flush"] = now
+        n = ms_mem_forget(ms_id)
+        LOGDEB(f"MS{ms_id}: hourly send cache reset (like V1) - {n} VI(s) are sent again with their next message")
+    if session is not None and now - st["txp_at"] >= MS_REBOOT_CHECK_SEC \
+            and (st["task"] is None or st["task"].done()):
+        st["txp_at"] = now
+        st["task"] = asyncio.create_task(ms_reboot_check(session, ms_id))
+
+_TXP_VALUE = re.compile(r'value="(\d+)"')
+_TXP_CODE  = re.compile(r'Code="(\d+)"')
+
+async def ms_reboot_check(session, ms_id: str) -> None:
+    """Read /dev/lan/txp (packets sent by the miniserver since its start). A
+    smaller value than last time means the miniserver was restarted: forget
+    what was sent. Errors, timeouts and non-200 answers change nothing (V1)."""
+    ms = _miniservers.get(ms_id)
+    if not ms or not ms.get("fulluri"):
+        return
+    if time.monotonic() < _guard(ms_id).pause_until:
+        return   # firewall pause after a 429 - do not add requests
+    ssl_param = False if ms.get("use_https") else None
+    try:
+        async with session.get(ms["fulluri"] + "/dev/lan/txp",
+                               timeout=aiohttp.ClientTimeout(total=5),
+                               ssl=ssl_param) as resp:
+            status = resp.status
+            text = await resp.text() if status == 200 else ""
+    except Exception as exc:
+        LOGDEB(f"MS{ms_id}: restart check failed ({exc})")
+        return
+    code = _TXP_CODE.search(text)
+    val  = _TXP_VALUE.search(text)
+    if status != 200 or not val or (code and code.group(1) != "200"):
+        LOGDEB(f"MS{ms_id}: restart check not possible (HTTP {status})")
+        return
+    txp = int(val.group(1))
+    st = _ms_mem.setdefault(ms_id, {"flush": time.monotonic(), "txp_at": 0.0, "txp": None, "task": None})
+    last, st["txp"] = st["txp"], txp
+    if last is not None and txp < last:
+        n = ms_mem_forget(ms_id)
+        LOGINF(f"MS{ms_id}: Miniserver restart detected (txp {last} -> {txp}) - "
+               f"send cache reset, {n} VI(s) are sent again with their next message")
+        if _status_event is not None:
+            _status_event.set()
+
 # ─── Per-miniserver worker ───────────────────────────────────────────────────
 async def ms_worker(ms_id: str, queue: asyncio.Queue,
                     session: "aiohttp.ClientSession",
@@ -1260,6 +1370,7 @@ async def _process_sends(session, ms_id: str, queue: asyncio.Queue,
 
     seqs        = job.get("seqs") or {}
     g           = _guard(ms_id)
+    ms_mem_tick(session, ms_id)   # V1: forget hourly / after a miniserver restart
 
     udp_pairs: list[tuple[str, str, str]] = []   # (vi_name, udp_name, value)
 

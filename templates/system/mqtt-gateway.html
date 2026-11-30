@@ -1,6 +1,23 @@
-<link rel="stylesheet" href="/system/css/mqtt-gateway-v2.css?v=3">
+<link rel="stylesheet" href="/system/css/mqtt-gateway-v2.css?v=4">
 <script src="/system/scripts/mqttgw-scan.js?v=7"></script>
 <script>
+// Subscriptions as loaded from subscriptions.json, with every topic Id and
+// JSON path Id as a string. Topic and path are read from the page with
+// .attr('data-…'), never .data(): jQuery's .data() turns a value that looks
+// like JSON, a number or true/false/null into that type - a topic
+// '{"topic":…}' was saved as an object Id, the gateway could not subscribe and
+// the Subscriptions tab stopped at "Loading topics…" (#1610). Ids saved that
+// way before are turned back into their topic string here.
+window.mqttgwNormalizeSubs = function(list) {
+	function str(v) { return typeof v === 'string' ? v : (v === undefined || v === null ? '' : JSON.stringify(v)); }
+	return (Array.isArray(list) ? list : []).filter(function(s) { return s && typeof s === 'object'; }).map(function(s) {
+		s.Id = str(s.Id);
+		s.Json = (Array.isArray(s.Json) ? s.Json : []).filter(function(f) { return f && typeof f === 'object'; })
+			.map(function(f) { f.Id = str(f.Id); return f; });
+		return s;
+	}).filter(function(s) { return s.Id !== ''; });
+};
+
 // Texte für "Miniserver scannen" (Tab Abonnements und Umstieg V1->V2)
 MqttgwScan.lang = {
 	loading:         '<TMPL_VAR MQTT.SCAN_LOADING>',
@@ -194,12 +211,15 @@ MqttgwScan.lang = {
 .mqttgw-topic-row-error input.topic-subscribe[type="checkbox"] {
     accent-color: #b91c1c;
 }
-/* Graue Checkbox für Gruppen mit teils abonnierten Topics (appearance:none → kein accent-color) */
+/* Gruppen mit teils abonnierten Topics: weißes Kästchen mit grünem Quadrat.
+   Kein grauer Strich, der sieht aus wie ein "Zuklappen"-Knopf
+   (appearance:none → kein accent-color) */
 .lb-content .group-toggle:indeterminate,
 .lb-content .sub-group-toggle:indeterminate {
-    border-color: #888;
-    background-color: #888;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' d='M2 6L10 6'/%3E%3C/svg%3E");
+    border-color: var(--lb-primary);
+    background-color: #fff;
+    background-size: 8px 8px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' rx='1' fill='%236dac20'/%3E%3C/svg%3E");
 }
 
 /* "Miniserver scannen" (V2) */
@@ -1142,6 +1162,8 @@ $(function() {
     // ── Data model — mirrors subscriptions.json exactly ───────────────────
     // Each entry: { Id, Toms[], Noncached, resetaftersend, Jsonexpand, Json[] }
     // Json entry:  { Id (@@-path), Toms[], Noncached, resetaftersend }
+    // Topic and path are read with .attr('data-…'), never .data() (#1610,
+    // see mqttgwNormalizeSubs at the top of this template).
     var subscriptions = [];
     var isDirty = false;
     var saveTimer = null;
@@ -1340,7 +1362,7 @@ $(function() {
     $.post('ajax/ajax-mqtt.php', { ajax: 'get_subscriptions' })
     .done(function(resp) {
         var data = typeof resp === 'string' ? JSON.parse(resp) : resp;
-        subscriptions = data.Subscriptions || [];
+        subscriptions = mqttgwNormalizeSubs(data.Subscriptions);
     })
     .always(function() {
         startDiscovery();
@@ -1600,6 +1622,16 @@ $(function() {
         renderTopics();
     }
 
+    // "All" checkbox at the right end of a group header, visually separated
+    // from the expand arrow on the left so it is not mistaken for it.
+    function renderGroupAll(dataAttr, allChecked, someChecked, subCount, cls) {
+        return '<span class="mqttgw-group-all" ' + dataAttr
+             + ' data-all="' + (allChecked ? '1' : '0') + '" data-subs="' + subCount + '"'
+             + ' title="<TMPL_VAR MQTT.V2_TITLE_GROUP_ALL>">'
+             + '<input type="checkbox" class="' + cls + '"' + (allChecked ? ' checked' : '')
+             + (someChecked ? ' data-indeterminate="true"' : '') + '></span>';
+    }
+
     function renderTree(topics, prefix) {
         var tree = buildTree(topics, prefix);
         var html = '';
@@ -1614,12 +1646,9 @@ $(function() {
                 : (hasStoredState || !firstRender) ? !!openDetails['sub:' + childPrefix]
                 : (childSubCount > 0);
             html += '<details class="mqttgw-subgroup" data-key="sub:' + safePrefix + '"' + (subIsOpen ? ' open' : '') + '>';
-            html += '<summary><input type="checkbox" class="sub-group-toggle"'
-                 + ' data-prefix="' + safePrefix + '"' + (allChecked ? ' checked' : '')
-                 + (someChecked ? ' data-indeterminate="true"' : '')
-                 + ' style="margin-right:6px"><strong>' + escHtml(seg) + '</strong>'
-                 + '<span class="mqttgw-expand-arrow"></span>';
+            html += '<summary><span class="mqttgw-expand-arrow"></span><strong>' + escHtml(seg) + '</strong>';
             html += '<span class="mqttgw-group-count">(' + childTopics.length + ' Topics, ' + childSubCount + ' abonniert)</span>';
+            html += renderGroupAll('data-prefix="' + safePrefix + '"', allChecked, someChecked, childSubCount, 'sub-group-toggle');
             html += '</summary><div class="mqttgw-subgroup-content">';
             html += renderTree(childTopics, childPrefix);
             html += '</div></details>';
@@ -1674,12 +1703,9 @@ $(function() {
                 : (hasStoredState || !firstRender) ? !!openDetails[detailKey]
                 : (g.subCount > 0);
             html += '<details class="lb-collapsible mqttgw-group" data-key="' + detailKey + '"' + (isOpen ? ' open' : '') + '>';
-            html += '<summary><input type="checkbox" class="group-toggle"'
-                 + ' data-group="' + safeGName + '"' + (allChecked ? ' checked' : '')
-                 + (someChecked ? ' data-indeterminate="true"' : '')
-                 + ' style="margin-right:6px"><strong>' + safeGName + '</strong>'
-                 + '<span class="mqttgw-expand-arrow"></span>';
+            html += '<summary><span class="mqttgw-expand-arrow"></span><strong>' + safeGName + '</strong>';
             html += '<span class="mqttgw-group-count">(' + g.topics.length + ' Topics, ' + g.subCount + ' abonniert)</span>';
+            html += renderGroupAll('data-group="' + safeGName + '"', allChecked, someChecked, g.subCount, 'group-toggle');
             html += '</summary><div class="lb-collapsible-content" style="padding:0">';
             html += renderTree(g.topics, gName);
             html += '</div></details>';
@@ -1701,14 +1727,14 @@ $(function() {
     // ── Event handlers ────────────────────────────────────────────────────
 
     $(document).on('change', '.topic-subscribe', function() {
-        var topic = $(this).data('topic');
+        var topic = $(this).attr('data-topic');
         if ($(this).prop('checked')) getOrCreateSub(topic);
         else removeSub(topic);
         markDirty(); renderTopics();
     });
 
     $(document).on('change', '.topic-json-expand', function() {
-        var topic = $(this).data('topic');
+        var topic = $(this).attr('data-topic');
         var sub   = getOrCreateSub(topic);
         sub.Jsonexpand = $(this).prop('checked');
         if (!sub.Jsonexpand) sub.Json = [];
@@ -1716,21 +1742,21 @@ $(function() {
     });
 
     $(document).on('change', '.topic-disable-cache', function() {
-        var sub = findSub($(this).data('topic'));
+        var sub = findSub($(this).attr('data-topic'));
         if (!sub) return;
         sub.Noncached = $(this).prop('checked');
         markDirty();
     });
 
     $(document).on('change', '.topic-reset-after-send', function() {
-        var sub = findSub($(this).data('topic'));
+        var sub = findSub($(this).attr('data-topic'));
         if (!sub) return;
         sub.resetaftersend = $(this).prop('checked');
         markDirty();
     });
 
     $(document).on('change', '.ms-default-check', function() {
-        var sub = findSub($(this).data('topic'));
+        var sub = findSub($(this).attr('data-topic'));
         if (!sub) return;
         sub.Toms = [];
         var $dropdown = $(this).closest('.mqttgw-ms-dropdown');
@@ -1741,7 +1767,7 @@ $(function() {
     });
 
     $(document).on('change', '.ms-checkbox', function() {
-        var topic = $(this).data('topic');
+        var topic = $(this).attr('data-topic');
         var ms    = parseInt($(this).data('ms'));
         var sub   = findSub(topic);
         if (!sub) return;
@@ -1756,8 +1782,8 @@ $(function() {
     });
 
     $(document).on('change', '.json-field-subscribe', function() {
-        var topic = $(this).data('topic');
-        var path  = $(this).data('path');
+        var topic = $(this).attr('data-topic');
+        var path  = $(this).attr('data-path');
         var sub   = getOrCreateSub(topic);
         if ($(this).prop('checked')) {
             if (!findJsonField(sub, path))
@@ -1769,23 +1795,23 @@ $(function() {
     });
 
     $(document).on('change', '.json-field-nocache', function() {
-        var sub = findSub($(this).data('topic'));
+        var sub = findSub($(this).attr('data-topic'));
         if (!sub) return;
-        var field = findJsonField(sub, $(this).data('path'));
+        var field = findJsonField(sub, $(this).attr('data-path'));
         if (field) { field.Noncached = $(this).prop('checked'); markDirty(); }
     });
 
     $(document).on('change', '.json-field-reset', function() {
-        var sub = findSub($(this).data('topic'));
+        var sub = findSub($(this).attr('data-topic'));
         if (!sub) return;
-        var field = findJsonField(sub, $(this).data('path'));
+        var field = findJsonField(sub, $(this).attr('data-path'));
         if (field) { field.resetaftersend = $(this).prop('checked'); markDirty(); }
     });
 
     $(document).on('change', '.ms-field-default-check', function() {
-        var sub = findSub($(this).data('topic'));
+        var sub = findSub($(this).attr('data-topic'));
         if (!sub) return;
-        var field = findJsonField(sub, $(this).data('path'));
+        var field = findJsonField(sub, $(this).attr('data-path'));
         if (!field) return;
         field.Toms = [];
         var $dropdown = $(this).closest('.mqttgw-ms-dropdown');
@@ -1796,9 +1822,9 @@ $(function() {
     });
 
     $(document).on('change', '.ms-field-checkbox', function() {
-        var sub = findSub($(this).data('topic'));
+        var sub = findSub($(this).attr('data-topic'));
         if (!sub) return;
-        var field = findJsonField(sub, $(this).data('path'));
+        var field = findJsonField(sub, $(this).attr('data-path'));
         if (!field) return;
         var ms  = parseInt($(this).data('ms'));
         var arr = field.Toms || [];
@@ -1811,14 +1837,31 @@ $(function() {
         markDirty();
     });
 
-    $(document).on('click', '.sub-group-toggle', function(e) {
+    // Click on the "all" checkbox or the area around it. preventDefault keeps the
+    // <details> from toggling; the checkbox state comes from renderTopics().
+    // Unsubscribing a whole group drops the settings of its topics (JSON
+    // fields, miniservers) and is saved automatically, so ask first.
+    $(document).on('click', '.mqttgw-group-all', function(e) {
+        e.preventDefault();
         e.stopPropagation();
-        subToggleAll($(this).data('prefix'), this.checked);
-    });
-
-    $(document).on('click', '.group-toggle', function(e) {
-        e.stopPropagation();
-        groupToggleAll($(this).data('group'), this.checked);
+        var $w     = $(this);
+        var enable = $w.attr('data-all') !== '1';
+        var subs   = parseInt($w.attr('data-subs'), 10) || 0;
+        var prefix = $w.attr('data-prefix');
+        var name   = prefix !== undefined ? prefix : $w.attr('data-group');
+        var apply  = function() {
+            if (prefix !== undefined) subToggleAll(prefix, enable);
+            else groupToggleAll(name, enable);
+        };
+        if (!enable && subs > 1) {
+            mqttgwConfirm(
+                '<TMPL_VAR MQTT.WARN_GROUP_DESELECT_TITLE>',
+                '<TMPL_VAR MQTT.WARN_GROUP_DESELECT_MSG>'.replace('%n', subs).replace('%g', name),
+                apply
+            );
+        } else {
+            apply();
+        }
     });
 
     function saveFilterState() {
@@ -2184,7 +2227,7 @@ $(function () {
   function loadSubs() {
     $.get('ajax/ajax-mqtt.php', {ajax: 'get_subscriptions'}, function (resp) {
       viRows = [];
-      (resp.Subscriptions || []).forEach(function (sub) {
+      mqttgwNormalizeSubs(resp.Subscriptions).forEach(function (sub) {
         var parts = sub.Id.split('/');
         var grp   = parts[0];
         var short = parts.slice(1).join('/') || sub.Id;
@@ -2198,14 +2241,60 @@ $(function () {
                        grp: grp, short: short});
         }
       });
+      updateColumnWidths();
       renderBoth();
+    });
+  }
+
+  // Re-measure once web fonts are loaded: before that the canvas measures
+  // with fallback fonts and the columns could come out too narrow/wide.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      if (viRows.length) updateColumnWidths();
+    });
+  }
+
+  // Size the VI/command and topic columns to their content (+ a little slack);
+  // the value column takes the rest. Rows are separate grids, so the widths
+  // are measured once here and shared via CSS custom properties.
+  function updateColumnWidths() {
+    var ctx = document.createElement('canvas').getContext('2d');
+    var monoFont = '11px ' + (getComputedStyle(document.documentElement)
+                     .getPropertyValue('--lb-font-mono').trim() || 'monospace');
+    var textFont = 'italic 11px ' + (getComputedStyle(document.documentElement)
+                     .getPropertyValue('--lb-font').trim() || 'sans-serif');
+    var maxVi = 0, maxCmd = 0, maxTopic = 0;
+    function w(font, s) { ctx.font = font; return ctx.measureText(s).width; }
+    viRows.forEach(function (r) {
+      maxVi = Math.max(maxVi, w(monoFont, r.vi));
+      maxCmd = Math.max(maxCmd, w(monoFont,
+        'MQTT:\\i' + (r.jp ? r.topic + '/' + r.jp : r.topic) + '=\\i\\v'));
+      maxTopic = Math.max(maxTopic, w(textFont,
+        r.topic + (r.jp ? ' • ' + r.jp : '')));
+    });
+    // + copy button (~24px) + gap + extra breathing room
+    var viW    = Math.ceil(maxVi + 56) + 'px';
+    var cmdW   = Math.ceil(maxCmd + 56) + 'px';
+    var topicW = Math.ceil(maxTopic + 40) + 'px';
+    [['v2-http-panel', viW], ['v2-udp-panel', cmdW]].forEach(function (p) {
+      var el = document.getElementById(p[0]);
+      if (!el) return;
+      el.style.setProperty('--mqttgw-vi-w', p[1]);
+      el.style.setProperty('--mqttgw-topic-w', topicW);
     });
   }
 
   function poll() {
     $.get('ajax/ajax-mqtt.php', {ajax: 'get_status_v2'}, function (resp) {
       v2St = resp || {};
-      renderBoth();
+      // Keep selected detail text stable while the user is copying it. The
+      // newest status is already cached and is rendered on the next poll.
+      if (useHttp && !detailHasSelection('http')) {
+        renderPanel('http', httpFilter, httpSearch);
+      }
+      if (useUdp && !detailHasSelection('udp')) {
+        renderPanel('udp', udpFilter, udpSearch);
+      }
     }).always(function () {
       pollTimer = setTimeout(poll, 3000);
     });
@@ -2253,9 +2342,11 @@ $(function () {
     statusWarn:   '<TMPL_VAR MQTT.V2_STATUS_WARN>',
     statusError:  '<TMPL_VAR MQTT.V2_STATUS_ERROR>',
     statusNew:    '<TMPL_VAR MQTT.V2_STATUS_NEW>',
-    timeNow:      '<TMPL_VAR MQTT.V2_TIME_NOW>',
-    timeMinAgo:   '<TMPL_VAR MQTT.V2_TIME_MIN_AGO>',
-    resendOne:    '<TMPL_VAR MQTT.V2_BTN_RESEND>'
+    timeNow:          '<TMPL_VAR MQTT.V2_TIME_NOW>',
+    timeMinAgo:       '<TMPL_VAR MQTT.V2_TIME_MIN_AGO>',
+    resendOne:        '<TMPL_VAR MQTT.V2_BTN_RESEND>',
+    valueDetailHint:  '<TMPL_VAR MQTT.V2_VALUE_DETAIL_HINT>',
+    valueDetailClose: '<TMPL_VAR MQTT.V2_VALUE_DETAIL_CLOSE>'
   };
 
   function relTime(epoch) {
@@ -2281,6 +2372,41 @@ $(function () {
     error: _lang.statusError,
     new:   _lang.statusNew
   };
+
+  // One detail panel per transport table. Store the VI name as plain state;
+  // never interpolate it into a selector (backslashes and other characters stay safe).
+  var openValueDetail = { http: null, udp: null };
+
+  function formatTrafficValue(value) {
+    var raw = String(value == null ? '' : value);
+    try {
+      return JSON.stringify(JSON.parse(raw), null, 2);
+    } catch (e) {
+      return raw;
+    }
+  }
+
+  function detailHasSelection(transport) {
+    if (!window.getSelection) return false;
+    var selection = window.getSelection();
+    if (!selection || selection.isCollapsed || !selection.rangeCount) return false;
+
+    var detail = document.querySelector('#v2-' + transport + '-content .mqttgw-traffic-detail');
+    if (!detail) return false;
+    return (selection.anchorNode && detail.contains(selection.anchorNode)) ||
+           (selection.focusNode && detail.contains(selection.focusNode));
+  }
+
+  function findValueDetail($content, vi) {
+    var $match = $();
+    $content.find('.mqttgw-traffic-detail').each(function () {
+      if ($(this).attr('data-detail-vi') === vi) {
+        $match = $(this);
+        return false;
+      }
+    });
+    return $match;
+  }
 
   function renderPanel(transport, filter, search) {
     var isHttp = (transport === 'http');
@@ -2326,9 +2452,21 @@ $(function () {
       groups[r.grp].push(r);
     });
 
+    var $content = $('#v2-' + transport + '-content');
+    // Keep keyboard focus on a value across the re-render (every 3 s)
+    var focusedVi = null;
+    if (document.activeElement && $content[0] && $content[0].contains(document.activeElement)
+        && $(document.activeElement).hasClass('mqttgw-traffic-value-has-full')) {
+      focusedVi = $(document.activeElement).attr('data-vi');
+    }
+    var $oldDetail = $content.find('.mqttgw-traffic-detail').first();
+    var oldDetailVi = $oldDetail.attr('data-detail-vi') || '';
+    var oldDetailText = $oldDetail.find('pre').text();
+    var oldDetailScrollTop = $oldDetail.find('pre').scrollTop() || 0;
+
     // Zustand (offen/zu) vor Re-Render speichern
     var savedClosed = {};
-    $('#v2-' + transport + '-content .mqttgw-tgroup').each(function () {
+    $content.find('.mqttgw-tgroup').each(function () {
       if (!this.open) savedClosed[$(this).data('grp')] = true;
     });
 
@@ -2372,11 +2510,15 @@ $(function () {
           }).join('') : '&mdash;';
           var pms = e && e.last_processing_ms != null
                       ? (+e.last_processing_ms).toFixed(1) + 'ms' : '&mdash;';
-          var valDisp = val
-            ? (val.length > 28
-                ? '<span title="' + esc(val) + '">' + esc(val.slice(0, 28)) + '&hellip;</span>'
-                : esc(val))
-            : '&mdash;';
+          var hasVal = e && e.value != null && String(e.value) !== '';
+          val = hasVal ? String(e.value) : '';
+          var valueOpen = openValueDetail[transport] === r.vi;
+          var valueCls = 'mqttgw-traffic-value'
+                       + (hasVal ? ' mqttgw-traffic-value-has-full' : '')
+                       + (valueOpen ? ' mqttgw-traffic-value-open' : '');
+          var valueTitle = hasVal ? ' title="' + esc(_lang.valueDetailHint) + '"' : '';
+          var valueData = hasVal ? ' data-vi="' + esc(r.vi) + '" tabindex="0" role="button" aria-expanded="' + (valueOpen ? 'true' : 'false') + '"' : '';
+          var valDisp = hasVal ? esc(val) : '&mdash;';
           html += '<div class="' + rowCls + '">';
           html += '<img src="' + _iconImg[sc] + '" class="mqttgw-traffic-icon" title="' + esc(_titles[sc]) + '" width="14" height="14">';
           if (isHttp) {
@@ -2393,22 +2535,57 @@ $(function () {
             html += '</span>';
           }
           html += '<span class="mqttgw-traffic-topic" title="' + esc(r.topic) + (r.jp ? ' &bull; ' + esc(r.jp) : '') + '">' + esc(r.topic) + (r.jp ? ' <em>&bull;&nbsp;' + esc(r.jp) + '</em>' : '') + '</span>';
-          html += '<span class="mqttgw-traffic-value">' + valDisp + '</span>';
+          html += '<span class="' + valueCls + '"' + valueData + valueTitle + '>' + valDisp + '</span>';
           html += '<button class="mqttgw-resend-btn" type="button" data-resend="' + esc(r.vi) + '" title="' + esc(_lang.resendOne) + '">' + _svgResend + '</button>';
           html += '<span class="mqttgw-traffic-ms-label">' + ms + '</span>';
           html += '<span class="mqttgw-traffic-time">' + relTime(ts) + '</span>';
           html += '<span class="mqttgw-traffic-proc">' + pms + '</span>';
           html += '</div>';
+          if (valueOpen && hasVal) {
+            html += '<section class="mqttgw-traffic-detail" data-detail-vi="' + esc(r.vi) + '">';
+            html += '<button class="mqttgw-traffic-detail-close" type="button" data-transport="' + transport
+                 + '" title="' + esc(_lang.valueDetailClose) + '" aria-label="' + esc(_lang.valueDetailClose) + '">&times;</button>';
+            html += '<pre>' + esc(formatTrafficValue(val)) + '</pre>';
+            html += '</section>';
+          }
         });
         html += '</details>';
       });
     }
-    $('#v2-' + transport + '-content').html(html);
+    // Preserve an unchanged open detail node. This keeps its scroll position
+    // and avoids replacing selectable text on every three-second poll.
+    var $preservedDetail = $();
+    if ($oldDetail.length && oldDetailVi === openValueDetail[transport]) {
+      var currentEntry = v2St[oldDetailVi];
+      var currentText = currentEntry && currentEntry.value != null
+                      ? formatTrafficValue(currentEntry.value) : null;
+      if (currentText !== null && currentText === oldDetailText) {
+        $preservedDetail = $oldDetail.detach();
+      }
+    }
+
+    $content.html(html);
+
+    if (oldDetailVi) {
+      var $newDetail = findValueDetail($content, oldDetailVi);
+      if ($preservedDetail.length && $newDetail.length) {
+        $newDetail.replaceWith($preservedDetail);
+        // Re-inserting a detached node resets its scroll position
+        $preservedDetail.find('pre').scrollTop(oldDetailScrollTop);
+      } else if ($newDetail.length) {
+        $newDetail.find('pre').scrollTop(oldDetailScrollTop);
+      }
+    }
 
     // Gespeicherten Zustand wiederherstellen
-    $('#v2-' + transport + '-content .mqttgw-tgroup').each(function () {
+    $content.find('.mqttgw-tgroup').each(function () {
       if (savedClosed[$(this).data('grp')]) this.open = false;
     });
+    if (focusedVi) {
+      $content.find('.mqttgw-traffic-value-has-full').filter(function () {
+        return $(this).attr('data-vi') === focusedVi;
+      }).first().trigger('focus');
+    }
   }
 
   function renderBoth() {
@@ -2462,7 +2639,7 @@ $(function () {
     e.preventDefault();
     e.stopPropagation();
     var $b = $(this);
-    var vi = $b.data('resend');
+    var vi = $b.attr('data-resend');
     if (!vi) return;
     $.post('ajax/ajax-mqtt.php', {ajax: 'resend_one', udpinport: udpinport, vi: vi}, function () {
       $b.addClass('mqttgw-resend-ok');
@@ -2470,10 +2647,50 @@ $(function () {
     });
   });
 
+  // Double-click (or Enter/Space when focused) toggles a value's formatted/raw
+  // detail panel. CSS disables selection on clickable values, so a double-click
+  // does not mark a word.
+  function toggleValueDetail(el) {
+    var transport = $(el).closest('#v2-http-content').length ? 'http' : 'udp';
+    var vi = $(el).attr('data-vi') || '';
+    if (!vi) return;
+    openValueDetail[transport] = openValueDetail[transport] === vi ? null : vi;
+    if (transport === 'http') renderPanel('http', httpFilter, httpSearch);
+    else renderPanel('udp', udpFilter, udpSearch);
+    // The panel is re-rendered: put keyboard focus back on the same value.
+    var $content = $(transport === 'http' ? '#v2-http-content' : '#v2-udp-content');
+    $content.find('.mqttgw-traffic-value-has-full').filter(function () {
+      return $(this).attr('data-vi') === vi;
+    }).first().trigger('focus');
+  }
+
+  $('#v2-http-content, #v2-udp-content').on('dblclick', '.mqttgw-traffic-value-has-full', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleValueDetail(this);
+  });
+
+  $('#v2-http-content, #v2-udp-content').on('keydown', '.mqttgw-traffic-value-has-full', function (e) {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleValueDetail(this);
+    }
+  });
+
+  $('#v2-http-content, #v2-udp-content').on('click', '.mqttgw-traffic-detail-close', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var transport = $(this).data('transport') === 'http' ? 'http' : 'udp';
+    openValueDetail[transport] = null;
+    if (transport === 'http') renderPanel('http', httpFilter, httpSearch);
+    else renderPanel('udp', udpFilter, udpSearch);
+  });
+
   $(document).on('click', '.mqttgw-copy-btn', function (e) {
     e.preventDefault();
     e.stopPropagation();
-    var txt = $(this).data('copy');
+    var txt = $(this).attr('data-copy');
     var btn = this;
     var isIcon = $(btn).hasClass('mqttgw-copy-icon');
     var origHtml = isIcon ? $(btn).html() : null;

@@ -29,6 +29,7 @@ from __future__ import annotations
 import glob
 import os
 import sqlite3
+import subprocess
 import time as _time
 from datetime import datetime
 
@@ -173,8 +174,16 @@ class LBLog(object):
             d = os.path.dirname(self.filename)
             if d and not os.path.isdir(d):
                 try:
+                    # Every folder created here belongs to loxberry, not only
+                    # the last one (#1612)
+                    missing = []
+                    p = d
+                    while p and not os.path.isdir(p):
+                        missing.append(p)
+                        p = os.path.dirname(p)
                     os.makedirs(d, exist_ok=True)
-                    _chown_loxberry(d)
+                    for m in missing:
+                        _chown_loxberry(m)
                 except OSError:
                     pass
 
@@ -195,6 +204,10 @@ class LBLog(object):
     def _open(self):
         if self._fh is None and not self.nofile:
             self._fh = open(self.filename, "a", encoding="utf-8")
+            # A logfile created by root belongs to loxberry, so that
+            # log_maint.pl (runs as loxberry) can gzip and truncate it (#1612)
+            if os.geteuid() == 0:
+                _chown_loxberry(self.filename)
 
     def close(self):
         if self._fh is not None:
@@ -483,6 +496,7 @@ def notify(package, name, message, error=False):
     _notify_insert(dbh, data)
     dbh.close()
     _chown_loxberry(_notifydbfile())
+    _notify_mqtt_publish()
     # notify_send_mail is not ported yet.
 
 
@@ -501,6 +515,22 @@ def notify_ext(data):
     _notify_insert(dbh, data)
     dbh.close()
     _chown_loxberry(_notifydbfile())
+    _notify_mqtt_publish()
+
+
+def _notify_mqtt_publish():
+    """Publish the notification counters to MQTT in the background, like
+    LoxBerry::Log (#1618). The shell backgrounds the publisher and exits at
+    once, so no zombie process is left behind."""
+    publisher = os.path.join(system.lbhomedir, "sbin", "mqtt-notify-publisher.pl")
+    if not os.path.isfile(publisher):
+        return
+    try:
+        subprocess.call(["sh", "-c", 'perl "$0" >/dev/null 2>&1 &', publisher],
+                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL)
+    except OSError:
+        pass
 
 
 def _notify_insert(dbh, p):
@@ -599,6 +629,8 @@ def delete_notifications(package=None, name=None):
         dbh.execute("DELETE FROM notifications_attr WHERE keyref = ?;", (k,))
     dbh.commit()
     dbh.close()
+    if keys:
+        _notify_mqtt_publish()
     return len(keys)
 
 
