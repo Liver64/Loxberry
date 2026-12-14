@@ -51,11 +51,11 @@ is_deeply(\@r, [0, 'ERR_NO_RECIPIENT'], 'activate_needs_recipient');
 @r = tgcgi_validate({ activate_telegram => 1, recipients_json => '[{"NAME":"A","CHAT_ID":"1"}]' }, '');
 is_deeply(\@r, [0, 'ERR_NO_TOKEN'], 'activate_needs_token');
 
-# empty rows dropped, empty name defaulted
+# empty rows dropped, empty name defaulted (no language loaded here -> English fallback)
 my $m = tgcgi_merge({ BOT_TOKEN => '111:alt', RECIPIENTS => [] }, {
 	recipients_json => '[{"NAME":"","CHAT_ID":""},{"NAME":"","CHAT_ID":"42"}]',
 });
-is_deeply($m->{RECIPIENTS}, [{ NAME => Encode::encode_utf8('Empfänger 1'), CHAT_ID => '42' }], 'empty_rows');
+is_deeply($m->{RECIPIENTS}, [{ NAME => 'Recipient 1', CHAT_ID => '42' }], 'empty_rows');
 
 # keep_token
 is(tgcgi_merge({ BOT_TOKEN => '111:alt' }, { bot_token => '' })->{BOT_TOKEN}, '111:alt', 'keep_token');

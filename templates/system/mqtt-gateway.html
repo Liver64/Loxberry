@@ -1031,10 +1031,10 @@ $(function(){
     <!-- Discovery Status -->
     <div class="mqttgw-status mqttgw-status-ok">
         <span class="mqttgw-status-dot" id="discovery_pulse"></span>
-        <span class="mqttgw-status-label"><span id="discovery_count">--</span> Topics</span>
+        <span class="mqttgw-status-label"><span id="discovery_count">--</span> <TMPL_VAR MQTT.LABEL_TOPICS></span>
         <span class="mqttgw-status-detail">&mdash; <span id="discovery_ago"><TMPL_VAR MQTT.DISCOVERY_LOADING></span></span>
         <span class="mqttgw-status-uptime">
-            <button class="lb-btn lb-btn-sm" id="btn_discovery_pause" type="button" data-role="none" title="Aktualisierung pausieren">&#x23f8;</button>
+            <button class="lb-btn lb-btn-sm" id="btn_discovery_pause" type="button" data-role="none" title="<TMPL_VAR MQTT.DISCOVERY_PAUSE>">&#x23f8;</button>
             <button class="lb-btn lb-btn-sm mqttgw-discovery-refresh" id="btn_discovery_refresh" type="button" data-role="none" title="<TMPL_VAR MQTT.DISCOVERY_REFRESH>">&#x21bb;</button>
             <button class="lb-btn lb-btn-sm mqttgw-scan-btn" id="btn_ms_scan" type="button" data-role="none" title="<TMPL_VAR MQTT.SCAN_BTN_TOOLTIP>"><i class="pi pi-search"></i> <TMPL_VAR MQTT.SCAN_BTN></button>
             <span id="save_status" style="font-size:var(--lb-font-sm);margin-left:10px"></span>
@@ -1054,7 +1054,7 @@ $(function(){
         <div class="mqttgw-filter-row1">
             <div class="mqttgw-filter-input-wrap">
                 <input class="lb-input mqttgw-filter-input" type="text" id="topic_filter" placeholder="<TMPL_VAR MQTT.FILTER_PLACEHOLDER>" data-role="none">
-                <button class="mqttgw-filter-clear" id="btn_topic_filter_clear" type="button" title="Suche löschen" data-role="none">&#x2715;</button>
+                <button class="mqttgw-filter-clear" id="btn_topic_filter_clear" type="button" title="<TMPL_VAR MQTT.FILTER_CLEAR>" data-role="none">&#x2715;</button>
             </div>
             <button class="lb-btn lb-btn-primary lb-btn-sm" id="btn_filter_select_all" type="button" data-role="none"><TMPL_VAR MQTT.BTN_SELECT_ALL></button>
             <button class="lb-btn lb-btn-sm" id="btn_filter_deselect_all" type="button" data-role="none"><TMPL_VAR MQTT.BTN_DESELECT_ALL></button>
@@ -1062,16 +1062,16 @@ $(function(){
         </div>
         <div class="mqttgw-filter-row2">
             <label class="mqttgw-filter-label" data-role="none">
-                <input type="checkbox" id="filter_exact_match" data-role="none"> Exakt
+                <input type="checkbox" id="filter_exact_match" data-role="none"> <TMPL_VAR MQTT.FILTER_EXACT>
             </label>
             <label class="mqttgw-filter-label" data-role="none">
                 <input type="checkbox" id="filter_subscribed_only" data-role="none"> <TMPL_VAR MQTT.FILTER_SUBSCRIBED_ONLY>
             </label>
             <label class="mqttgw-filter-label" data-role="none">
-                <input type="checkbox" id="filter_errors_only" data-role="none"> Nur abonnierte mit Fehler
+                <input type="checkbox" id="filter_errors_only" data-role="none"> <TMPL_VAR MQTT.FILTER_ERRORS_ONLY>
             </label>
             <div class="mqttgw-expand-btns">
-                <button class="mqttgw-expand-btn" id="sub-expand-subscribed" type="button" data-role="none">&#9660; Abonnierte</button>
+                <button class="mqttgw-expand-btn" id="sub-expand-subscribed" type="button" data-role="none">&#9660; <TMPL_VAR MQTT.V2_BTN_EXPAND_SUBSCRIBED></button>
                 <button class="mqttgw-expand-btn" id="sub-expand-all" type="button" data-role="none">&#9660; <TMPL_VAR MQTT.V2_BTN_EXPAND_ALL></button>
                 <button class="mqttgw-expand-btn" id="sub-collapse-all" type="button" data-role="none">&#9650; <TMPL_VAR MQTT.V2_BTN_COLLAPSE_ALL></button>
             </div>
@@ -1102,6 +1102,23 @@ $(function() {
 
     // Firewall-Schutz des Gateways: Eingänge, die im Miniserver fehlen, bekommen
     // per HTTP keine Werte mehr (per_ms[id].missing im Status).
+    var _subLang = {
+        allMs:       '<TMPL_VAR MQTT.LABEL_ALL_MS>',
+        standardMs:  '<TMPL_VAR MQTT.LABEL_STANDARD_MS>',
+        noTopics:    '<TMPL_VAR MQTT.LABEL_NO_TOPICS>',
+        notActive:   '<TMPL_VAR MQTT.LABEL_NOT_ACTIVE>',
+        topics:      '<TMPL_VAR MQTT.LABEL_TOPICS>',
+        subscribed:  '<TMPL_VAR MQTT.LABEL_SUBSCRIBED>',
+        filterCount: '<TMPL_VAR MQTT.FILTER_COUNT>',
+        justNow:     '<TMPL_VAR MQTT.TIME_JUST_NOW>',
+        secondsAgo:  '<TMPL_VAR MQTT.TIME_SECONDS_AGO>',
+        paused:      '<TMPL_VAR MQTT.DISCOVERY_PAUSED>',
+        pause:       '<TMPL_VAR MQTT.DISCOVERY_PAUSE>',
+        resume:      '<TMPL_VAR MQTT.DISCOVERY_RESUME>',
+        savePending: '<TMPL_VAR MQTT.SAVE_PENDING>',
+        saveOk:      '<TMPL_VAR MQTT.SAVE_OK>',
+        saveError:   '<TMPL_VAR MQTT.SAVE_ERROR>'
+    };
     var _fwLang = {
         m404:  '<TMPL_VAR MQTT.V2_VI_MISSING_404>',
         mproj: '<TMPL_VAR MQTT.V2_VI_MISSING_PROJECT>'
@@ -1204,8 +1221,8 @@ $(function() {
     }
 
     function updateMSSummaryLabel($details, toms) {
-        var label = !toms || toms.length === 0 ? 'Standard'
-                  : (toms.length >= msCount ? 'Alle MS' : 'MS ' + toms.join('+'));
+        var label = !toms || toms.length === 0 ? _subLang.standardMs
+                  : (toms.length >= msCount ? _subLang.allMs : 'MS ' + toms.join('+'));
         $details.children('.mqttgw-ms-summary').text(label);
     }
 
@@ -1314,12 +1331,12 @@ $(function() {
     function showSaveStatus(state) {
         var el = $("#save_status");
         if (state === 'pending') {
-            el.text('Speichert…').css('color','var(--lb-gray-500,#888)');
+            el.text(_subLang.savePending).css('color','var(--lb-gray-500,#888)');
         } else if (state === 'ok') {
-            el.text('Gespeichert ✓').css('color','var(--lb-success,green)');
+            el.text(_subLang.saveOk).css('color','var(--lb-success,green)');
             setTimeout(function() { if (!isDirty) el.text(''); }, 3000);
         } else if (state === 'error') {
-            el.text('Fehler beim Speichern ✗').css('color','var(--lb-danger,red)');
+            el.text(_subLang.saveError).css('color','var(--lb-danger,red)');
         }
     }
 
@@ -1374,13 +1391,13 @@ $(function() {
     function msCheckboxesHtml(topic, selectedMS) {
         var safeTopic  = escHtml(topic);
         var isDefault  = !selectedMS || selectedMS.length === 0;
-        var label      = isDefault ? 'Standard'
-                       : (selectedMS.length >= msCount ? 'Alle MS' : 'MS ' + selectedMS.join('+'));
+        var label      = isDefault ? _subLang.standardMs
+                       : (selectedMS.length >= msCount ? _subLang.allMs : 'MS ' + selectedMS.join('+'));
         var html  = '<details class="mqttgw-ms-dropdown">';
         html += '<summary class="mqttgw-ms-summary">' + escHtml(label) + '</summary>';
         html += '<div class="mqttgw-ms-panel">';
         html += '<label class="mqttgw-ms-label mqttgw-ms-default"><input type="checkbox" class="ms-default-check"'
-             + ' data-topic="' + safeTopic + '"' + (isDefault ? ' checked' : '') + '> Standard (' + escHtml(getMSName(defaultMS)) + ')</label>';
+             + ' data-topic="' + safeTopic + '"' + (isDefault ? ' checked' : '') + '> ' + escHtml(_subLang.standardMs) + ' (' + escHtml(getMSName(defaultMS)) + ')</label>';
         html += '<hr style="margin:4px 0;border:none;border-top:1px solid var(--lb-gray-200)">';
         for (var k = 0; k < msList.length; k++) {
             var ms = msList[k];
@@ -1396,14 +1413,14 @@ $(function() {
         var safeTopic = escHtml(topic);
         var safePath  = escHtml(path);
         var isDefault = !selectedMS || selectedMS.length === 0;
-        var label     = isDefault ? 'Standard'
-                      : (selectedMS.length >= msCount ? 'Alle MS' : 'MS ' + selectedMS.join('+'));
+        var label     = isDefault ? _subLang.standardMs
+                      : (selectedMS.length >= msCount ? _subLang.allMs : 'MS ' + selectedMS.join('+'));
         var html  = '<details class="mqttgw-ms-dropdown" style="display:inline-block">';
         html += '<summary class="mqttgw-ms-summary">' + escHtml(label) + '</summary>';
         html += '<div class="mqttgw-ms-panel">';
         html += '<label class="mqttgw-ms-label mqttgw-ms-default"><input type="checkbox" class="ms-field-default-check"'
              + ' data-topic="' + safeTopic + '" data-path="' + safePath + '"' + (isDefault ? ' checked' : '')
-             + '> Standard (' + escHtml(getMSName(defaultMS)) + ')</label>';
+             + '> ' + escHtml(_subLang.standardMs) + ' (' + escHtml(getMSName(defaultMS)) + ')</label>';
         html += '<hr style="margin:4px 0;border:none;border-top:1px solid var(--lb-gray-200)">';
         for (var k = 0; k < msList.length; k++) {
             var ms = msList[k];
@@ -1558,7 +1575,7 @@ $(function() {
             html += '</div>';
         }
         if (t.notSeen) {
-            html += '<span class="mqttgw-topic-payload mqttgw-topic-not-seen">nicht aktiv</span>';
+            html += '<span class="mqttgw-topic-payload mqttgw-topic-not-seen">' + escHtml(_subLang.notActive) + '</span>';
         } else {
             html += '<span class="mqttgw-topic-payload">' + escHtml(payload) + '</span>';
         }
@@ -1647,7 +1664,7 @@ $(function() {
                 : (childSubCount > 0);
             html += '<details class="mqttgw-subgroup" data-key="sub:' + safePrefix + '"' + (subIsOpen ? ' open' : '') + '>';
             html += '<summary><span class="mqttgw-expand-arrow"></span><strong>' + escHtml(seg) + '</strong>';
-            html += '<span class="mqttgw-group-count">(' + childTopics.length + ' Topics, ' + childSubCount + ' abonniert)</span>';
+            html += '<span class="mqttgw-group-count">(' + childTopics.length + ' ' + escHtml(_subLang.topics) + ', ' + childSubCount + ' ' + escHtml(_subLang.subscribed) + ')</span>';
             html += renderGroupAll('data-prefix="' + safePrefix + '"', allChecked, someChecked, childSubCount, 'sub-group-toggle');
             html += '</summary><div class="mqttgw-subgroup-content">';
             html += renderTree(childTopics, childPrefix);
@@ -1678,7 +1695,7 @@ $(function() {
             if (isSub) { groups[gName].subCount++; subCount++; }
         });
 
-        $("#filter_count").text(subCount + " von " + totalCount + " abonniert");
+        $("#filter_count").text(_subLang.filterCount.replace('%s', subCount).replace('%t', totalCount));
 
         // Take over the open/closed state from the DOM - but not on the first
         // render, where openDetails still holds the state restored from
@@ -1704,14 +1721,14 @@ $(function() {
                 : (g.subCount > 0);
             html += '<details class="lb-collapsible mqttgw-group" data-key="' + detailKey + '"' + (isOpen ? ' open' : '') + '>';
             html += '<summary><span class="mqttgw-expand-arrow"></span><strong>' + safeGName + '</strong>';
-            html += '<span class="mqttgw-group-count">(' + g.topics.length + ' Topics, ' + g.subCount + ' abonniert)</span>';
+            html += '<span class="mqttgw-group-count">(' + g.topics.length + ' ' + escHtml(_subLang.topics) + ', ' + g.subCount + ' ' + escHtml(_subLang.subscribed) + ')</span>';
             html += renderGroupAll('data-group="' + safeGName + '"', allChecked, someChecked, g.subCount, 'group-toggle');
             html += '</summary><div class="lb-collapsible-content" style="padding:0">';
             html += renderTree(g.topics, gName);
             html += '</div></details>';
         });
 
-        if (!html) html = '<div style="text-align:center;padding:40px;color:var(--lb-gray-500)">Keine Topics gefunden.</div>';
+        if (!html) html = '<div style="text-align:center;padding:40px;color:var(--lb-gray-500)">' + escHtml(_subLang.noTopics) + '</div>';
 
         $("#topic_groups_container").html(html);
         $("#topic_groups_container [data-indeterminate='true']").each(function() {
@@ -2033,7 +2050,7 @@ $(function() {
     function updateAgo() {
         if (!lastDiscoveryTime) return;
         var secs = Math.round((Date.now() - lastDiscoveryTime) / 1000);
-        $("#discovery_ago").text(secs < 5 ? "gerade eben" : "vor " + secs + "s");
+        $("#discovery_ago").text(secs < 5 ? _subLang.justNow : _subLang.secondsAgo.replace('%s', secs));
     }
     setInterval(updateAgo, 5000);
 
@@ -2082,8 +2099,8 @@ $(function() {
     $("#btn_discovery_pause").on("click", function() {
         discoveryPaused = !discoveryPaused;
         $(this).html(discoveryPaused ? '&#x25b6;' : '&#x23f8;');
-        $(this).attr('title', discoveryPaused ? 'Aktualisierung fortsetzen' : 'Aktualisierung pausieren');
-        $("#discovery_ago").text(discoveryPaused ? 'pausiert' : 'gerade eben');
+        $(this).attr('title', discoveryPaused ? _subLang.resume : _subLang.pause);
+        $("#discovery_ago").text(discoveryPaused ? _subLang.paused : _subLang.justNow);
         if (!discoveryPaused) { lastDiscoveryTime = 0; runDiscovery(); }
     });
 
@@ -2524,14 +2541,14 @@ $(function () {
           if (isHttp) {
             html += '<span class="mqttgw-traffic-vi">';
             html += '<span class="mqttgw-traffic-name" title="' + esc(r.vi) + '">' + esc(r.vi) + '</span>';
-            html += '<button class="mqttgw-copy-btn mqttgw-copy-icon" type="button" data-copy="' + esc(r.vi) + '" title="VI kopieren">' + _svgCopy + '</button>';
+            html += '<button class="mqttgw-copy-btn mqttgw-copy-icon" type="button" data-copy="' + esc(r.vi) + '" title="<TMPL_VAR MQTT.V2_TITLE_COPY_VI>">' + _svgCopy + '</button>';
             html += '</span>';
           } else {
             var udpJp = r.jp ? r.jp.replace(/\[(\d+)\]/g, '$1').replace(/@@/g, '_').replace(/ /g, '_') : null;
             var cmd = 'MQTT:\\i' + (udpJp ? r.topic + '/' + udpJp : r.topic) + '=\\i\\v';
             html += '<span class="mqttgw-traffic-cmd">';
             html += '<span class="mqttgw-traffic-cmd-text" title="' + esc(cmd) + '">' + esc(cmd) + '</span>';
-            html += '<button class="mqttgw-copy-btn mqttgw-copy-icon" type="button" data-copy="' + esc(cmd) + '" title="Loxone-Befehl kopieren">' + _svgCopy + '</button>';
+            html += '<button class="mqttgw-copy-btn mqttgw-copy-icon" type="button" data-copy="' + esc(cmd) + '" title="<TMPL_VAR MQTT.V2_TITLE_COPY_CMD>">' + _svgCopy + '</button>';
             html += '</span>';
           }
           html += '<span class="mqttgw-traffic-topic" title="' + esc(r.topic) + (r.jp ? ' &bull; ' + esc(r.jp) : '') + '">' + esc(r.topic) + (r.jp ? ' <em>&bull;&nbsp;' + esc(r.jp) + '</em>' : '') + '</span>';
