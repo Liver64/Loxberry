@@ -591,7 +591,7 @@ async def _process_resend(item: dict) -> None:
     loop = asyncio.get_event_loop()
     per_ms: dict[str, list[tuple]] = {}
     for vi_name, entry in items:
-        value    = entry.get("value", "")
+        value    = replay_value(vi_name, entry)
         udp_name = entry.get("udp_name") or vi_name
         ms_list  = [str(m) for m in (entry.get("miniservers") or [_default_ms])]
         for ms_id in ms_list:
@@ -1068,7 +1068,7 @@ def fw_apply_scan(result: dict) -> None:
             _clear_missing(ms_id, vi)
             entry = _cache.get(vi)
             if entry is not None:
-                g.deferred[vi] = ((vi, entry.get("udp_name") or vi, entry.get("value", ""),
+                g.deferred[vi] = ((vi, entry.get("udp_name") or vi, replay_value(vi, entry),
                                    list(entry.get("miniservers") or [ms_id]), True, False),
                                   None, 0.0)
         if found:
@@ -1234,7 +1234,7 @@ def fw_queue_due_retries() -> None:
                 entry = _cache.get(vi)
                 if entry is None:
                     continue
-                g.deferred[vi] = ((vi, entry.get("udp_name") or vi, entry.get("value", ""),
+                g.deferred[vi] = ((vi, entry.get("udp_name") or vi, replay_value(vi, entry),
                                    list(entry.get("miniservers") or [ms_id]), True, False),
                                   None, 0.0)
 
@@ -1907,6 +1907,28 @@ def subscribed_vi_names(subs: list) -> set[str]:
         else:
             names.add(build_vi_name(sub["id"]))
     return names
+
+def pulse_vi_names(subs: list) -> set[str]:
+    """VI names of subscriptions with 'reset after send' - pulses (button
+    presses, triggers), not states."""
+    names: set[str] = set()
+    for sub in subs:
+        if sub["jsonexpand"]:
+            names.update(build_vi_name(sub["id"], f["id"])
+                         for f in sub["json"] if f["resetaftersend"])
+        elif sub["resetaftersend"]:
+            names.add(build_vi_name(sub["id"]))
+    return names
+
+def replay_value(vi_name: str, entry: dict) -> str:
+    """Value to send when a cached value is sent again later (resend,
+    reconnect, VI found in a new program, 404 retry). A state is sent again
+    as it is; a pulse is an event of its moment and is never repeated - it
+    only gets its rest value '0' (a press that never arrived must not open
+    a garage door minutes later)."""
+    if vi_name in pulse_vi_names(_subscriptions):
+        return "0"
+    return entry.get("value", "")
 
 def prune_cache(subs: list) -> list[str]:
     """Drop cache entries whose VI is no longer subscribed and return their
