@@ -3,5 +3,5 @@ AuthName "Loxberry Administration"
 AuthUserFile ${LBHOMEDIR}/config/system/htusers.dat
 <RequireAny>
 	Require valid-user
-	Require local
+	Require ip 127.0.0.0/8 ::1
 </RequireAny>
