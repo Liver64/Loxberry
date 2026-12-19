@@ -1,0 +1,68 @@
+# Automatic checks for pull requests: syntax of Shell/PHP/Python/Perl files
+# and the offline test suites of the Perl and Python libraries.
+# Runs in a Debian container with the packages of a LoxBerry (packagesNN.txt).
+name: Checks
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    # In this repository a push is only checked on master (branch pushes are
+    # covered by their pull request). In forks every push is checked, so
+    # contributors see the result before they open a pull request.
+    if: >-
+      github.event_name != 'push' ||
+      github.repository != 'LoxBerry-Project/Loxberry' ||
+      github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    container: debian:bookworm
+    steps:
+      - name: Install git
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates > /dev/null
+
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Install LoxBerry packages (Perl, Python, PHP)
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          bash .github/ci/install-deps.sh packages12.txt
+
+      - name: Syntax check (changed files)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mapfile -d '' changed < <(git diff -z --name-only --diff-filter=ACMR "$BASE_SHA"...HEAD)
+          if [ ${#changed[@]} -eq 0 ]; then echo "No changed files."; exit 0; fi
+          bash .github/ci/syntax-check.sh "${changed[@]}"
+
+      - name: Syntax check (all files)
+        if: github.event_name != 'pull_request'
+        run: bash .github/ci/syntax-check.sh
+
+      - name: Perl tests (libs/perllib/t)
+        if: ${{ !cancelled() }}
+        run: prove -I libs/perllib libs/perllib/t
+
+      - name: Python tests
+        if: ${{ !cancelled() }}
+        run: |
+          rc=0
+          for t in test_auth_unit.py testmqttscan_parse.py testmqttgateway_pulse.py; do
+            echo "::group::$t"
+            python3 "libs/pythonlib/testing/$t" || { echo "::error file=libs/pythonlib/testing/$t::$t failed"; rc=1; }
+            echo "::endgroup::"
+          done
+          exit $rc
