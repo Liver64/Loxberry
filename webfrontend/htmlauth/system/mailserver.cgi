@@ -79,7 +79,7 @@ $R::action if 0;
 $R::value if 0;
 $R::activate_mail if 0;
 $R::secpin if 0;
-$R::smptport if 0;
+$R::smtpport if 0;
 $R::email_from if 0;
 %LoxBerry::Web::htmltemplate_options if 0;
 
@@ -253,7 +253,7 @@ sub save
 		system( "sudo $lbhomedir/sbin/setmail disable > /dev/null 2>&1" );
 		unlink ("$lbhomedir/system/msmtp/msmtprc") or die();
 		$R::smtpserver = "";
-		$R::smptport = "";
+		$R::smtpport = "";
 		$R::email = "";
 		$R::smtpuser = "";
 		$R::smtppass = "";
