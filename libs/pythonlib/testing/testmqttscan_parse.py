@@ -9,7 +9,7 @@ Miniserver-Antworten werden im Test erzeugt.
   - unpack_loxcc: gegen eine wörtliche Kopie des Algorithmus aus
     Stats4Lox-NG (unpack_loxcc.py) mit vielen erzeugten Containern
   - extract_project: zip mit sps0.Loxone, zip mit sps0.LoxCC, direkte .LoxCC
-  - parse_project: BOM, doppelte Attribute, Ref-Verweise, zwei Miniserver,
+  - parse_project: BOM, doppelte Attribute, ungültiges UTF-8, Ref-Verweise, zwei Miniserver,
     VirtualTextIn, Eingänge außerhalb eines Miniservers
   - assign_inputs / pick_program_file / scan (Cache, Projekt-Doppelung,
     Token-Anmeldung, Fehlercodes)
@@ -263,6 +263,26 @@ check("xml: Virtueller HTTP Eingang Befehl wird erkannt",
       repr(hc_titles))
 check("xml: HTTP-Eingang selbst (Container) und UDP-Befehle nicht als Eingang",
       "easee MQTT Inputs" not in hc_titles and "ekey_finger" not in hc_titles, repr(hc_titles))
+
+# Issue #1645: Programmdatei mit Bytes, die kein gültiges UTF-8 sind
+# ("Input is not proper UTF-8 ... Bytes: 0xEA 0x11 0xE5 0xF3"). libxml2 bricht daran
+# auch im Recover-Modus ab; der Scan muss die Eingänge trotzdem liefern.
+BADUTF8 = (
+	b'<?xml version="1.0" encoding="utf-8"?>\n<ControlList>'
+	b'<C Type="LoxLIVE" U="ms" Title="LoxMini" IntAddr="192.168.1.77">'
+	b'<C Type="VirtualIn" U="v1" Title="vor_kaputt"/>'
+	b'<C Type="Memo" U="m" Title="Notiz" Text="ab\xea\x11\xe5\xf3cd"/>'
+	b'<C Type="VirtualTextIn" U="v2" Title="nach_kaputt_\xc3\xa4"/>'
+	b'</C></ControlList>'
+)
+try:
+	bu_lives, bu_inputs = scanmod.parse_project(BADUTF8)
+	bu_titles = [t for t, ty, ref in bu_inputs]
+	check("xml: ungültiges UTF-8 und Steuerzeichen werden verkraftet (#1645)",
+	      list(bu_lives) == ["ms"] and bu_titles == ["vor_kaputt", "nach_kaputt_\u00e4"],
+	      repr((bu_lives, bu_inputs)))
+except scanmod.ScanError as exc:
+	check("xml: ungültiges UTF-8 und Steuerzeichen werden verkraftet (#1645)", False, str(exc))
 
 # ---------------------------------------------------------------------------
 # ZIP / LoxCC-Datei
