@@ -36,22 +36,47 @@ report() {
 	failed=$((failed + 1))
 }
 
+# The interpreter in the #! line wins over the file extension (some .cgi
+# files are Node.js or shell scripts).
+shebang() {
+	head -n 1 "$1" 2>/dev/null | grep -E '^#!' || true
+}
+
 is_shell() {
-	case "$1" in
-		*.sh) return 0 ;;
-	esac
-	head -n 1 "$1" 2>/dev/null | grep -qE '^#!.*\b(ba)?sh\b'
+	local sb
+	sb=$(shebang "$1")
+	if [ -n "$sb" ]; then
+		printf '%s' "$sb" | grep -qE '\b(ba)?sh\b'
+		return
+	fi
+	case "$1" in *.sh) return 0 ;; esac
+	return 1
 }
 
 is_perl() {
-	case "$1" in
-		*.pl|*.pm|*.cgi|*.t) return 0 ;;
-	esac
-	head -n 1 "$1" 2>/dev/null | grep -qE '^#!.*\bperl\b'
+	local sb
+	sb=$(shebang "$1")
+	if [ -n "$sb" ]; then
+		printf '%s' "$sb" | grep -qE '\bperl\b'
+		return
+	fi
+	case "$1" in *.pl|*.pm|*.cgi|*.t) return 0 ;; esac
+	return 1
 }
+
+# Paths listed in .github/ci/syntax-skip.txt (comments and blank lines ignored)
+declare -A skip=()
+if [ -f .github/ci/syntax-skip.txt ]; then
+	while IFS= read -r line; do
+		line="${line%%#*}"
+		line="${line%"${line##*[![:space:]]}"}"
+		[ -n "$line" ] && skip["$line"]=1
+	done < .github/ci/syntax-skip.txt
+fi
 
 for f in "${files[@]}"; do
 	[ -f "$f" ] || continue
+	[ -n "${skip[$f]:-}" ] && { echo "Skipped (syntax-skip.txt): $f"; continue; }
 	case "$f" in
 		*.php)
 			checked=$((checked + 1))
@@ -59,8 +84,16 @@ for f in "${files[@]}"; do
 			;;
 		*.py)
 			checked=$((checked + 1))
-			out=$(python3 -c 'import ast, sys; p = sys.argv[1]; ast.parse(open(p, "rb").read(), p)' "$f" 2>&1) \
-				|| report "$f" "python3" "$out"
+			out=$(python3 - "$f" 2>&1 <<'PY'
+import ast, sys
+p = sys.argv[1]
+try:
+	ast.parse(open(p, "rb").read(), p)
+except SyntaxError as e:
+	print("line %s: %s" % (e.lineno, e.msg))
+	sys.exit(1)
+PY
+) || report "$f" "python3" "$out"
 			;;
 		*)
 			if is_perl "$f"; then

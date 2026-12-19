@@ -1,0 +1,5 @@
+# Files the syntax check skips, one path per line (relative to the repository root).
+# Give a reason for each entry.
+
+# Marked "DO NOT USE"; needs LockFile::Simple, which LoxBerry does not install.
+libs/perllib/LoxBerry/testing/Lock.pm
