@@ -330,31 +330,48 @@ sub check_releases
 	my $release_version;
 	my $blocked_version;
 	
+	# Without per_page GitHub returns only the newest 30 releases. Older majors
+	# (e.g. the last 3.x a 2.x box has to go to first) fell out of that list,
+	# so the release list is read page by page (100 per page, newest first).
+	my $per_page = 100;
+	my $max_pages = 10;
 	my $ua = LWP::UserAgent->new;
-	my $request = HTTP::Request->new(GET => $endpoint . $resource);
-	$request->header('Accept' => 'application/vnd.github.v3+json', 'Accept-Charset' => 'utf-8');
-	# LOGINF "Request: " . $request->as_string;
 	LOGINF "Requesting release list from GitHub...";
-    my $response;
-	for (my $x=1; $x<=5; $x++) {
-		LOGINF "   Try $x: Getting release list... (" . currtime() . ")"; 
-		$response = $ua->request($request);
-		last if ($response->is_success);
-		LOGWARN "   API call try $x has failed. (" . currtime() . ") HTTP " . $response->code . " " . $response->message;
-		usleep (100*1000);
+	my @releases;
+	for (my $page=1; $page<=$max_pages; $page++) {
+		my $request = HTTP::Request->new(GET => $endpoint . $resource . "?per_page=$per_page&page=$page");
+		$request->header('Accept' => 'application/vnd.github.v3+json', 'Accept-Charset' => 'utf-8');
+		# LOGINF "Request: " . $request->as_string;
+		my $response;
+		for (my $x=1; $x<=5; $x++) {
+			LOGINF "   Try $x: Getting release list page $page... (" . currtime() . ")";
+			$response = $ua->request($request);
+			last if ($response->is_success);
+			LOGWARN "   API call try $x has failed. (" . currtime() . ") HTTP " . $response->code . " " . $response->message;
+			usleep (100*1000);
+		}
+
+		if ($response->is_error) {
+			if ($page == 1) {
+				$joutput{'error'} = $SL{'UPDATES.UPGRADE_ERROR_FETCHING_RELEASE_LIST'} . $response->code . " " . $response->message;
+				&err;
+				LOGCRIT $joutput{'error'};
+				exit(1);
+			}
+			# The newest releases are already known - older ones are only missing
+			LOGWARN "   Could not get release list page $page - continuing with the " . scalar(@releases) . " releases read so far.";
+			last;
+		}
+		#LOGINF $response->decoded_content;
+		my $pagereleases = JSON->new->allow_nonref->convert_blessed->decode($response->decoded_content);
+		last if (ref($pagereleases) ne 'ARRAY');
+		push @releases, @$pagereleases;
+		last if (scalar(@$pagereleases) < $per_page);
 	}
-	
-	if ($response->is_error) {
-		$joutput{'error'} = $SL{'UPDATES.UPGRADE_ERROR_FETCHING_RELEASE_LIST'} . $response->code . " " . $response->message;
-		&err;
-		LOGCRIT $joutput{'error'};
-		exit(1);
-	}
-	LOGOK "Release list fetched.";
-	#LOGINF $response->decoded_content;
+	LOGOK "Release list fetched (" . scalar(@releases) . " releases).";
 	LOGINF "Parsing release list...";
-	my $releases = JSON->new->allow_nonref->convert_blessed->decode($response->decoded_content);
-	
+	my $releases = \@releases;
+
 	my $release_safe; # this was thought to be safe, not save!
 	my $release_to_use;
 	
