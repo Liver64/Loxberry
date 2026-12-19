@@ -245,9 +245,11 @@ def parse_miniservers(general_data: dict) -> dict:
     result = {}
     for ms_id, ms_data in general_data.get("Miniserver", {}).items():
         fulluri = ms_data.get("Fulluri", "")
-        # LoxBerry wraps IPv4 addresses in brackets (e.g. [192.168.1.1]) which is
-        # only valid for IPv6 literals in URLs — strip them so aiohttp can connect.
-        fulluri = re.sub(r'\[(\d{1,3}(?:\.\d{1,3}){3})\]', r'\1', fulluri)
+        # LoxBerry wraps the host in brackets whenever Preferhttps=1 (Ipv6format=1),
+        # also for IPv4 addresses and hostnames (e.g. [192.168.1.1], [ms.local]).
+        # Brackets are only valid for IPv6 literals in URLs — strip them from any
+        # host that contains no ':' so aiohttp can connect. IPv6 stays bracketed.
+        fulluri = re.sub(r'\[([^\]:]+)\]', r'\1', fulluri)
         prefer_https = str(ms_data.get("Preferhttps", "0"))
         transport    = str(ms_data.get("Transport", "")).lower()
         use_https    = prefer_https in ("1", "true") or transport == "https"
