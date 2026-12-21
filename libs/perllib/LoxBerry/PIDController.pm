@@ -11,6 +11,7 @@ $PIDController::VERSION = '0.1';
 use strict;
 use warnings;
 use Time::HiRes;
+use Carp;
 
 sub new {
 	# Class PIDController

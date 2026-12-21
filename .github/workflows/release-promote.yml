@@ -1,0 +1,73 @@
+# Turns a published pre-release into a full release ("Latest") for all LoxBerrys.
+name: Release freigeben
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Pre-release to release for everybody, e.g. 4.0.1.8"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+      TOOL: .github/release/release.py
+    steps:
+      - name: Only from master
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Start this workflow from the master branch (Use workflow from: master)."
+          exit 1
+
+      - name: Only for admins
+        run: |
+          perm=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$GITHUB_TRIGGERING_ACTOR/permission" --jq .permission)
+          if [ "$perm" != "admin" ]; then
+            echo "::error::$GITHUB_TRIGGERING_ACTOR has '$perm' access; only owners/admins can release."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+        with:
+          ref: master
+
+      - name: Check release
+        id: check
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '.[] | {id,tag_name,name,body,draft,prerelease}' > "$RUNNER_TEMP/releases.ndjson"
+          python3 "$TOOL" promote-check --version "$VERSION" \
+            --releases "$RUNNER_TEMP/releases.ndjson" >> "$GITHUB_OUTPUT"
+
+      - name: Release for everybody
+        id: promote
+        env:
+          RELEASE_ID: ${{ steps.check.outputs.release_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq .body > "$RUNNER_TEMP/body.md"
+          python3 "$TOOL" strip-hint --in "$RUNNER_TEMP/body.md" --out "$RUNNER_TEMP/body.md"
+          url=$(gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+            -F prerelease=false -f make_latest=true -F "body=@$RUNNER_TEMP/body.md" --jq .html_url)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Summary
+        env:
+          URL: ${{ steps.promote.outputs.url }}
+        run: |
+          {
+            echo "## $VERSION is now a full release (Latest)"
+            echo
+            echo "- Release: $URL"
+            echo "- All LoxBerrys set to \"Release\" in the update settings will be offered this version."
+          } >> "$GITHUB_STEP_SUMMARY"

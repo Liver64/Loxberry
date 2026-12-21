@@ -1,0 +1,62 @@
+name: Bug report
+description: Something in LoxBerry (core) does not work as expected
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please search [existing issues][issues] first.
+        For questions and help with your setup, please use the [Discussions][df]. Problems with a single plugin belong in that plugin's repository.
+
+        Reports in English or German are welcome. / Fehlerberichte gerne auch auf Deutsch.
+
+        **Please remove passwords, tokens and other credentials from logs and configuration!**
+
+        [df]: https://github.com/LoxBerry-Project/Loxberry/discussions
+        [issues]: https://github.com/LoxBerry-Project/Loxberry/issues
+  - type: textarea
+    id: description
+    validations:
+      required: true
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what the bug is and what you expected instead.
+  - type: textarea
+    id: steps
+    validations:
+      required: true
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+  - type: input
+    id: version
+    validations:
+      required: true
+    attributes:
+      label: LoxBerry version
+      description: See System → LoxBerry Update, e.g. 4.0.1.7
+  - type: textarea
+    id: system
+    validations:
+      required: true
+    attributes:
+      label: System
+      description: >
+        Hardware (e.g. Raspberry Pi 4, VM), Debian base (Trixie/Bookworm/Bullseye) and kernel.
+        The page **System → Report a problem** in the LoxBerry web interface fills this in automatically.
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log details
+      render: text
+      description: >
+        Relevant log output (Log Manager or /opt/loxberry/log/system*). The log should cover the moment the problem occurs.
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Installed plugins involved, healthcheck result, screenshots, Miniserver generation/firmware, anything else that helps.

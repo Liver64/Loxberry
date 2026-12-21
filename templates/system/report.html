@@ -1,0 +1,477 @@
+<!-- ** START template/system/report.html ************************************************************************************ -->
+
+<style>
+	.rp-wrap { max-width: 900px; margin: 0 auto; }
+	.rp-wrap .lb-card { margin-bottom: var(--lb-space-lg); }
+	.rp-wrap .lb-card > .lb-section-title:first-child { margin-top: 0; }
+	.rp-wrap .lb-form-row { margin-bottom: var(--lb-space-md); }
+	.rp-choice { display: grid; gap: 8px; }
+	.rp-choice label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--lb-border-color); border-radius: var(--lb-radius); cursor: pointer; background: var(--lb-input-bg); }
+	.rp-choice label:has(input:checked) { border-color: var(--lb-primary); background: rgba(109, 172, 32, 0.06); }
+	.rp-choice input { margin-top: 3px; }
+	.rp-choice small { display: block; color: var(--lb-text-muted); }
+	.rp-target { margin-top: 8px; font-size: 0.9rem; color: var(--lb-text-muted); overflow-wrap: anywhere; }
+	.rp-checks label { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; cursor: pointer; }
+	.rp-checks small { color: var(--lb-text-muted); }
+	.rp-logs { max-height: 320px; overflow-y: auto; border: 1px solid var(--lb-border-color); border-radius: var(--lb-radius); padding: 4px 12px; }
+	.rp-logs label { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--lb-border-color); cursor: pointer; }
+	.rp-logs label:last-child { border-bottom: 0; }
+	.rp-logs .rp-logname { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+	.rp-logs small { color: var(--lb-text-muted); white-space: nowrap; }
+	.rp-sev { font-size: 0.75rem; padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
+	.rp-sev-err { background: var(--lb-danger); color: #fff; }
+	.rp-sev-warn { background: var(--lb-warning); color: #000; }
+	.rp-preview textarea { width: 100%; box-sizing: border-box; font-family: var(--lb-font-mono, monospace); font-size: 0.8rem; }
+	.rp-status { margin-top: 10px; font-size: 0.9rem; min-height: 1.4em; }
+	.rp-err { color: var(--lb-danger); }
+	.rp-muted { color: var(--lb-text-muted); }
+	.rp-step { margin-top: var(--lb-space-md); }
+	.rp-copyrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--lb-border-color); }
+	.rp-copyrow:last-child { border-bottom: 0; }
+	.rp-copyrow span { flex: 1; min-width: 12em; }
+</style>
+
+<div class="rp-wrap" id="rp_page">
+
+<div class="lb-callout">
+	<p><TMPL_VAR REPORT.INTRO></p>
+</div>
+
+<div class="lb-card">
+	<div class="lb-section-title"><TMPL_VAR REPORT.CARD_KIND></div>
+	<div class="rp-choice">
+		<label><input type="radio" name="rp_kind" value="core" checked><span><TMPL_VAR REPORT.KIND_CORE><small><TMPL_VAR REPORT.KIND_CORE_HINT></small></span></label>
+		<label><input type="radio" name="rp_kind" value="plugin"><span><TMPL_VAR REPORT.KIND_PLUGIN><small><TMPL_VAR REPORT.KIND_PLUGIN_HINT></small></span></label>
+		<label><input type="radio" name="rp_kind" value="question"><span><TMPL_VAR REPORT.KIND_QUESTION><small><TMPL_VAR REPORT.KIND_QUESTION_HINT></small></span></label>
+	</div>
+	<div class="lb-form-row rp-step" id="rp_pluginrow" hidden>
+		<label class="lb-form-label" for="rp_plugin"><TMPL_VAR REPORT.LABEL_PLUGIN></label>
+		<div class="lb-form-field">
+			<select id="rp_plugin" class="lb-select"></select>
+		</div>
+	</div>
+	<div class="rp-target" id="rp_target"></div>
+</div>
+
+<div class="lb-card">
+	<div class="lb-section-title"><TMPL_VAR REPORT.CARD_DESCRIBE></div>
+	<div class="lb-form-row">
+		<label class="lb-form-label" for="rp_title"><TMPL_VAR REPORT.LABEL_TITLE></label>
+		<div class="lb-form-field">
+			<input type="text" id="rp_title" class="lb-input" maxlength="200" placeholder="<TMPL_VAR REPORT.PLACEHOLDER_TITLE>">
+		</div>
+	</div>
+	<div class="lb-form-row">
+		<label class="lb-form-label" for="rp_desc"><TMPL_VAR REPORT.LABEL_DESC></label>
+		<div class="lb-form-field">
+			<textarea id="rp_desc" class="lb-textarea" rows="5" placeholder="<TMPL_VAR REPORT.PLACEHOLDER_DESC>"></textarea>
+		</div>
+	</div>
+	<div class="lb-form-row" id="rp_stepsrow">
+		<label class="lb-form-label" for="rp_steps"><TMPL_VAR REPORT.LABEL_STEPS></label>
+		<div class="lb-form-field">
+			<textarea id="rp_steps" class="lb-textarea" rows="4">1.
+2.
+3. </textarea>
+		</div>
+	</div>
+</div>
+
+<div class="lb-card">
+	<div class="lb-section-title"><TMPL_VAR REPORT.CARD_DATA></div>
+	<div class="rp-checks">
+		<label><input type="checkbox" id="rp_inc_system" checked><span><TMPL_VAR REPORT.INC_SYSTEM> <small id="rp_sysshort"></small></span></label>
+		<label><input type="checkbox" id="rp_inc_plugins" checked><span><TMPL_VAR REPORT.INC_PLUGINS> <small id="rp_plugcount"></small></span></label>
+		<label><input type="checkbox" id="rp_inc_health" checked><span><TMPL_VAR REPORT.INC_HEALTH> <small id="rp_healthshort"></small></span></label>
+	</div>
+	<div class="lb-form-help rp-step"><TMPL_VAR REPORT.HINT_LOGS></div>
+	<div class="rp-logs" id="rp_logs"><span class="rp-muted"><TMPL_VAR REPORT.LOADING></span></div>
+	<div class="lb-form-help rp-step"><TMPL_VAR REPORT.HINT_REDACT></div>
+</div>
+
+<div class="lb-actions">
+	<button type="button" class="lb-btn lb-btn-primary" id="rp_preview_btn"><TMPL_VAR REPORT.BTN_PREVIEW></button>
+</div>
+<div class="rp-status" id="rp_status" role="status"></div>
+
+<div class="lb-card rp-preview" id="rp_preview" hidden>
+	<div class="lb-section-title"><TMPL_VAR REPORT.CARD_PREVIEW></div>
+	<div class="lb-callout lb-callout-warning"><p><TMPL_VAR REPORT.HINT_CHECK></p></div>
+	<div id="rp_fields"></div>
+	<div class="lb-actions">
+		<button type="button" class="lb-btn lb-btn-primary" id="rp_open_btn"></button>
+	</div>
+	<div class="rp-status" id="rp_open_status" role="status"></div>
+	<div id="rp_step2" class="rp-step" hidden>
+		<div class="lb-callout"><p><TMPL_VAR REPORT.STEP2></p></div>
+		<div id="rp_step2_list"></div>
+	</div>
+	<div class="lb-form-help rp-step"><TMPL_VAR REPORT.HINT_GITHUB></div>
+</div>
+
+</div>
+
+<script>
+(function() {
+
+	var T = {
+		loading:      "<TMPL_VAR REPORT.LOADING ESCAPE=JS>",
+		loadError:    "<TMPL_VAR REPORT.ERR_LOAD ESCAPE=JS>",
+		redactError:  "<TMPL_VAR REPORT.ERR_REDACT ESCAPE=JS>",
+		noLogs:       "<TMPL_VAR REPORT.NO_LOGS ESCAPE=JS>",
+		tooManyLogs:  "<TMPL_VAR REPORT.ERR_TOO_MANY_LOGS ESCAPE=JS>",
+		needTitle:    "<TMPL_VAR REPORT.ERR_TITLE ESCAPE=JS>",
+		needDesc:     "<TMPL_VAR REPORT.ERR_DESC ESCAPE=JS>",
+		needPlugin:   "<TMPL_VAR REPORT.ERR_PLUGIN ESCAPE=JS>",
+		choosePlugin: "<TMPL_VAR REPORT.CHOOSE_PLUGIN ESCAPE=JS>",
+		targetIssue:  "<TMPL_VAR REPORT.TARGET_ISSUE ESCAPE=JS>",
+		targetPlugin: "<TMPL_VAR REPORT.TARGET_PLUGIN ESCAPE=JS>",
+		targetNoRepo: "<TMPL_VAR REPORT.TARGET_NOREPO ESCAPE=JS>",
+		targetDisc:   "<TMPL_VAR REPORT.TARGET_DISCUSSION ESCAPE=JS>",
+		btnIssue:     "<TMPL_VAR REPORT.BTN_OPEN_ISSUE ESCAPE=JS>",
+		btnDisc:      "<TMPL_VAR REPORT.BTN_OPEN_DISCUSSION ESCAPE=JS>",
+		pasteInto:    "<TMPL_VAR REPORT.PASTE_INTO ESCAPE=JS>",
+		placeholder:  "<TMPL_VAR REPORT.PLACEHOLDER_PASTE ESCAPE=JS>",
+		copy:         "<TMPL_VAR REPORT.BTN_COPY ESCAPE=JS>",
+		copied:       "<TMPL_VAR REPORT.COPIED ESCAPE=JS>",
+		copyFailed:   "<TMPL_VAR REPORT.COPY_FAILED ESCAPE=JS>",
+		popupBlocked: "<TMPL_VAR REPORT.POPUP_BLOCKED ESCAPE=JS>",
+		plugins:      "<TMPL_VAR REPORT.N_PLUGINS ESCAPE=JS>",
+		healthOk:     "<TMPL_VAR REPORT.HEALTH_OK ESCAPE=JS>",
+		healthIssues: "<TMPL_VAR REPORT.HEALTH_ISSUES ESCAPE=JS>",
+		sevErr:       "<TMPL_VAR REPORT.SEV_ERROR ESCAPE=JS>",
+		sevWarn:      "<TMPL_VAR REPORT.SEV_WARNING ESCAPE=JS>",
+		fDesc:        "<TMPL_VAR REPORT.FIELD_DESCRIPTION ESCAPE=JS>",
+		fSteps:       "<TMPL_VAR REPORT.FIELD_STEPS ESCAPE=JS>",
+		fVersion:     "<TMPL_VAR REPORT.FIELD_VERSION ESCAPE=JS>",
+		fSystem:      "<TMPL_VAR REPORT.FIELD_SYSTEM ESCAPE=JS>",
+		fPlugins:     "<TMPL_VAR REPORT.INC_PLUGINS ESCAPE=JS>",
+		fHealth:      "<TMPL_VAR REPORT.INC_HEALTH ESCAPE=JS>",
+		fLogs:        "<TMPL_VAR REPORT.FIELD_LOGS ESCAPE=JS>",
+		fContext:     "<TMPL_VAR REPORT.FIELD_CONTEXT ESCAPE=JS>"
+	};
+
+	var CORE_REPO = 'LoxBerry-Project/Loxberry';
+	var MAX_URL = 8000;          // laengere URLs nimmt GitHub nicht zuverlaessig an
+	var MAX_LOGS = 5;
+	var FOOTER = '_Created with LoxBerry → Report a problem_';
+
+	var info = null;
+	var built = null;            // { target, fields, moved }
+
+	function post(data) {
+		return $.ajax({ type: 'POST', url: '/admin/system/report.cgi', data: data, dataType: 'json' });
+	}
+	function esc(s) {
+		return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+		});
+	}
+	function fmt(tpl, a, b) { return tpl.replace('%1', a).replace('%2', b); }
+	function kind() { return $('input[name=rp_kind]:checked').val(); }
+	function plugin() {
+		var folder = $('#rp_plugin').val();
+		if (!info || !folder) return null;
+		for (var i = 0; i < info.plugins.length; i++) {
+			if (info.plugins[i].folder === folder) return info.plugins[i];
+		}
+		return null;
+	}
+	function status(sel, msg, isErr) {
+		$(sel).text(msg || '').toggleClass('rp-err', !!isErr);
+	}
+
+	// Ziel der Meldung
+	function target() {
+		var k = kind();
+		if (k === 'question') return { type: 'discussion', repo: CORE_REPO, category: 'need-help' };
+		if (k === 'plugin') {
+			var p = plugin();
+			if (p && p.repo) return { type: 'plugin', repo: p.repo };
+			return { type: 'discussion', repo: CORE_REPO, category: 'q-a-plugins' };
+		}
+		return { type: 'issue', repo: CORE_REPO };
+	}
+
+	function updateKind() {
+		var k = kind();
+		$('#rp_pluginrow').prop('hidden', k !== 'plugin');
+		$('#rp_stepsrow').prop('hidden', k === 'question');
+		var t = target();
+		var text;
+		if (k === 'plugin' && !plugin()) text = '';
+		else if (t.type === 'issue') text = fmt(T.targetIssue, 'github.com/' + t.repo);
+		else if (t.type === 'plugin') text = fmt(T.targetPlugin, 'github.com/' + t.repo);
+		else if (k === 'plugin') text = T.targetNoRepo;
+		else text = T.targetDisc;
+		$('#rp_target').text(text);
+		preselectLogs();
+		$('#rp_preview').prop('hidden', true);
+	}
+
+	function sevBadge(s) {
+		if (s === null || s === undefined) return '';
+		if (s <= 3) return '<span class="rp-sev rp-sev-err">' + esc(T.sevErr) + '</span>';
+		if (s === 4) return '<span class="rp-sev rp-sev-warn">' + esc(T.sevWarn) + '</span>';
+		return '';
+	}
+
+	function renderLogs() {
+		var $l = $('#rp_logs').empty();
+		if (!info.logs.length) { $l.append($('<span class="rp-muted">').text(T.noLogs)); return; }
+		info.logs.forEach(function(l) {
+			var label = (l.title || l.package) + ' – ' + l.name;
+			$l.append('<label><input type="checkbox" class="rp-log" value="' + esc(l.key) + '" data-package="' + esc(l.package) + '">' +
+				'<span class="rp-logname">' + esc(label) + ' ' + sevBadge(l.status) + '</span><small>' + esc(l.modified) + '</small></label>');
+		});
+	}
+
+	// Bei Plugin-Fehlern den neuesten Log des Plugins vorwaehlen
+	function preselectLogs() {
+		if (!info) return;
+		var p = kind() === 'plugin' ? plugin() : null;
+		var done = false;
+		$('.rp-log').each(function() {
+			var mine = !!p && !done && this.getAttribute('data-package') === p.folder;
+			this.checked = mine;
+			if (mine) done = true;
+		});
+	}
+
+	function load() {
+		post({ action: 'info' }).done(function(d) {
+			info = d;
+			var $p = $('#rp_plugin').empty().append($('<option value="">').text(T.choosePlugin));
+			d.plugins.forEach(function(p) {
+				$p.append($('<option>').val(p.folder).text(p.title + ' ' + p.version));
+			});
+			var m = /^version: (.*)$/m.exec(d.system), mod = /^model: (.*)$/m.exec(d.system);
+			$('#rp_sysshort').text('(LoxBerry ' + (m ? m[1] : '?') + (mod ? ', ' + mod[1] : '') + ')');
+			$('#rp_plugcount').text('(' + fmt(T.plugins, d.plugins.length) + ')');
+			var h = d.health || {};
+			var errs = parseInt(h.errors, 10) || 0, warns = parseInt(h.warnings, 10) || 0;
+			$('#rp_healthshort').text('(' + (errs + warns ? fmt(T.healthIssues, errs, warns) : T.healthOk) + ')');
+			$('#rp_inc_health').prop('checked', errs + warns > 0);
+			renderLogs();
+			updateKind();
+		}).fail(function() {
+			$('#rp_logs').empty().append($('<span class="rp-err">').text(T.loadError));
+		});
+	}
+
+	// --- Bericht zusammenbauen ---
+
+	function pluginLines() {
+		return info.plugins.map(function(p) { return '- ' + p.title + ' ' + p.version + (p.repo ? ' (' + p.repo + ')' : ''); }).join('\n');
+	}
+	function healthText() {
+		var h = info.health || {};
+		var s = 'OK: ' + (h.ok || 0) + ', errors: ' + (h.errors || 0) + ', warnings: ' + (h.warnings || 0);
+		if (h.lastupdate) s += ' (' + h.lastupdate + ')';
+		if (h.text) s += '\n' + h.text;
+		return s;
+	}
+	function logsText(logs) {
+		return logs.map(function(l) {
+			return '==> ' + l.package + ' / ' + l.name + ' (' + l.file + ') <==\n' + l.content;
+		}).join('\n\n');
+	}
+	function fence(s) { return '````text\n' + s + '\n````'; }
+
+	// Felder in der Reihenfolge der Anzeige. move = Rang beim Auslagern (kleiner = zuerst)
+	// gh = Name des Feldes bzw. Abschnitts auf GitHub
+	function buildFields(logs) {
+		var t = target(), k = kind();
+		var inc = { system: $('#rp_inc_system').prop('checked'), plugins: $('#rp_inc_plugins').prop('checked'), health: $('#rp_inc_health').prop('checked') };
+		var version = (/^version: (.*)$/m.exec(info.system) || [])[1] || '';
+		var desc = $('#rp_desc').val().trim();
+		var steps = k === 'question' ? '' : $('#rp_steps').val().replace(/^\s*\d+\.\s*$/gm, '').trim();
+		var logtxt = logsText(logs);
+
+		if (t.type === 'issue') {
+			// Felder des Bug-Formulars (.github/ISSUE_TEMPLATE/bug_report.yml, per id vorausgefuellt)
+			var ctx = [];
+			if (inc.plugins) ctx.push('Installed plugins:\n' + pluginLines());
+			if (inc.health) ctx.push('Healthcheck: ' + healthText());
+			ctx.push(FOOTER);
+			return [
+				{ id: 'description', label: T.fDesc, gh: 'Describe the bug', value: desc, rows: 4, move: 5 },
+				{ id: 'steps', label: T.fSteps, gh: 'Steps to reproduce', value: steps, rows: 3, move: 4 },
+				{ id: 'version', label: T.fVersion, gh: 'LoxBerry version', value: version, rows: 1 },
+				{ id: 'system', label: T.fSystem, gh: 'System', value: inc.system ? info.system : '', rows: 7, move: 3 },
+				{ id: 'logs', label: T.fLogs, gh: 'Log details', value: logtxt, rows: 10, move: 1 },
+				{ id: 'context', label: T.fContext, gh: 'Additional context', value: ctx.join('\n\n'), rows: 6, move: 2 }
+			];
+		}
+		// Freier Text (Plugin-Repo, Discussion): Abschnitte mit Ueberschrift
+		return [
+			{ id: 'description', label: T.fDesc, gh: 'Description', value: desc, rows: 4, move: 6 },
+			{ id: 'steps', label: T.fSteps, gh: 'Steps to reproduce', value: steps, rows: 3, move: 5 },
+			{ id: 'system', label: T.fSystem, gh: 'System', value: inc.system ? info.system : '', rows: 7, move: 4, fence: true },
+			{ id: 'plugins', label: T.fPlugins, gh: 'Installed plugins', value: inc.plugins ? pluginLines() : '', rows: 5, move: 2 },
+			{ id: 'health', label: T.fHealth, gh: 'Healthcheck', value: inc.health ? healthText() : '', rows: 3, move: 3, fence: true },
+			{ id: 'logs', label: T.fLogs, gh: 'Logs', value: logtxt, rows: 10, move: 1, fence: true }
+		];
+	}
+
+	function renderFields(fields) {
+		var $f = $('#rp_fields').empty();
+		fields.forEach(function(f) {
+			if (f.value === '' && f.id !== 'logs') return;
+			var id = 'rp_f_' + f.id;
+			$f.append('<div class="lb-form-row"><label class="lb-form-label" for="' + id + '">' + esc(f.label) + '</label>' +
+				'<div class="lb-form-field"><textarea class="lb-textarea" id="' + id + '" rows="' + f.rows + '" spellcheck="false"></textarea></div></div>');
+			$('#' + id).val(f.value);
+		});
+	}
+
+	// Aktuelle (ggf. bearbeitete) Werte aus der Vorschau
+	function currentValues() {
+		var vals = { title: $('#rp_title').val().trim() };
+		built.fields.forEach(function(f) {
+			var $e = $('#rp_f_' + f.id);
+			vals[f.id] = $e.length ? $e.val() : f.value;
+		});
+		return vals;
+	}
+	function applyValues(vals) {
+		$('#rp_title').val(vals.title);
+		built.fields.forEach(function(f) { $('#rp_f_' + f.id).val(vals[f.id]); });
+	}
+
+	// GitHub-URL; Felder in "moved" werden durch einen Hinweis ersetzt
+	function makeUrl(t, vals, moved) {
+		var params;
+		function val(f) { return moved[f.id] ? T.placeholder : vals[f.id]; }
+		if (t.type === 'issue') {
+			params = { template: 'bug_report.yml', title: vals.title };
+			built.fields.forEach(function(f) { if (vals[f.id]) params[f.id] = val(f); });
+		} else {
+			var parts = [];
+			var p = kind() === 'plugin' ? plugin() : null;
+			if (p) parts.push('**Plugin:** ' + p.title + ' ' + p.version);
+			built.fields.forEach(function(f) {
+				if (!vals[f.id]) return;
+				var v = moved[f.id] ? T.placeholder : (f.fence ? fence(vals[f.id]) : vals[f.id]);
+				parts.push('## ' + f.gh + '\n' + v);
+			});
+			parts.push(FOOTER);
+			params = { title: vals.title, body: parts.join('\n\n') };
+			if (t.type === 'discussion') params = { category: t.category, title: params.title, body: params.body };
+		}
+		var base = 'https://github.com/' + t.repo + (t.type === 'discussion' ? '/discussions/new' : '/issues/new');
+		return base + '?' + Object.keys(params).map(function(k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+	}
+
+	// Lagert Felder in Schritt 2 aus, bis die URL kurz genug ist
+	function fitUrl(t, vals) {
+		var moved = {};
+		var order = built.fields.filter(function(f) { return f.move && vals[f.id]; })
+			.sort(function(a, b) { return a.move - b.move; });
+		var url = makeUrl(t, vals, moved);
+		for (var i = 0; i < order.length && url.length > MAX_URL; i++) {
+			moved[order[i].id] = true;
+			url = makeUrl(t, vals, moved);
+		}
+		// Was danach doch wieder passt, zurueckholen (spart Kopierschritte)
+		for (var j = order.length - 1; j >= 0; j--) {
+			if (!moved[order[j].id]) continue;
+			delete moved[order[j].id];
+			var tryUrl = makeUrl(t, vals, moved);
+			if (tryUrl.length <= MAX_URL) url = tryUrl;
+			else moved[order[j].id] = true;
+		}
+		return { url: url, moved: moved };
+	}
+
+	function preview() {
+		var k = kind();
+		if (k === 'plugin' && !plugin()) return status('#rp_status', T.needPlugin, true);
+		if (!$('#rp_title').val().trim()) return status('#rp_status', T.needTitle, true);
+		if (!$('#rp_desc').val().trim()) return status('#rp_status', T.needDesc, true);
+		var keys = $('.rp-log:checked').map(function() { return this.value; }).get();
+		if (keys.length > MAX_LOGS) return status('#rp_status', fmt(T.tooManyLogs, MAX_LOGS), true);
+		status('#rp_status', T.loading);
+		var req = keys.length ? post({ action: 'logs', keys: keys.join(',') }) : $.Deferred().resolve({ logs: [] }).promise();
+		req.done(function(d) {
+			built = { target: target(), fields: buildFields(d.logs || []) };
+			// Auch die eigenen Eingaben schwaerzen und so in der Vorschau zeigen
+			var vals = { title: $('#rp_title').val().trim() };
+			built.fields.forEach(function(f) { vals[f.id] = f.value; });
+			post({ action: 'redact', fields: JSON.stringify(vals) }).done(function(r) {
+				status('#rp_status', '');
+				built.fields.forEach(function(f) { f.value = r.fields[f.id]; });
+				$('#rp_title').val(r.fields.title);
+				renderFields(built.fields);
+				$('#rp_open_btn').text(built.target.type === 'discussion' ? T.btnDisc : T.btnIssue);
+				$('#rp_step2').prop('hidden', true);
+				status('#rp_open_status', '');
+				$('#rp_preview').prop('hidden', false);
+				document.getElementById('rp_preview').scrollIntoView({ behavior: 'smooth' });
+			}).fail(function() { status('#rp_status', T.redactError, true); });
+		}).fail(function() { status('#rp_status', T.loadError, true); });
+	}
+
+	function openGithub() {
+		// Fenster sofort im Klick oeffnen (sonst blockiert der Popup-Blocker), Adresse nach der Pruefung setzen
+		var win = window.open('', '_blank');
+		if (!win) return status('#rp_open_status', T.popupBlocked, true);
+		try { win.opener = null; } catch (e) {}
+		status('#rp_open_status', T.loading);
+		post({ action: 'redact', fields: JSON.stringify(currentValues()) }).done(function(r) {
+			applyValues(r.fields);
+			var vals = currentValues();
+			var res = fitUrl(built.target, vals);
+			win.location.href = res.url;
+			status('#rp_open_status', '');
+			renderStep2(res.moved, vals);
+		}).fail(function() {
+			try { win.close(); } catch (e) {}
+			status('#rp_open_status', T.redactError, true);
+		});
+	}
+
+	function renderStep2(moved, vals) {
+		var ids = Object.keys(moved);
+		var $l = $('#rp_step2_list').empty();
+		$('#rp_step2').prop('hidden', !ids.length);
+		built.copy = {};
+		built.fields.forEach(function(f) {
+			if (!moved[f.id]) return;
+			built.copy[f.id] = (built.target.type !== 'issue' && f.fence) ? fence(vals[f.id]) : vals[f.id];
+			$l.append('<div class="rp-copyrow"><span><b>' + esc(f.label) + '</b> – ' + esc(fmt(T.pasteInto, f.gh)) + '</span>' +
+				'<button type="button" class="lb-btn lb-btn-sm rp-copy" data-id="' + esc(f.id) + '">' + esc(T.copy) + '</button>' +
+				'<span class="rp-status rp-copystatus"></span></div>');
+		});
+	}
+
+	function copyText(text, $status) {
+		function ok() { $status.text(T.copied).removeClass('rp-err'); }
+		function fallback() {
+			// http ohne TLS: keine Clipboard-API, daher ueber ein Textfeld
+			var ta = document.createElement('textarea');
+			ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+			document.body.appendChild(ta); ta.select();
+			var done = false;
+			try { done = document.execCommand('copy'); } catch (e) {}
+			document.body.removeChild(ta);
+			if (done) ok(); else $status.text(T.copyFailed).addClass('rp-err');
+		}
+		if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, fallback);
+		else fallback();
+	}
+
+	$('input[name=rp_kind]').on('change', updateKind);
+	$('#rp_plugin').on('change', updateKind);
+	$('#rp_preview_btn').on('click', preview);
+	$('#rp_open_btn').on('click', openGithub);
+	$('#rp_step2_list').on('click', '.rp-copy', function() {
+		var id = this.getAttribute('data-id');
+		copyText(built.copy[id] || '', $(this).siblings('.rp-copystatus'));
+	});
+	load();
+
+})();
+</script>
+
+<!-- ** END template/system/report.html ************************************************************************************ -->

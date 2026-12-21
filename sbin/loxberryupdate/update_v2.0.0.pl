@@ -539,7 +539,7 @@ sub migration_plugindb
 	LOGINF "Number of plugins AFTER : " . $plugin_count_new;
 
 	if( $plugin_count_old ne $plugin_count_new ) {
-		LOGERR "Plugin count is not equal. Check the list above. Before trying any plugin installations, contact the LoxBerry-Core team via https://loxforum.com or https://github.com/mschlenstedt/Loxberry/issues";
+		LOGERR "Plugin count is not equal. Check the list above. Before trying any plugin installations, contact the LoxBerry-Core team via https://loxforum.com or https://github.com/LoxBerry-Project/Loxberry/issues";
 		die("Plugin count BEFORE and AFTER is not equal");
 	} else {
 		LOGOK "Plugindatabase migration finished successfully.";

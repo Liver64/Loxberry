@@ -386,8 +386,9 @@ sub mshttp_call2
 		# my $file = $response->decoded_content( charset => 'none' );
 		my $write_resp;
 		eval {
-			open my $fh, $filename;
-			print $fh $response->decoded_content;
+			open(my $fh, ">", $filename) or die "$!\n";
+			binmode $fh;
+			print $fh $response->decoded_content( charset => "none" );
 			close $fh;
 		};
 		if($@) {

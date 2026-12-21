@@ -11,7 +11,7 @@ use JSON;
 
 
 # Potentially, this does something strange when using LoxBerry::Web without Webinterface (printing errors in HTML instead of plain text)
-# See https://github.com/mschlenstedt/Loxberry/issues/312 and https://github.com/mschlenstedt/Loxberry/issues/287
+# See https://github.com/LoxBerry-Project/Loxberry/issues/312 and https://github.com/LoxBerry-Project/Loxberry/issues/287
 use CGI::Carp qw(fatalsToBrowser set_message);
 set_message('Depending of what you have done, report this error to the plugin developer or the LoxBerry-Core team.<br>Further information you may find in the error logs.');
 

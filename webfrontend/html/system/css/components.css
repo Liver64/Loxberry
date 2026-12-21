@@ -943,15 +943,12 @@ button.lb-btn-danger:hover {
 	transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 	overflow-y: auto;
 	z-index: 1000;
-	scrollbar-width: thin;
-	scrollbar-color: rgba(255,255,255,.1) transparent;
+	/* scrollbar: see "Scrollbars" block below */
 }
 .lb-sidebar,
 .lb-sidebar * {
 	text-shadow: none !important;
 }
-.lb-sidebar::-webkit-scrollbar { width: 6px; }
-.lb-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 3px; }
 
 .lb-sidebar-header,
 a.lb-sidebar-header,
@@ -1541,10 +1538,20 @@ body.nav-mode-tabbar #footerLBStatusbar {
 	position: fixed;
 	bottom: 64px;
 	bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+	/* Measured tab-bar height (set by lb_updateTabbarHeight() in pageend.html;
+	   already includes the safe-area padding). The bar grows when a label
+	   wraps, so a fixed 64px let the popup overlap it. */
+	bottom: calc(var(--lb-tabbar-height, calc(56px + env(safe-area-inset-bottom, 0px))) + 8px);
 	left: 8px; /* fallback; overridden inline by positionTabPopup() in pagestart.html */
 	width: 320px;
 	max-width: calc(100vw - 16px);
+	/* 100vh on mobile is the *large* viewport (browser bars hidden), so a long
+	   plugin list pushed the popup's top under Chrome's address bar and the
+	   first entries became unreachable. dvh = the area actually visible. */
 	max-height: calc(100vh - 80px - env(safe-area-inset-bottom, 0px));
+	max-height: calc(100dvh - var(--lb-tabbar-height, calc(56px + env(safe-area-inset-bottom, 0px))) - 16px);
+	overscroll-behavior: contain;
+	/* scrollbar: see "Scrollbars" block below */
 	overflow-y: auto;
 	z-index: 1101;
 	background: var(--lb-sidebar-bg);
@@ -1563,6 +1570,11 @@ body.nav-mode-tabbar #footerLBStatusbar {
 	letter-spacing: 1.2px;
 	color: var(--lb-sidebar-section);
 	font-family: var(--lb-font);
+	/* keep the heading visible while a long list scrolls underneath */
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: var(--lb-sidebar-bg);
 }
 
 .lb-tab-popup-list {
@@ -1622,6 +1634,67 @@ body.nav-mode-tabbar .lb-tab-popup.open {
 	opacity: 1;
 }
 
+
+
+/* ------------------------------------------------------------
+   Scrollbars: page, sidebar, tab-bar popups
+   Slim rounded capsule, no arrow buttons, colour from theme tokens
+   (glass is dark, soft-rounded has a white sidebar).
+   Chromium ignores ::-webkit-scrollbar as soon as the element has
+   scrollbar-width/-color, so the standard properties are only set
+   for browsers without the pseudo-elements (Firefox).
+   The 3px transparent border + padding-box clip insets the thumb.
+   ------------------------------------------------------------ */
+html {
+	--lb-scroll-thumb: rgba(128,128,128,.5);
+	--lb-scroll-thumb: color-mix(in srgb, var(--lb-text-muted) 70%, transparent);
+	--lb-scroll-thumb-hover: color-mix(in srgb, var(--lb-text-muted) 100%, transparent);
+}
+.lb-sidebar,
+.lb-tab-popup {
+	--lb-scroll-thumb: rgba(128,128,128,.5);
+	--lb-scroll-thumb: color-mix(in srgb, var(--lb-sidebar-text) 35%, transparent);
+	--lb-scroll-thumb-hover: color-mix(in srgb, var(--lb-sidebar-text) 55%, transparent);
+}
+html::-webkit-scrollbar { width: 12px; height: 12px; }
+.lb-sidebar::-webkit-scrollbar,
+.lb-tab-popup::-webkit-scrollbar { width: 10px; }
+html::-webkit-scrollbar-track,
+.lb-sidebar::-webkit-scrollbar-track,
+.lb-tab-popup::-webkit-scrollbar-track {
+	background: transparent;
+}
+/* keep the thumb clear of the popup's 12px rounded corners */
+.lb-tab-popup::-webkit-scrollbar-track { margin-block: 12px; }
+html::-webkit-scrollbar-thumb,
+.lb-sidebar::-webkit-scrollbar-thumb,
+.lb-tab-popup::-webkit-scrollbar-thumb {
+	background-color: var(--lb-scroll-thumb);
+	border: 3px solid transparent;
+	background-clip: padding-box;
+	border-radius: 99px;
+}
+html::-webkit-scrollbar-thumb:hover,
+.lb-sidebar::-webkit-scrollbar-thumb:hover,
+.lb-tab-popup::-webkit-scrollbar-thumb:hover {
+	background-color: var(--lb-scroll-thumb-hover);
+}
+html::-webkit-scrollbar-button,
+.lb-sidebar::-webkit-scrollbar-button,
+.lb-tab-popup::-webkit-scrollbar-button {
+	display: none;
+	width: 0;
+	height: 0;
+}
+html::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+	html,
+	.lb-sidebar,
+	.lb-tab-popup {
+		scrollbar-width: thin;
+		scrollbar-color: var(--lb-scroll-thumb) transparent;
+	}
+}
 
 
 /* ============================================================

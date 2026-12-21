@@ -79,7 +79,7 @@ my %SL = LoxBerry::System::readlanguage($maintemplate);
 
 # Read Donors and create Template Loop
 my $file = "$lbsdatadir/donors.dat";
-my $url = "https://raw.githubusercontent.com/mschlenstedt/Loxberry/master/data/system/donors.dat";
+my $url = "https://raw.githubusercontent.com/LoxBerry-Project/Loxberry/master/data/system/donors.dat";
 my @lines;
 my @donorlist;
 my $counter = 0;

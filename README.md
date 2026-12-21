@@ -2,11 +2,11 @@
 
 # LoxBerry
 
-![](https://img.shields.io/github/release/mschlenstedt/loxberry.svg?label=release&style=flat)
-![](https://img.shields.io/github/commits-since/mschlenstedt/loxberry/latest.svg?style=flat)
-![](https://img.shields.io/github/release-pre/mschlenstedt/loxberry.svg?label=pre-release&style=flat)
-![](https://img.shields.io/github/issues/mschlenstedt/loxberry.svg?style=flat)
-![](https://img.shields.io/github/license/mschlenstedt/loxberry.svg?style=flat)
+![](https://img.shields.io/github/release/LoxBerry-Project/loxberry.svg?label=release&style=flat)
+![](https://img.shields.io/github/commits-since/LoxBerry-Project/loxberry/latest.svg?style=flat)
+![](https://img.shields.io/github/release-pre/LoxBerry-Project/loxberry.svg?label=pre-release&style=flat)
+![](https://img.shields.io/github/issues/LoxBerry-Project/loxberry.svg?style=flat)
+![](https://img.shields.io/github/license/LoxBerry-Project/loxberry.svg?style=flat)
 
 
 Was ist "der LoxBerry"?

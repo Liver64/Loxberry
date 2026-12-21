@@ -195,14 +195,14 @@
 		<p>
 			<span id="LBU_HINT_RELEASE_TYPE"></span>
 			<br>
-			<a id="GitHub" style="text-decoration:none;" href="https://github.com/mschlenstedt/Loxberry/commits/" target="GitHub"><span style="color:Green; white-space:wrap; overflow:hidden;" id="lbu_release_version"><TMPL_VAR COMMON.MSG_PLEASEWAIT></span></a>
+			<a id="GitHub" style="text-decoration:none;" href="https://github.com/LoxBerry-Project/Loxberry/commits/" target="GitHub"><span style="color:Green; white-space:wrap; overflow:hidden;" id="lbu_release_version"><TMPL_VAR COMMON.MSG_PLEASEWAIT></span></a>
 		</p>
 		<p id="lbu_info">&nbsp;</p>
 		<div id="lbu_error" style="color:red;"></div>
 		<div style="font-size:125%; font-weight:bold;" id="lbu_release_name">&nbsp;</div>
 		<div id="lbu_release_body" style="margin-top:6px; margin-bottom:6px;">&nbsp;</div>
 		<div id="lbu_published_at">&nbsp;</div>
-		<p><TMPL_VAR UPDATES.LBU_LABEL_CHECKGITHUB> <a href="https://github.com/mschlenstedt/Loxberry/releases" target="_blank">All Releases</a></p>
+		<p><TMPL_VAR UPDATES.LBU_LABEL_CHECKGITHUB> <a href="https://github.com/LoxBerry-Project/Loxberry/releases" target="_blank">All Releases</a></p>
 		<div id="branch" class="hint" style="color:red;"></div>
 		<div id="dryrun" class="hint" style="color:red;"></div>
 		<div id="keepupdatefiles" class="hint" style="color:red;"></div>
@@ -501,12 +501,12 @@ $(document).ready( function () {
 			if(data.branch != undefined && data.branch !== "master" ) 
 			{ 
 				$("#branch").text("Branch "+data.branch+" is set"); 
-				$("#GitHub").prop("href","https://github.com/mschlenstedt/Loxberry/commits/"+data.branch); 
+				$("#GitHub").prop("href","https://github.com/LoxBerry-Project/Loxberry/commits/"+data.branch); 
 			}
 			else 
 			{ 
 				$("#branch").text(""); 
-				$("#GitHub").prop("href","https://github.com/mschlenstedt/Loxberry/commits/master"); 
+				$("#GitHub").prop("href","https://github.com/LoxBerry-Project/Loxberry/commits/master"); 
 			}
 			
 		});

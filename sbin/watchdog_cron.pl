@@ -82,7 +82,7 @@ open(my $fh, '>>', "$lbslogdir/watchdogdata.log");
 			# print STDERR "  $byte3  |  $byte2  |  $byte1\n";
 	
 			my @bits;
-			# See https://github.com/mschlenstedt/Loxberry/issues/952
+			# See https://github.com/LoxBerry-Project/Loxberry/issues/952
 			$bits[0] = ($byte1 >> 0) & 0x01;
 			$bits[1] = ($byte1 >> 1) & 0x01;
 			$bits[2] = ($byte1 >> 2) & 0x01;

@@ -5,7 +5,7 @@ use LWP::UserAgent;
 require HTTP::Request;
 
 my $endpoint = 'https://api.github.com';
-my $resource = '/repos/mschlenstedt/Loxberry/releases';
+my $resource = '/repos/LoxBerry-Project/Loxberry/releases';
 
 my $ua = LWP::UserAgent->new;
 my $request = HTTP::Request->new(GET => $endpoint . $resource);

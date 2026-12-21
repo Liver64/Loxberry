@@ -16,6 +16,8 @@ my $p = from_json(Encode::decode("UTF-8", $ARGV[0]));
 my $sysmailobj = LoxBerry::JSON->new();
 my $mcfg = $sysmailobj->open(filename => "$LoxBerry::System::lbsconfigdir/mail.json", readonly => 1);
 my $email = $mcfg->{SMTP}->{EMAIL};
+# Sender: configured sender address, recipient as fallback (same as the test mail in mailserver.cgi)
+my $from = $mcfg->{SMTP}->{EMAIL_FROM} || $email;
 
 # Prepare email template
 
@@ -143,7 +145,7 @@ my $img_part1 = Email::MIME->create(
 my $mailobj = Email::MIME->create(
 	header_str => [
 		'To' => $email,
-		'From' => Encode::decode("UTF-8", $friendlyname) . " <$email>",
+		'From' => Encode::decode("UTF-8", $friendlyname) . " <$from>",
 		'Subject' => Encode::decode("UTF-8", $subject),
 	],
 	attributes => {

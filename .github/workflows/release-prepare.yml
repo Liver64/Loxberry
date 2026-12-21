@@ -1,0 +1,175 @@
+# Prepares a LoxBerry release as a DRAFT on GitHub.
+# Nothing reaches any LoxBerry until an owner publishes the draft.
+# How to: .github/release/PROMPT.md (notes) and .github/release/SCHEMA.md (format)
+name: Release vorbereiten
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version a.b.c.d, e.g. 4.0.1.8 (a.b.c allowed for the first build of a new series)"
+        required: true
+        type: string
+      typ:
+        description: "Release type"
+        required: true
+        type: choice
+        options:
+          - Pre-release
+          - Release
+        default: Pre-release
+      titel:
+        description: "Title (only needed for a new major/minor series, e.g. 'V4.2.0 Minor Release')"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+      TYP: ${{ inputs.typ }}
+      TITEL: ${{ inputs.titel }}
+      TOOL: .github/release/release.py
+    steps:
+      - name: Only from master
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Start this workflow from the master branch (Use workflow from: master)."
+          exit 1
+
+      - name: Only for admins
+        run: |
+          perm=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$GITHUB_TRIGGERING_ACTOR/permission" --jq .permission)
+          if [ "$perm" != "admin" ]; then
+            echo "::error::$GITHUB_TRIGGERING_ACTOR has '$perm' access; only owners/admins can prepare a release."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Check version
+        id: check
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '.[] | {id,tag_name,name,body,draft,prerelease}' > "$RUNNER_TEMP/releases.ndjson"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name' > "$RUNNER_TEMP/tags.txt"
+          python3 "$TOOL" check-version --new "$VERSION" \
+            --releases "$RUNNER_TEMP/releases.ndjson" --tags "$RUNNER_TEMP/tags.txt" >> "$GITHUB_OUTPUT"
+
+      - name: Check notes file
+        run: |
+          if [ ! -f ".github/release/notes/$VERSION.md" ]; then
+            echo "::error::Missing .github/release/notes/$VERSION.md - create it with .github/release/PROMPT.md and push it to master first."
+            exit 1
+          fi
+
+      - name: Build release text
+        id: text
+        run: |
+          python3 "$TOOL" previous --new "$VERSION" \
+            --releases "$RUNNER_TEMP/releases.ndjson" --out "$RUNNER_TEMP/prev.json" >> "$GITHUB_OUTPUT"
+          python3 "$TOOL" title --version "$VERSION" \
+            --previous "$RUNNER_TEMP/prev.json" --given "$TITEL" >> "$GITHUB_OUTPUT"
+          if [ "$TYP" = "Pre-release" ]; then pre=true; else pre=false; fi
+          echo "prerelease=$pre" >> "$GITHUB_OUTPUT"
+          python3 "$TOOL" assemble --version "$VERSION" \
+            --notes ".github/release/notes/$VERSION.md" --previous "$RUNNER_TEMP/prev.json" \
+            --prerelease "$pre" --out "$RUNNER_TEMP/body.md"
+
+      - name: Numbering hints
+        env:
+          PRE: ${{ steps.text.outputs.prerelease }}
+        run: |
+          python3 "$TOOL" hints --version "$VERSION" --releases "$RUNNER_TEMP/releases.ndjson" \
+            --notes ".github/release/notes/$VERSION.md" --prerelease "$PRE" > "$RUNNER_TEMP/hints.md"
+          while IFS= read -r line; do echo "::notice title=Numbering::${line#- }"; done < "$RUNNER_TEMP/hints.md"
+
+      - name: Set version in general.json.default
+        id: bump
+        run: |
+          changed=$(python3 "$TOOL" bump --version "$VERSION" --file config/system/general.json.default)
+          if [ "$changed" = "changed=true" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -q -m "Release $VERSION" config/system/general.json.default
+            if ! git push origin HEAD:master; then
+              echo "::error::master moved on while preparing the release - run the workflow again."
+              exit 1
+            fi
+            sha=$(git rev-parse HEAD)
+          else
+            # Re-run: keep the draft on the commit that set this version, so
+            # pull requests merged after it are not released by accident.
+            sha=$(git log -1 --format=%H -G "\"Version\" : \"$VERSION\"" -- config/system/general.json.default)
+            echo "Version is already $VERSION (set in ${sha:-?}) - nothing to commit."
+            sha=${sha:-$(git rev-parse HEAD)}
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "$changed" >> "$GITHUB_OUTPUT"
+
+      - name: Remove old draft of this version
+        if: steps.check.outputs.replace_draft_id != ''
+        env:
+          DRAFT_ID: ${{ steps.check.outputs.replace_draft_id }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$DRAFT_ID"
+
+      - name: Create draft
+        id: draft
+        env:
+          SHA: ${{ steps.bump.outputs.sha }}
+          TITLE: ${{ steps.text.outputs.title }}
+          PRE: ${{ steps.text.outputs.prerelease }}
+        run: |
+          args=(--draft --target "$SHA" --title "$TITLE" --notes-file "$RUNNER_TEMP/body.md")
+          if [ "$PRE" = "true" ]; then args+=(--prerelease); fi
+          url=$(gh release create "$VERSION" "${args[@]}")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Summary
+        env:
+          URL: ${{ steps.draft.outputs.url }}
+          PREVIOUS: ${{ steps.text.outputs.previous }}
+          SHA: ${{ steps.bump.outputs.sha }}
+          CHANGED: ${{ steps.bump.outputs.changed }}
+          REPLACED: ${{ steps.check.outputs.replace_draft_id }}
+        run: |
+          {
+            echo "## Draft for $VERSION ($TYP) is ready"
+            echo
+            echo "- Draft: $URL"
+            echo "- Commit: \`$SHA\`"
+            echo "- Previous release: ${PREVIOUS:-none}"
+            if [ "$CHANGED" != "true" ]; then
+              echo "- Re-run: the version was already set; the draft points to the commit that set it, not to the current master."
+            fi
+            if [ -n "$REPLACED" ]; then
+              echo "- :warning: The previous draft of $VERSION was replaced. Changes made by hand in that draft (e.g. Known Issues) are gone - make them again."
+            fi
+            if [ -f "sbin/loxberryupdate/update_v$VERSION.pl" ]; then
+              echo "- Update script: \`sbin/loxberryupdate/update_v$VERSION.pl\` exists."
+            else
+              echo "- Update script: none for $VERSION (\`sbin/loxberryupdate/update_v$VERSION.pl\`). Fine if nothing has to run on the LoxBerry during the update."
+            fi
+            echo
+            if [ -s "$RUNNER_TEMP/hints.md" ]; then
+              echo
+              echo "### Numbering (hints only, see .github/release/SCHEMA.md)"
+              echo
+              cat "$RUNNER_TEMP/hints.md"
+            fi
+            echo
+            echo "Check the text, edit Known Issues / Migration Notes if needed, then **Publish release**."
+            echo "Nothing reaches any LoxBerry before that."
+          } >> "$GITHUB_STEP_SUMMARY"

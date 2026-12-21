@@ -2,12 +2,20 @@
 use JSON;
 use warnings;
 use strict;
+use Scalar::Util ();
 
 package LoxBerry::JSON;
 
 our $VERSION = "2.2.1.4";
 our $DEBUG = 0;
 our $DUMP = 0;
+
+# Objects opened with writeonclose (weak references, keyed by address).
+# They are written in the END block below, i.e. before Perl's global
+# destruction. During global destruction the order of object destruction is
+# undefined: JSON booleans may already be gone and true/false would be
+# written as null, destroying the config (issue #1355).
+my %writeonclose_objects;
 
 if ($DEBUG) {
 	print STDERR "LoxBerry::JSON: Developer warning - DEBUG mode is enabled in module file\n" if ($DEBUG);
@@ -72,6 +80,13 @@ sub open
 	
 	$self->{filename} = $params{filename};
 	$self->{writeonclose} = $params{writeonclose};
+	my $addr = Scalar::Util::refaddr($self);
+	if( $self->{writeonclose} ) {
+		$writeonclose_objects{$addr} = $self;
+		Scalar::Util::weaken( $writeonclose_objects{$addr} );
+	} else {
+		delete $writeonclose_objects{$addr};
+	}
 	$self->{readonly} = $params{readonly};
 	$self->{lockexclusive} = $params{lockexclusive};
 	
@@ -447,17 +462,35 @@ sub DESTROY
 {
 	my $self = shift;
 	print STDERR "LoxBerry::JSON->DESTROY: Called\n" if ($DEBUG);
-	
+	delete $writeonclose_objects{Scalar::Util::refaddr($self)};
+
 	if (! defined $self->{jsonobj} or ! defined $self->{filename}) {
 		print STDERR "LoxBerry::JSON->DESTROY: Object seems not to be correctly initialized - doing nothing\n" if ($DEBUG);
 		return;
-	}	
+	}
 	if ($self->{writeonclose}) {
+		if( ${^GLOBAL_PHASE} eq 'DESTRUCT' ) {
+			# Already written in END. Writing now could turn booleans into null (#1355).
+			print STDERR "LoxBerry::JSON->DESTROY: Global destruction - not writing (done in END)\n" if ($DEBUG);
+			return;
+		}
 		print STDERR "LoxBerry::JSON->DESTROY: writeonclose is enabled, calling write\n" if ($DEBUG);
 		return $self->write();
 	} else {
 		print STDERR "LoxBerry::JSON->DESTROY: Do nothing\n" if ($DEBUG);
 	}
+}
+
+# Write all objects still alive with writeonclose before global destruction.
+END {
+	local $?;
+	foreach my $obj ( values %writeonclose_objects ) {
+		next if( !defined $obj or !$obj->{writeonclose} );
+		next if( !defined $obj->{jsonobj} or !defined $obj->{filename} );
+		print STDERR "LoxBerry::JSON END: writeonclose - writing $obj->{filename}\n" if ($DEBUG);
+		$obj->write();
+	}
+	%writeonclose_objects = ();
 }
 
 #####################################################

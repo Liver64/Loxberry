@@ -176,6 +176,18 @@ def remove_duplicate_attributes(xml: bytes) -> bytes:
 	return _C_TAG.sub(fix_tag, xml)
 
 
+_XML_ILLEGAL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
+
+
+def sanitize_xml_bytes(xml: bytes) -> bytes:
+	"""Manche Projektdateien enthalten Bytes, die kein gültiges UTF-8 bzw. in
+	XML verbotene Steuerzeichen sind (z. B. 0xEA 0x11 0xE5 0xF3, #1645).
+	libxml2 bricht daran selbst im Recover-Modus ab. Ungültige Sequenzen werden
+	durch U+FFFD ersetzt, verbotene Steuerzeichen entfernt."""
+	text = xml.decode("utf-8", "replace")
+	return _XML_ILLEGAL.sub("", text).encode("utf-8")
+
+
 def _iter_project(xml: bytes, recover: bool):
 	from lxml import etree
 
@@ -227,6 +239,12 @@ def parse_project(xml: bytes):
 	except etree.XMLSyntaxError:
 		pass
 	fixed = remove_duplicate_attributes(xml)
+	try:
+		return _iter_project(fixed, recover=False)
+	except etree.XMLSyntaxError:
+		pass
+	# Auch der Recover-Modus bricht bei ungültigem UTF-8 ab (#1645)
+	fixed = sanitize_xml_bytes(fixed)
 	try:
 		return _iter_project(fixed, recover=False)
 	except etree.XMLSyntaxError:

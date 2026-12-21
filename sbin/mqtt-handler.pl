@@ -480,7 +480,16 @@ sub mosquitto_setcred
 	$mosq_config .= "autosave_interval 86400\n\n";
 	$mosq_config .= "log_timestamp_format %Y-%m-%dT%H:%M:%S\n\n";
 
-	# TLS listener
+	# TLS listener - only if the certificates exist. Mosquitto refuses to start
+	# with a missing cafile/certfile/keyfile, which would also take down the
+	# plain listener and with it the MQTT Gateway and all plugins.
+	if ($tlsenabled) {
+		my @missing = grep { ! -s "$mqtt_tls_dir/$_" } qw(ca.crt server.crt server.key);
+		if (@missing) {
+			LOGERR "MQTT TLS is enabled, but " . join(", ", @missing) . " is missing in $mqtt_tls_dir - TLS listener on port $tlsport is skipped. Create the certificate in the MQTT settings.";
+			$tlsenabled = 0;
+		}
+	}
 	if ($tlsenabled) {
 		$mosq_config .= "# TLS listener\n";
 		$mosq_config .= "listener $tlsport\n";

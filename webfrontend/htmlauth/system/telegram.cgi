@@ -193,7 +193,7 @@ sub tgcgi_recipients
 	my $n = 0;
 	foreach my $r (@list) {
 		$n++;
-		$r->{NAME} = "Empfänger $n" if $r->{NAME} eq '';
+		$r->{NAME} = ($SL{'TELEGRAM.DEFAULT_NAME'} // 'Recipient') . " $n" if $r->{NAME} eq '';
 	}
 	return (\@list, undef);
 }
