@@ -135,7 +135,11 @@ foreach my $file (@files) {
 	# lbheader.html
 	open TOOUTPUT, '>', \$output_header or die "generatelegacytemplates.pl: Can't open new handle TOUTPUT: $!";
 	select TOOUTPUT;
-	LoxBerry::Web::lbheader('<!--$template_title-->', '<!--$helplink-->', '<!--$helptext-->');
+	{
+		# The same static header is also included by publicly accessible plugins.
+		local $ENV{SCRIPT_NAME} = '';
+		LoxBerry::Web::lbheader('<!--$template_title-->', '<!--$helplink-->', '<!--$helptext-->');
+	}
 	select STDOUT;
 
 	# lbfooter.html

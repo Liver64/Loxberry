@@ -64,6 +64,16 @@ elsif ($action eq 'listthemes') {
 	$response{message} = 'OK';
 }
 elsif ($action eq 'changetheme') {
+	my $origin = $ENV{HTTP_ORIGIN};
+	my ($origin_host) = defined($origin) ? ($origin =~ m{\Ahttps?://([^/]+)\z}i) : ();
+	if (($ENV{REQUEST_METHOD} // '') ne 'POST'
+			|| ($ENV{HTTP_X_LOXBERRY_STUDIO} // '') ne '1'
+			|| ($ENV{HTTP_SEC_FETCH_SITE} // '') eq 'cross-site'
+			|| (defined($origin) && (!defined($origin_host) || lc($origin_host) ne lc($ENV{HTTP_HOST} // '')))) {
+		$response{error} = 1;
+		$response{message} = 'Invalid theme change request.';
+		exit;
+	}
 	my $theme = get_theme($value);
 	if (!$theme || !$theme->{selectable}) {
 		theme_change_error('The selected theme is unavailable. Check that its CSS file is installed.');

@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# LoxBerry Design-Studio - Version: 4.0.1.64
+# LoxBerry Design-Studio - Version: 4.0.1.65
 # Validiert und speichert User-Themes sowie deren Sichtbarkeit.
 use strict;
 use warnings;
@@ -42,6 +42,9 @@ if (($data->{action} // '') eq 'set-visibility') {
 
 # Schreibberechtigung und gespeicherte Revision prüfen.
 my $existing = ThemeStudio::writable_theme($id, 0);
+if (!$existing && grep { -e $_ || -l $_ } LoxBerry::Theme::user_theme_paths($id)) {
+    ThemeStudio::error('409 Conflict', 'themeChanged', 'Existing theme files are incomplete or invalid');
+}
 if ($existing && (!defined($data->{revision}) || $data->{revision} ne ThemeStudio::revision($existing))) {
     ThemeStudio::error('409 Conflict', 'themeChanged', 'Theme changed; reload the Studio');
 }
@@ -72,7 +75,7 @@ if ($existing) {
 }
 my $tokens = ref($data->{tokens}) eq 'HASH' ? $data->{tokens} : {};
 my $custom_css = defined($data->{custom_css}) && !ref($data->{custom_css}) ? $data->{custom_css} : '';
-ThemeStudio::error('400 Bad Request', 'invalidCustomCss', 'Invalid custom CSS') if length($custom_css) > 1024 * 1024 || $custom_css =~ /\x00/;
+ThemeStudio::error('400 Bad Request', 'invalidCustomCss', 'Invalid custom CSS') if length($custom_css) > 1024 * 1024 || !ThemeStudio::css_resources_allowed($custom_css);
 my $import_meta = ref($data->{import_meta}) eq 'HASH' ? $data->{import_meta} : {};
 
 # Wallpaper prüfen und gegebenenfalls eine Bilddatei zur Veröffentlichung vormerken.
@@ -101,8 +104,8 @@ if ($wallpaper_src->{enabled}) {
     } elsif ($wallpaper_image =~ m{\Aassets/images/(?:\Q$wallpaper_dir\E|\Q$id\E)/[A-Za-z0-9_.-]+\.(?:png|jpe?g|webp|gif)\z}i) {
         my $asset = eval { ThemeStudio::safe_asset($wallpaper_image) };
         ThemeStudio::error('400 Bad Request', 'invalidWallpaperImageData', 'Wallpaper asset is missing') if $@ || !-f $asset;
-    } elsif ($wallpaper_image !~ m{\Ahttps?://[^\s"'<>\\]+\z}i) {
-        ThemeStudio::error('400 Bad Request', 'invalidWallpaperImageData', 'Use an uploaded image or an HTTP image URL');
+    } else {
+        ThemeStudio::error('400 Bad Request', 'invalidWallpaperImageData', 'Upload a wallpaper image or use an existing theme image');
     }
 }
 my $wallpaper = {
@@ -127,6 +130,7 @@ if ($wallpaper_only) {
     my @writes = (@asset_writes, [$existing->{css_path}, encode('UTF-8', $css), 0644], [$existing->{config_path}, JSON::PP->new->canonical->pretty->utf8->encode($editable), 0600]);
     eval { ThemeStudio::commit(\@writes); 1 } or ThemeStudio::error('500 Internal Server Error', 'saveFailed', 'Could not publish wallpaper', $@);
     my $saved = LoxBerry::Theme::get_theme($id);
+    ThemeStudio::refresh_active_theme_headers($id);
     ThemeStudio::response('200 OK', { ok => JSON::PP::true, id => $id, name => $name, type => 'user', version => $version,
         tokens => $editable->{tokens}, custom_css => $editable->{custom_css}, wallpaper => $wallpaper,
         revision => ThemeStudio::revision($saved), public_css => $saved->{css_url}, css_written => JSON::PP::true });
@@ -175,6 +179,8 @@ sub _publish_theme {
     if ($fallback_id) {
         ThemeStudio::log_event('OK', "Activated fallback $fallback_id");
         ThemeStudio::regenerate_legacy_headers();
+    } else {
+        ThemeStudio::refresh_active_theme_headers($id);
     }
     return $fallback_id;
 }
@@ -465,6 +471,8 @@ for my $token (sort keys %{$tokens}) {
     $value =~ s/^\s+|\s+$//g;
     next if $value eq '';
     next if $value =~ /[{};]/;
+    ThemeStudio::error('400 Bad Request', 'invalidCustomCss', 'Invalid CSS resource in theme token')
+        if !ThemeStudio::css_resources_allowed($value);
     $value = _force_opaque_theme_tokens($token, $value);
     $clean_tokens{$token} = $value;
 }

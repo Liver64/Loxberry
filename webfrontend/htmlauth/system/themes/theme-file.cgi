@@ -77,9 +77,12 @@ my $cache_control = $is_versioned
 	? 'public, max-age=31536000, immutable'
 	: 'no-cache';
 
+my $asset_policy = $extension eq 'svg' ? "Content-Security-Policy: sandbox; default-src 'none'; style-src 'unsafe-inline'\r\n" : '';
+
 # Bei unverändertem ETag mit HTTP 304 antworten.
 if (defined $etag && defined $ENV{HTTP_IF_NONE_MATCH} && $ENV{HTTP_IF_NONE_MATCH} eq $etag) {
 	print "Status: 304 Not Modified\r\n";
+	print $asset_policy;
 	print "ETag: $etag\r\n";
 	print "Cache-Control: $cache_control\r\n";
 	print "X-Content-Type-Options: nosniff\r\n\r\n";
@@ -97,6 +100,8 @@ my $last_modified = sprintf(
 );
 
 print "Content-Type: $mime{$extension}\r\n";
+print $asset_policy;
+
 print "Content-Length: $size\r\n";
 print "Last-Modified: $last_modified\r\n";
 print "ETag: $etag\r\n" if defined $etag;

@@ -164,11 +164,12 @@
 			$("#themeselector").bind("change", function() {
 				var val = $(this).val();
 				console.log("Theme", val);
-				$.post("/admin/system/ajax/ajax-config-handler.cgi",
-					{
-						action: "changetheme",
-						value: val
-					})
+				$.ajax({
+					url: "/admin/system/ajax/ajax-config-handler.cgi",
+					type: "POST",
+					headers: { "X-LoxBerry-Studio": "1" },
+					data: { action: "changetheme", value: val }
+				})
 					.done(function(data) {
 						if (data && Number(data.error) === 0) {
 							if (data.warning) {

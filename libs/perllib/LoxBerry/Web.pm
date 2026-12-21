@@ -16,7 +16,7 @@ use CGI::Carp qw(fatalsToBrowser set_message);
 set_message('Depending of what you have done, report this error to the plugin developer or the LoxBerry-Core team.<br>Further information you may find in the error logs.');
 
 package LoxBerry::Web;
-our $VERSION = "3.0.0.5";
+our $VERSION = "3.0.0.6";
 our $DEBUG;
 
 use base 'Exporter';
@@ -151,8 +151,13 @@ sub head
 
 	# Theme support through the central registry.
 	my $theme_id = LoxBerry::Theme::normalize_theme($LoxBerry::System::lbtheme // 'classic-lb');
-	my $theme = LoxBerry::Theme::get_theme($theme_id) || LoxBerry::Theme::get_theme('classic-lb');
-	$headobj->param( THEME_CLASS => "theme-$theme_id" );
+	my $theme = LoxBerry::Theme::get_theme($theme_id);
+	# Public pages and shared legacy templates must load public CSS exclusively.
+	my $protected_path = ($ENV{SCRIPT_NAME} // '') =~ m{\A/(?:admin|auth)/};
+	if (!$theme || (!$protected_path && $theme->{scope} ne 'core')) {
+		$theme = LoxBerry::Theme::get_theme('classic-lb');
+	}
+	$headobj->param( THEME_CLASS => 'theme-' . ($theme ? $theme->{id} : 'classic-lb') );
 	$headobj->param( THEME_URL => $theme ? $theme->{css_url} : '' );
 
 	print "Content-Type: text/html; charset=utf-8\n\n";

@@ -9,7 +9,7 @@ use Carp;
 use Encode;
 
 package LoxBerry::System;
-our $VERSION = "4.0.0.15";
+our $VERSION = "4.0.0.16";
 our $DEBUG;
 
 use base 'Exporter';
@@ -567,11 +567,11 @@ sub read_generaljson
 	$lbtimezone		= $cfg->{Timeserver}->{Timezone};
 	$webserverport  = $cfg->{Webserver}->{Port};
 	$mqttcfg 	    = $cfg->{Mqtt};
-	# Theme IDs are validated dynamically against the core theme registry.
-	# No hard-coded theme whitelist or legacy alias mapping is kept here.
 	my $configured_theme = $cfg->{Base}->{Theme} // 'classic-lb';
-	require LoxBerry::Theme;
-	$lbtheme = LoxBerry::Theme::normalize_theme($configured_theme);
+	$lbtheme = eval {
+		require LoxBerry::Theme;
+		LoxBerry::Theme::normalize_theme($configured_theme);
+	} || 'classic-lb';
 
 	if ( ! defined $cfg->{Miniserver} or keys(%{$cfg->{Miniserver}}) < 1) {
 		return undef;

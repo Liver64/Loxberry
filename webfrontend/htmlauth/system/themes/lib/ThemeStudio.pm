@@ -1,4 +1,4 @@
-# LoxBerry Design Studio - Version: 4.0.1.49
+# LoxBerry Design Studio - Version: 4.0.1.65
 package ThemeStudio;
 use strict;
 use warnings;
@@ -13,7 +13,7 @@ use Time::HiRes qw(clock_gettime CLOCK_MONOTONIC sleep);
 use Digest::SHA qw(sha256_hex);
 use LoxBerry::System ();
 use LoxBerry::Theme ();
-our $VERSION = '4.0.1.49';
+our $VERSION = '4.0.1.65';
 our $LOCK;
 
 sub read_text {
@@ -201,6 +201,28 @@ sub request {
     return $data;
 }
 
+# Studio CSS may refer only to served theme assets, raster data, and local fragments.
+sub css_resources_allowed {
+    my ($css) = @_;
+    return 0 if $css =~ /[\\\x00]/;
+    $css =~ s{/\*[\s\S]*?\*/}{}g;
+    return 0 if $css =~ /\@import\b|\b(?:image-set|image|src)\s*\(/i;
+    while ($css =~ /\burl\s*\(/ig) {
+        return 0 unless $css =~ /\G\s*(?:"([^"]*)"|'([^']*)'|([^\s"'()]+))\s*\)/gc;
+        my $url = $1 // $2 // $3;
+        next if $url =~ /\A#[a-zA-Z0-9_-]+\z/;
+        next if $url =~ m{\Adata:image/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+\z}i;
+        return 0 if $url !~ m{\A(?:/admin/system/themes/theme-file[.]cgi/)?assets/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+[.](?:png|jpe?g|gif|webp|svg|woff2?)(?:\?v=[A-Za-z0-9._-]+)?\z}i;
+    }
+    return 1;
+}
+
+sub refresh_active_theme_headers {
+    my ($id) = @_;
+    my $active = LoxBerry::Theme::current_theme();
+    regenerate_legacy_headers() if $active && $active->{id} eq $id;
+}
+
 sub valid_id {
     my ($id) = @_;
     return defined($id) && !ref($id) && $id =~ /\A[a-z0-9][a-z0-9-]{0,63}\z/;
@@ -359,6 +381,40 @@ sub delete_theme {
     my $failure = $@;
     if (!$ok) { rename($_->[1], $_->[0]) or die 'Cannot restore deleted theme' for reverse @moved; die $failure; }
     unlink($_->[1]) or die 'Cannot finalize deletion' for @moved;
+    eval { prune_theme_wallpapers($theme->{id}); 1 }
+        or log_event('WARN', 'Could not clean up wallpaper files: ' . $@);
     return 1;
+}
+
+# Remove only generated uploads owned by this theme and unused by other themes.
+sub prune_theme_wallpapers {
+    my ($id) = @_;
+    return if !valid_id($id);
+    my ($config, $data) = user_roots();
+    my @references;
+    for my $root ([$config, 'json'], [$data, 'css']) {
+        opendir(my $dh, $root->[0]) or die "Cannot inspect theme references: $!";
+        my @names = grep { /\.\Q$root->[1]\E\z/ } readdir($dh);
+        closedir($dh);
+        for my $name (@names) {
+            my $path = "$root->[0]/$name";
+            return if -l $path;
+            push @references, read_text($path) if -f $path;
+        }
+    }
+    for my $stem ($id, $id eq 'user-liquid-glass' ? ('theme-liquid-glass') : ()) {
+        my $relative = "assets/images/$stem";
+        my $dir = "$data/$relative";
+        next if !-d $dir || -l "$data/assets" || -l "$data/assets/images" || -l $dir;
+        opendir(my $dh, $dir) or die "Cannot inspect wallpapers: $!";
+        my @files = grep { /\Awallpaper-[a-f0-9]{16}\.(?:png|jpe?g|gif|webp)\z/ } readdir($dh);
+        closedir($dh);
+        for my $file (@files) {
+            # Also retain files referenced by relative URLs containing just the filename.
+            next if grep { index($_, $file) >= 0 } @references;
+            my $path = safe_asset("$relative/$file");
+            unlink($path) or die "Cannot remove unused wallpaper: $!" if -f $path;
+        }
+    }
 }
 1;

@@ -1,4 +1,4 @@
-// LoxBerry Design Studio Preview - Version: 4.0.1.63
+// LoxBerry Design Studio Preview - Version: 4.0.1.65
 (function () { 'use strict';
 
   if (document.body.classList.contains('theme-user-liquid-glass')) {
@@ -64,7 +64,7 @@
     window.dispatchEvent(new Event('cfw:tokens-updated'));
     var wallpaper=data.wallpaper || {}, image=String(wallpaper.image || '');
     if (/^assets\/[A-Za-z0-9_./-]+$/.test(image) && !image.split('/').includes('..')) image='/admin/system/themes/theme-file.cgi/'+image;
-    if (!/^(?:https?:\/\/|data:image\/(?:png|jpe?g|webp|gif);base64,|\/admin\/system\/themes\/theme-file\.cgi\/)/i.test(image)) image='';
+    if (!/^(?:data:image\/(?:png|jpe?g|webp|gif);base64,|\/admin\/system\/themes\/theme-file\.cgi\/)/i.test(image)) image='';
     document.body.style.setProperty('--cfw-studio-wallpaper-image',wallpaper.enabled && image ? 'url("'+image.replace(/["\\\r\n]/g,'')+'")' : 'none');
     document.body.style.setProperty('--cfw-studio-wallpaper-opacity',String(Math.min(100,Math.max(0,Number(wallpaper.opacity == null ? 100 : wallpaper.opacity)))/100));
     document.body.style.setProperty('--cfw-studio-wallpaper-brightness',String(Math.min(150,Math.max(0,Number(wallpaper.brightness == null ? 100 : wallpaper.brightness)))/100));

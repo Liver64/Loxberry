@@ -1,4 +1,4 @@
-// LoxBerry Design Studio - Version: 4.0.1.59 - Report actual contrast failures instead of missing toggle aliases
+// LoxBerry Design Studio - Version: 4.0.1.65 - Report actual contrast failures instead of missing toggle aliases
 (function () {
   'use strict';
 
@@ -1987,7 +1987,7 @@
   function wallpaperPreviewUrl(image) {
     image = String(image || '').trim();
     if (/^assets\/[a-zA-Z0-9_./-]+$/.test(image) && !image.split('/').includes('..')) return '/admin/system/themes/theme-file.cgi/' + image;
-    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(image) || /^https?:\/\//i.test(image) || /^\/admin\/system\/themes\/theme-file\.cgi\/(core|user)\//.test(image)) return image;
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(image) || /^\/admin\/system\/themes\/theme-file\.cgi\/(core|user)\//.test(image)) return image;
     return '';
   }
 
@@ -3749,10 +3749,12 @@
       }
       var declarations = Object.keys(tokens || {}).filter(function (name) {
         return /^--lb-[a-z0-9-]+$/i.test(name);
+      }).filter(function (name) {
+        return cssResourcesAllowed(String(tokens[name]));
       }).map(function (name) {
         return name + ':' + String(tokens[name]).replace(/[;}]/g, '') + ' !important';
       }).join(';');
-      var extraCss = customCss ? normalizeCustomCssValue(customCss.value || '') : '';
+      var extraCss = previewCustomCss();
       style.textContent = ':root,html,body{' + declarations + ';}' + (extraCss ? '\n' + extraCss : '');
       frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('cfw:tokens-updated'));
       frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('cfw:tokens-updated'));
@@ -3773,9 +3775,14 @@
   function broadcastEmbeddedFrameTokens(tokens) {
     tokens = tokens || {};
     var packageCssOnly = embeddedPreviewUsesPackageCssOnly();
-    var outboundTokens = packageCssOnly ? {} : tokens;
+    var outboundTokens = {};
+    if (!packageCssOnly) {
+      Object.keys(tokens).forEach(function (name) {
+        if (cssResourcesAllowed(String(tokens[name]))) outboundTokens[name] = tokens[name];
+      });
+    }
     var outboundWallpaper = packageCssOnly ? null : buildWallpaperPayload();
-    var outboundCustomCss = packageCssOnly ? '' : (customCss ? normalizeCustomCssValue(customCss.value || '') : '');
+    var outboundCustomCss = packageCssOnly ? '' : previewCustomCss();
 
     if (themeState && typeof themeState.update === 'function') {
       themeState.update({
@@ -3822,7 +3829,9 @@
     tokens = tokens || {};
     appliedPreviewVars.forEach(function (name) { previewRoot.style.removeProperty(name); });
     clearPreviewBridgeVars(previewRoot);
-    appliedPreviewVars = Object.keys(tokens);
+    appliedPreviewVars = Object.keys(tokens).filter(function (name) {
+      return cssResourcesAllowed(String(tokens[name]));
+    });
     appliedPreviewVars.forEach(function (name) { previewRoot.style.setProperty(name, tokens[name]); });
     applyWallpaperPreview();
     applyPreviewFallbacks(tokens);
@@ -3883,6 +3892,30 @@
     saveModal.hidden = false;
   }
   function closeSaveModal() { saveModal.hidden = true; }
+
+  function cssResourcesAllowed(value) {
+    if (/[\\\x00]/.test(value)) return false;
+    var css = value.replace(/\/\*[\s\S]*?\*\//g, '');
+    if (/@import\b|\b(?:image-set|image|src)\s*\(/i.test(css)) return false;
+    var urlFunction = /\burl\s*\(/ig;
+    var argument = /\s*(?:"([^"]*)"|'([^']*)'|([^\s"'()]+))\s*\)/y;
+    while (urlFunction.exec(css)) {
+      argument.lastIndex = urlFunction.lastIndex;
+      var match = argument.exec(css);
+      if (!match) return false;
+      var url = match[1] || match[2] || match[3] || '';
+      if (!/^#[a-zA-Z0-9_-]+$/.test(url) &&
+          !/^data:image\/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(url) &&
+          !/^(?:\/admin\/system\/themes\/theme-file\.cgi\/)?assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.(?:png|jpe?g|gif|webp|svg|woff2?)(?:\?v=[A-Za-z0-9._-]+)?$/i.test(url)) return false;
+      urlFunction.lastIndex = argument.lastIndex;
+    }
+    return true;
+  }
+
+  function previewCustomCss() {
+    var value = normalizeCustomCssValue(customCss && customCss.value);
+    return cssResourcesAllowed(value) ? value : '';
+  }
 
   function normalizeCustomCssValue(value) {
     return typeof value === 'string' ? value.replace(/\/\*\s*USER CUSTOM CSS (START|END)\s*\*\//ig, '').trim() : '';
@@ -4192,6 +4225,14 @@
 
     var effectiveTokens = protectedWallpaperOnly ? {} : syncTintedSurfaceTokens(applyDesignRules(persistSwitchTextTokensToWorkingState()));
     var effectiveCustomCss = protectedWallpaperOnly ? '' : normalizeCustomCssValue(customCss && customCss.value);
+    if (!cssResourcesAllowed(effectiveCustomCss)) {
+      setStatus(tx('MESSAGES_UNSAFE_CSS_RESOURCES'), true);
+      return;
+    }
+    if (wallpaperPayload.enabled && !wallpaperPreviewUrl(wallpaperPayload.image)) {
+      setStatus(tx('MESSAGES_LOCAL_WALLPAPER_REQUIRED'), true);
+      return;
+    }
     if (!protectedWallpaperOnly && !Object.keys(effectiveTokens).filter(function (name) { return /^--lb-/.test(name); }).length && !meaningfulCustomCss(effectiveCustomCss) && !(wallpaperPayload.enabled && wallpaperPayload.image)) {
       setStatus(tx('messages.noSaveableContent'), true);
       return;
@@ -4375,8 +4416,12 @@
     if (!file) return;
     var reader = new FileReader();
     reader.onload = function () {
-      pushUndoSnapshot('css-import');
       var text = String(reader.result || '');
+      if (!cssResourcesAllowed(text)) {
+        setStatus(tx('MESSAGES_UNSAFE_CSS_RESOURCES'), true);
+        return;
+      }
+      pushUndoSnapshot('css-import');
       var meta = classifyCssImport(text, file.name);
       lastImportMeta = meta;
 

@@ -4,7 +4,7 @@ use strict;
 use warnings;
 
 package LoxBerry::Theme;
-our $VERSION = "4.0.1.64";
+our $VERSION = "4.0.1.65";
 
 use base 'Exporter';
 our @EXPORT_OK = qw(
@@ -214,9 +214,12 @@ sub list_themes
 	} @themes;
 }
 
+my %LEGACY_THEME_IDS = (classic => 'classic-lb', modern => 'soft-rounded', dark => 'glass');
+
 sub normalize_theme
 {
 	my ($id) = @_;
+	$id = $LEGACY_THEME_IDS{$id} // $id if defined $id && !ref($id);
 	my $theme = get_theme($id);
 	return $theme->{id} if $theme && $theme->{selectable};
 

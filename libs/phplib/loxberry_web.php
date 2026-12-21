@@ -1,11 +1,11 @@
 <?php
-// Version: 3.0.0.10 - Align theme validation and recovery with the Perl renderer.
+// Version: 3.0.0.11 - Align theme validation and recovery with the Perl renderer.
 
 require_once "loxberry_system.php";
 
 class LBWeb
 {
-	public static $LBWEBVERSION = "3.0.0.10";
+	public static $LBWEBVERSION = "3.0.0.11";
 	private const CORE_THEME_IDS = array('classic-lb', 'clean-admin', 'glass', 'soft-rounded');
 	
 	public static $lbpluginpage = "/admin/system/index.cgi";
@@ -71,6 +71,10 @@ class LBWeb
 
 	private static function normalizeTheme($id)
 	{
+		$legacy = array('classic' => 'classic-lb', 'modern' => 'soft-rounded', 'dark' => 'glass');
+		if (is_string($id)) {
+			$id = $legacy[$id] ?? $id;
+		}
 		$theme = self::themeInfo($id);
 		if ($theme && $theme['selectable']) {
 			return $theme;
@@ -138,6 +142,10 @@ class LBWeb
 		global $cfg;
 		$configuredTheme = isset($cfg->Base->Theme) ? $cfg->Base->Theme : 'classic-lb';
 		$theme = self::normalizeTheme($configuredTheme);
+		$protectedPath = preg_match('~\A/(?:admin|auth)/~', $_SERVER['SCRIPT_NAME'] ?? '');
+		if (!$protectedPath && $theme && $theme['scope'] !== 'core') {
+			$theme = self::themeInfo('classic-lb');
+		}
 		if (!$theme) {
 			$theme = array('id' => 'classic-lb', 'url' => '');
 		}
