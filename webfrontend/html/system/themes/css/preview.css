@@ -1,4 +1,4 @@
-/* LoxBerry Design Studio Preview - Version: 4.0.1.48 */
+/* LoxBerry Design Studio Preview - Version: 4.0.1.63 */
 /* Add the working wallpaper without changing the original preview layout. */
 .lb-main { position: relative; isolation: isolate; }
 .lb-main::before {
@@ -7,6 +7,20 @@
   background-position: center; background-size: cover;
   opacity: var(--cfw-studio-wallpaper-opacity, 1);
   filter: brightness(var(--cfw-studio-wallpaper-brightness, 1));
+}
+
+/* Liquid Glass draws its wallpaper on the fixed body layer. Fit its width to
+   the visible content area beside the sidebar. */
+body.lb-renderer-studio.theme-user-liquid-glass::before {
+  left: var(--cfw-liquid-preview-left, 0px);
+  right: var(--cfw-liquid-preview-right, 0px);
+  background-position: right center !important;
+  background-size: 100% auto !important;
+  background-attachment: scroll !important;
+  background-color: var(--lb-bg, #07101c) !important;
+}
+body.lb-renderer-studio.theme-user-liquid-glass .lb-main::before {
+  background-image: none;
 }
 
 /* Preserve the original tooltip contract within the Studio preview. */

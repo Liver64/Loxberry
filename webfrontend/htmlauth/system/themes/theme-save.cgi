@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# LoxBerry Design-Studio - Version: 4.0.1.48
+# LoxBerry Design-Studio - Version: 4.0.1.60
 # Validiert und speichert User-Themes sowie deren Sichtbarkeit.
 use strict;
 use warnings;
@@ -58,6 +58,8 @@ if (!$wallpaper_only && exists($data->{show_in_myloxberry})) {
         if !JSON::PP::is_bool($data->{show_in_myloxberry});
     $show_in_myloxberry = $data->{show_in_myloxberry};
 }
+# Horror bleibt im Studio und erscheint nie in Mein LoxBerry.
+$show_in_myloxberry = JSON::PP::false if $id eq 'user-horror';
 
 # Anzeigenamen validieren und Versionsnummer für das Speichern bestimmen.
 my $name = $wallpaper_only ? $existing->{name} : $data->{name};
@@ -78,6 +80,7 @@ my $import_meta = ref($data->{import_meta}) eq 'HASH' ? $data->{import_meta} : {
 my @asset_writes;
 my $wallpaper_src = ref($data->{wallpaper}) eq 'HASH' ? $data->{wallpaper} : {};
 my $wallpaper_image = '';
+my $wallpaper_dir = $id eq 'user-liquid-glass' ? 'theme-liquid-glass' : $id;
 if ($wallpaper_src->{enabled}) {
     $wallpaper_image = $wallpaper_src->{image} // '';
     ThemeStudio::error('400 Bad Request', 'invalidWallpaperImageData', 'Invalid wallpaper image') if ref($wallpaper_image);
@@ -92,11 +95,11 @@ if ($wallpaper_src->{enabled}) {
                     $type eq 'gif' ? substr($raw,0,6) =~ /\AGIF8[79]a\z/ :
                     substr($raw,0,4) eq 'RIFF' && substr($raw,8,4) eq 'WEBP';
         ThemeStudio::error('400 Bad Request', 'invalidWallpaperImageData', 'Image type does not match bytes') if !$valid;
-        $wallpaper_image = "assets/images/$id/wallpaper-" . substr(sha256_hex($raw),0,16) . ".$type";
+        $wallpaper_image = "assets/images/$wallpaper_dir/wallpaper-" . substr(sha256_hex($raw),0,16) . ".$type";
         my $target = eval { ThemeStudio::safe_asset($wallpaper_image) };
         ThemeStudio::error('500 Internal Server Error', 'saveFailed', 'Wallpaper storage is unavailable') if $@;
         push @asset_writes, [$target, $raw, 0644];
-    } elsif ($wallpaper_image =~ m{\Aassets/images/\Q$id\E/[A-Za-z0-9_.-]+\.(?:png|jpe?g|webp|gif)\z}i) {
+    } elsif ($wallpaper_image =~ m{\Aassets/images/(?:\Q$wallpaper_dir\E|\Q$id\E)/[A-Za-z0-9_.-]+\.(?:png|jpe?g|webp|gif)\z}i) {
         my $asset = eval { ThemeStudio::safe_asset($wallpaper_image) };
         ThemeStudio::error('400 Bad Request', 'invalidWallpaperImageData', 'Wallpaper asset is missing') if $@ || !-f $asset;
     } elsif ($wallpaper_image !~ m{\Ahttps?://[^\s"'<>\\]+\z}i) {

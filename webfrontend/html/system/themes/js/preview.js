@@ -1,5 +1,20 @@
-// LoxBerry Design Studio Preview - Version: 4.0.1.48
+// LoxBerry Design Studio Preview - Version: 4.0.1.63
 (function () { 'use strict';
+
+  if (document.body.classList.contains('theme-user-liquid-glass')) {
+    var previewMain = document.querySelector('.lb-main');
+    if (previewMain) {
+      var positionWallpaper = function () {
+        var bounds = previewMain.getBoundingClientRect();
+        var viewportWidth = document.documentElement.clientWidth;
+        document.body.style.setProperty('--cfw-liquid-preview-left', Math.max(0, bounds.left) + 'px');
+        document.body.style.setProperty('--cfw-liquid-preview-right', Math.max(0, viewportWidth - bounds.right) + 'px');
+      };
+      positionWallpaper();
+      window.addEventListener('resize', positionWallpaper);
+      if (typeof ResizeObserver === 'function') new ResizeObserver(positionWallpaper).observe(previewMain);
+    }
+  }
 
   // The browser top layer prevents table overflow and stacking contexts from clipping tooltips.
   document.querySelectorAll('.lb-tooltip-anchor').forEach(function (anchor, index) {

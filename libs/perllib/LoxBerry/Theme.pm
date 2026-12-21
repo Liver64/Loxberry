@@ -4,7 +4,7 @@ use strict;
 use warnings;
 
 package LoxBerry::Theme;
-our $VERSION = "4.0.1.49";
+our $VERSION = "4.0.1.59";
 
 use base 'Exporter';
 our @EXPORT_OK = qw(
@@ -144,9 +144,9 @@ sub get_theme
 	return undef if ref($cfg->{selectable}) && !JSON::PP::is_bool($cfg->{selectable});
 	return undef if ref($cfg->{name});
 
-	# Default these themes to hidden in My LoxBerry unless explicitly enabled.
-	if ($type eq 'user' && !exists $cfg->{show_in_myloxberry}
-			&& ($id eq 'user-horror' || $id eq 'user-classic-mac')) {
+	# Horror is Studio-only. Classic Mac can be explicitly enabled.
+	if ($type eq 'user' && ($id eq 'user-horror'
+			|| ($id eq 'user-classic-mac' && !exists $cfg->{show_in_myloxberry}))) {
 		$cfg->{show_in_myloxberry} = JSON::PP::false;
 	}
 

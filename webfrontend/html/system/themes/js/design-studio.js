@@ -1,4 +1,4 @@
-// LoxBerry Design Studio - Version: 4.0.1.58 - Report actual contrast failures instead of missing toggle aliases
+// LoxBerry Design Studio - Version: 4.0.1.59 - Report actual contrast failures instead of missing toggle aliases
 (function () {
   'use strict';
 
@@ -3875,7 +3875,11 @@
       return;
     }
     if (themeVisibilitySetting) themeVisibilitySetting.style.display = isWallpaperOnlyTheme() ? 'none' : '';
-    if (themeVisibility) themeVisibility.disabled = isWallpaperOnlyTheme();
+    if (themeVisibility) {
+      var studioOnly = themeId && themeId.value === 'user-horror';
+      if (studioOnly) themeVisibility.checked = false;
+      themeVisibility.disabled = isWallpaperOnlyTheme() || studioOnly;
+    }
     saveModal.hidden = false;
   }
   function closeSaveModal() { saveModal.hidden = true; }
