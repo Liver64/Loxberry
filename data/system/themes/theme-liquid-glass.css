@@ -1,0 +1,3142 @@
+/* LoxBerry Liquid Glass - Version: 1.0.2
+ * Integrated Studio user theme; registry: config/system/themes/liquid-glass.json
+ */
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) {
+	--lb-font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+
+	--lb-primary: #8fc7ff;
+	--lb-primary-hover: #b7dcff;
+	--lb-primary-dark: #5c9ed8;
+
+	--lb-danger: #ff6b7a;
+	--lb-info: #8fc7ff;
+	--lb-success: #8bc34a;
+	--lb-warning: #ffc857;
+
+	--lb-bg: #07101c;
+	--lb-text: #e8eef8;
+	--lb-text-secondary: #b9c7da;
+	--lb-text-muted: #8fa0b7;
+	--lb-border-color: rgba(255, 255, 255, 0.12);
+	--lb-liquid-wallpaper-dim-primary: 0.68;
+	--lb-liquid-wallpaper-dim-secondary: 0.58;
+	--lb-glass-card-alpha: 0.006;
+	--lb-glass-table-alpha: 0.000;
+	--lb-glass-table-cell-alpha: 0.000;
+
+	--lb-glass-input-alpha: 0.200;
+	--lb-glass-button-alpha: 0.140;
+	--lb-glass-hover-alpha: 0.035;
+	--lb-glass-active-alpha: 0.180;
+	--lb-glass-border-alpha: 0.085;
+	--lb-glass-highlight-alpha: 0.030;
+	--lb-glass-shadow-alpha: 0.090;
+	--lb-glass-text-input-alpha: 0.200;
+	--lb-table-header-bg: transparent;
+	--lb-table-header-text: var(--lb-text);
+	--lb-table-footer-bg: transparent;
+	--lb-table-footer-text: var(--lb-text);
+	--lb-table-border-width: 3px;
+	--lb-table-outer-border-width: 3px;
+	--lb-table-radius: 22px;
+	--lb-radius-table: var(--lb-table-radius);
+	--lb-glass-card-blur: none;
+	--lb-glass-table-blur: none;
+	--lb-glass-input-blur: none;
+	--lb-glass-button-blur: blur(10px) saturate(135%);
+	--lb-glass-toggle-blur: none;
+	--lb-glass-nav-blur: none;
+	--lb-radius: 18px;
+	--lb-radius-sm: 12px;
+	--lb-border: 1px solid var(--lb-border-color);
+	--lb-card-bg: rgba(255, 255, 255, var(--lb-glass-card-alpha));
+	--lb-card-border: 1px solid rgba(255, 255, 255, var(--lb-glass-border-alpha));
+	--lb-card-shadow:
+		0 12px 28px rgba(0, 0, 0, var(--lb-glass-shadow-alpha)),
+		inset 0 1px 1px rgba(255, 255, 255, var(--lb-glass-highlight-alpha));
+	--lb-glass-modal-alpha: 0.72;
+	--lb-modal-bg: rgba(255, 255, 255, var(--lb-glass-modal-alpha));
+	--lb-modal-text: var(--lb-light-surface-text, #111827);
+	--lb-modal-muted-text: var(--lb-light-surface-muted-text, #374151);
+	--lb-modal-border: rgba(255, 255, 255, 0.48);
+	--lb-modal-shadow: 0 22px 70px rgba(0, 0, 0, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.68);
+	--lb-modal-overlay-bg: rgba(0, 0, 0, 0.56);
+	--lb-btn-bg: rgba(255, 255, 255, var(--lb-glass-button-alpha));
+	--lb-btn-hover-bg: var(--lb-primary);
+	--lb-btn-text: #e8eef8;
+	--lb-btn-border: rgba(255, 255, 255, var(--lb-glass-border-alpha));
+	--lb-btn-radius: 14px;
+	--lb-btn-primary-bg: var(--lb-primary);
+	--lb-btn-primary-text: #ffffff;
+	--lb-btn-primary-border: var(--lb-primary-hover);
+	--lb-btn-group-bg: var(--lb-btn-bg);
+	--lb-btn-group-border: var(--lb-btn-border);
+	--lb-btn-group-inactive-bg: var(--lb-btn-bg);
+	--lb-btn-group-inactive-text: var(--lb-btn-text);
+	--lb-btn-group-inactive-border: var(--lb-btn-border);
+	--lb-btn-group-hover-bg: rgba(143, 199, 255, 0.22);
+	--lb-btn-group-hover-text: #ffffff;
+	--lb-btn-group-active-bg: var(--lb-primary);
+	--lb-btn-group-active-text: #ffffff;
+	--lb-btn-group-active-border: var(--lb-primary-hover);
+	--lb-btn-group-active-hover-bg: var(--lb-primary-hover);
+	--lb-btn-group-active-hover-text: #111827;
+	--lb-slider-active-bg: var(--lb-primary);
+	--lb-slider-fill-bg: var(--lb-slider-active-bg);
+	--lb-range-active-bg: var(--lb-slider-fill-bg);
+	--lb-slider-bg: rgba(255, 255, 255, 0.30);
+	--lb-slider-track-bg: var(--lb-slider-bg);
+	--lb-range-track-bg: var(--lb-slider-track-bg);
+	--lb-slider-border: rgba(255, 255, 255, 0.28);
+	--lb-slider-thumb-bg: var(--lb-slider-active-bg);
+	--lb-slider-thumb-border-color: rgba(255, 255, 255, 0.94);
+	--lb-slider-thumb-border-width: 3px;
+	--lb-slider-thumb-border: var(--lb-slider-thumb-border-color);
+	--lb-slider-thumb-shadow: 0 1px 5px rgba(0, 0, 0, 0.32);
+	--lb-slider-thumb-hover-shadow: 0 0 0 7px rgba(143, 199, 255, 0.22), var(--lb-slider-thumb-shadow);
+	--lb-slider-focus-shadow: 0 0 0 3px rgba(143, 199, 255, 0.24);
+	--lb-slider-value-bg: rgba(143, 199, 255, 0.12);
+	--lb-slider-value-border: rgba(143, 199, 255, 0.28);
+	--lb-slider-value-text: var(--lb-primary);
+	--lb-slider-compact-active-bg: var(--lb-slider-active-bg);
+	--lb-slider-compact-bg: var(--lb-slider-bg);
+	--lb-slider-compact-thumb-bg: var(--lb-slider-thumb-bg);
+	--lb-slider-compact-thumb-border: var(--lb-slider-thumb-border-color);
+	--lb-hover-bg: var(--lb-primary);
+	--lb-hover-text: #ffffff;
+	--lb-active-bg: var(--lb-primary);
+	--lb-active-text: #ffffff;
+	--lb-active-border: var(--lb-primary-hover);
+	--lb-tooltip-bg: var(--lb-primary);
+	--lb-tooltip-text: var(--lb-btn-primary-text);
+	--lb-tooltip-border: var(--lb-primary-hover);
+	--lb-surface-tooltip-bg: var(--lb-tooltip-bg);
+	--lb-surface-tooltip-text: var(--lb-tooltip-text);
+	--lb-surface-tooltip-border: var(--lb-tooltip-border);
+	--lb-header-btn-bg: rgba(255, 255, 255, 0.10);
+	--lb-header-btn-text: #e8eef8;
+	--lb-input-bg: rgba(255, 255, 255, var(--lb-glass-input-alpha));
+	--lb-input-border: rgba(255, 255, 255, var(--lb-glass-border-alpha));
+	--lb-input-text: #ffffff;
+	--lb-select-bg: var(--lb-input-bg);
+	--lb-select-text: #ffffff;
+	--lb-select-border: var(--lb-input-border);
+	--lb-select-hover-bg: rgba(255, 255, 255, var(--lb-glass-hover-alpha));
+	--lb-select-hover-text: #ffffff;
+	--lb-select-hover-border: var(--lb-primary);
+	--lb-select-option-bg: #ffffff;
+	--lb-select-option-text: var(--lb-light-surface-text, #111827);
+	--lb-jqm-text: #ffffff;
+	--lb-jqm-muted-text: var(--lb-text-secondary);
+	--lb-jqm-disabled-text: var(--lb-text-secondary);
+	--lb-light-surface-text: var(--lb-gray-900, #111827);
+	--lb-light-surface-muted-text: var(--lb-gray-700, #374151);
+	--lb-highlight-bg: rgba(255, 235, 120, 0.18);
+	--lb-toggle-bg: rgba(255, 255, 255, var(--lb-glass-input-alpha));
+	--lb-jqm-toggle-on-text: var(--lb-light-surface-text, #111827);
+	--lb-jqm-toggle-off-text: #ffffff;
+	--lb-jqm-toggle-off-bg: var(--lb-input-bg);
+	--lb-jqm-toggle-off-border: var(--lb-input-border);
+	--lb-jqm-toggle-disabled-bg: var(--lb-input-bg);
+	--lb-jqm-toggle-disabled-border: var(--lb-input-border);
+	--lb-jqm-toggle-disabled-text: var(--lb-jqm-toggle-off-text, #ffffff);
+	--lb-jqm-toggle-thumb-bg: #ffffff;
+	--lb-jqm-toggle-thumb-border: rgba(255, 255, 255, 0.78);
+	--lb-section-border: rgba(143, 199, 255, 0.45);
+	--lb-sidebar-bg: rgba(255, 255, 255, var(--lb-glass-card-alpha));
+	--lb-sidebar-text: rgba(232, 238, 248, 0.72);
+	--lb-sidebar-active-bg: rgba(143, 199, 255, var(--lb-glass-active-alpha));
+	--lb-sidebar-active-text: #ffffff;
+	--lb-sidebar-border: rgba(255, 255, 255, 0.08);
+	--lb-sidebar-section: rgba(232, 238, 248, 0.36);
+	--lb-tab-bar-bg: rgba(7, 16, 28, 0.42);
+	--lb-tab-bar-text: rgba(232, 238, 248, 0.68);
+	--lb-tab-bar-active: #ffffff;
+	--lb-backdrop-blur: var(--lb-glass-card-blur);
+	--lb-glow-primary: 0 0 18px rgba(143, 199, 255, 0.28);
+	--lb-glow-danger: 0 0 14px rgba(255, 107, 122, 0.28);
+	--lb-glow-warning: 0 0 16px rgba(255, 200, 87, 0.22);
+
+	min-height: 100vh;
+	background: transparent !important;
+	background-color: transparent !important;
+	color: var(--lb-text) !important;
+	font-family: var(--lb-font) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass)::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+
+	background:
+		linear-gradient(
+			135deg,
+			rgba(3, 8, 16, var(--lb-liquid-wallpaper-dim-primary, 0.68)),
+			rgba(10, 24, 38, var(--lb-liquid-wallpaper-dim-secondary, 0.58))
+		),
+		radial-gradient(
+			900px 500px at 15% 10%,
+			rgba(96, 130, 165, 0.10),
+			transparent 52%
+		),
+		radial-gradient(
+			900px 500px at 85% 90%,
+			rgba(73, 102, 133, 0.08),
+			transparent 54%
+		),
+		radial-gradient(
+			700px 420px at 65% 15%,
+			rgba(109, 172, 32, 0.035),
+			transparent 58%
+		),
+		url("/admin/system/themes/theme-file.cgi/assets/images/theme-liquid-glass/wallpaper.png") !important;
+
+	background-position: center center !important;
+	background-size: cover !important;
+	background-repeat: no-repeat !important;
+	background-attachment: fixed !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass)::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+
+	background:
+		linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+	background-size: 28px 28px;
+	opacity: 0.12;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) * {
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-main,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-layout,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-page,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-content,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-panel,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-panel-wrapper,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-body-a,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-body-c,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-overlay-a,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .page_content,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #page_content {
+	background: transparent !important;
+	color: var(--lb-text) !important;
+}
+html body.theme-user-liquid-glass .ui-page,
+html body.theme-user-liquid-glass .ui-page {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) h1,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) h2,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) h3,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) h4,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .heading,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-section-title {
+	color: var(--lb-text) !important;
+	font-family: var(--lb-font) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-section-title,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .wide {
+	border-bottom-color: var(--lb-section-border) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a:link,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a:visited {
+	color: var(--lb-primary) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a:hover {
+	color: var(--lb-primary-hover) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) label,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-form-label,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-form-help,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .hint,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) p[style*="--lb-gray-500"] {
+	color: #cccccc !important;
+	-webkit-text-fill-color: #cccccc !important;
+	font-weight: 400 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-form-help,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .hint {
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) span[style*="--lb-gray-500"] {
+	color: #cccccc !important;
+	-webkit-text-fill-color: #cccccc !important;
+	font-weight: 400 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-card,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-collapsible-content {
+	position: relative;
+	overflow: hidden;
+
+	background: var(--lb-card-bg) !important;
+	background-color: var(--lb-card-bg) !important;
+	background-image: none !important;
+
+	color: var(--lb-text) !important;
+
+	border: var(--lb-card-border) !important;
+	border-radius: var(--lb-radius) !important;
+
+	box-shadow: var(--lb-card-shadow) !important;
+
+	backdrop-filter: var(--lb-glass-card-blur) !important;
+	-webkit-backdrop-filter: var(--lb-glass-card-blur) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-card::before,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-collapsible-content::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+
+	background: linear-gradient(
+		180deg,
+		rgba(255, 255, 255, var(--lb-glass-highlight-alpha)),
+		rgba(255, 255, 255, 0.000) 70%
+	);
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-header {
+	background: rgba(255, 255, 255, var(--lb-glass-card-alpha)) !important;
+	background-color: rgba(255, 255, 255, var(--lb-glass-card-alpha)) !important;
+
+	border-bottom: 1px solid rgba(255, 255, 255, var(--lb-glass-border-alpha)) !important;
+
+	backdrop-filter: var(--lb-glass-nav-blur) !important;
+	-webkit-backdrop-filter: var(--lb-glass-nav-blur) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-header-title,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-header-title .hint {
+	color: var(--lb-text) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-header-btn {
+	background: var(--lb-header-btn-bg) !important;
+	color: var(--lb-header-btn-text) !important;
+	border: 1px solid rgba(255, 255, 255, 0.12) !important;
+	border-radius: 12px !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.10) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-header-btn:hover {
+	background: rgba(255, 255, 255, var(--lb-glass-hover-alpha)) !important;
+	box-shadow:
+		0 0 18px rgba(143, 199, 255, 0.16),
+		inset 0 1px 1px rgba(255, 255, 255, 0.18) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-sidebar {
+	background: rgba(7, 16, 28, 0.68) !important;
+	border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+
+	backdrop-filter: var(--lb-glass-nav-blur) !important;
+	-webkit-backdrop-filter: var(--lb-glass-nav-blur) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-sidebar-header,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-sidebar-header,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-sidebar-footer {
+	border-color: var(--lb-sidebar-border) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-sidebar-brand,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-sidebar-link,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-sidebar-link,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-sidebar-link:visited,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-sidebar-link:link {
+	color: var(--lb-sidebar-text) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-sidebar-link:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-sidebar-link:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-sidebar-link.active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-sidebar-link.active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-sidebar-link.active:visited {
+	background: var(--lb-sidebar-active-bg) !important;
+	color: var(--lb-sidebar-active-text) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-sidebar-link.active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-sidebar-link.active {
+	border-left-color: var(--lb-primary) !important;
+	box-shadow: inset 0 0 18px rgba(143, 199, 255, 0.12) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-tab-bar,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-tab-popup {
+	background: var(--lb-tab-bar-bg) !important;
+	border-color: rgba(255, 255, 255, 0.12) !important;
+
+	backdrop-filter: var(--lb-glass-nav-blur) !important;
+	-webkit-backdrop-filter: var(--lb-glass-nav-blur) !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #vuenavbar,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .vuenavbarcontainer,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .vuenavbarsubcontainer,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-navbar {
+	background: rgba(255, 255, 255, var(--lb-glass-card-alpha)) !important;
+	background-color: rgba(255, 255, 255, var(--lb-glass-card-alpha)) !important;
+	border-color: rgba(255, 255, 255, var(--lb-glass-border-alpha)) !important;
+
+	backdrop-filter: var(--lb-glass-nav-blur) !important;
+	-webkit-backdrop-filter: var(--lb-glass-nav-blur) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .vuenavbarelement,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .vuenavbarsubelement,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-navbar a {
+	background: transparent !important;
+	color: rgba(232, 238, 248, 0.70) !important;
+	border-color: rgba(255, 255, 255, 0.08) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .vuenavbarelement:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .vuenavbarsubelement:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-navbar a:hover {
+	background: rgba(255, 255, 255, 0.09) !important;
+	color: #ffffff !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .vuenavbarelement_active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .vuenavbarsubelement_active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-navbar .ui-btn-active {
+	background: rgba(143, 199, 255, 0.16) !important;
+	color: #ffffff !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-btn:visited,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-btn:link,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) button.lb-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input[type="submit"].lb-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input[type="button"].lb-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-btn.lb-btn {
+	background: var(--lb-btn-bg) !important;
+	background-color: rgba(255, 255, 255, var(--lb-glass-button-alpha)) !important;
+	background-image: none !important;
+
+	color: var(--lb-btn-text) !important;
+
+	border: 1px solid var(--lb-btn-border) !important;
+	border-radius: var(--lb-btn-radius) !important;
+
+	box-shadow:
+		0 8px 18px rgba(0, 0, 0, var(--lb-glass-shadow-alpha)),
+		inset 0 1px 1px rgba(255, 255, 255, var(--lb-glass-highlight-alpha)) !important;
+
+	backdrop-filter: var(--lb-glass-button-blur) !important;
+	-webkit-backdrop-filter: var(--lb-glass-button-blur) !important;
+
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-btn:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) button.lb-btn:hover {
+	background: var(--lb-btn-hover-bg) !important;
+	background-color: var(--lb-btn-hover-bg) !important;
+
+	color: #ffffff !important;
+	border-color: rgba(255, 255, 255, calc(var(--lb-glass-border-alpha) + 0.08)) !important;
+
+	box-shadow:
+		0 12px 24px rgba(0, 0, 0, var(--lb-glass-shadow-alpha)),
+		inset 0 1px 1px rgba(255, 255, 255, var(--lb-glass-highlight-alpha)),
+		0 0 18px rgba(143, 199, 255, 0.12) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-primary,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-btn-primary,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-btn-primary:visited,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-btn-primary:link,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) button.lb-btn-primary,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input[type="submit"].lb-btn-primary,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-link.lb-btn-primary {
+	background: var(--lb-btn-primary-bg) !important;
+	color: var(--lb-btn-primary-text) !important;
+	border-color: var(--lb-btn-primary-border) !important;
+
+	box-shadow:
+		0 0 18px rgba(143, 199, 255, 0.18),
+		inset 0 1px 1px rgba(255, 255, 255, 0.18) !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn.lb-active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn.is-active {
+	background: var(--lb-btn-primary-bg) !important;
+	background-color: var(--lb-active-bg) !important;
+	background-image: none !important;
+	color: var(--lb-active-text, #ffffff) !important;
+	-webkit-text-fill-color: var(--lb-active-text, #ffffff) !important;
+	border-color: var(--lb-active-border, var(--lb-btn-primary-border)) !important;
+	text-shadow: none !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group {
+	display: inline-flex !important;
+	align-items: stretch !important;
+	gap: 0 !important;
+	overflow: hidden !important;
+	border: 1px solid var(--lb-btn-group-border, var(--lb-btn-border)) !important;
+	border-radius: var(--lb-btn-group-radius, var(--lb-btn-radius, 14px)) !important;
+	box-shadow: none !important;
+	background: var(--lb-btn-group-bg, var(--lb-btn-bg)) !important;
+	background-color: var(--lb-btn-group-bg, var(--lb-btn-bg)) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group.lb-btn-group-vertical {
+	flex-direction: column !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group input[type="radio"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group input[type="checkbox"] {
+	position: absolute !important;
+	opacity: 0 !important;
+	pointer-events: none !important;
+	width: 1px !important;
+	height: 1px !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group > label,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group > .lb-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group .ui-btn {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	margin: 0 !important;
+	padding: 7px 14px !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	min-height: 0 !important;
+	line-height: 1.2 !important;
+	box-sizing: border-box !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group > label:not(:first-of-type),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group > .lb-btn:not(:first-child),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group .ui-btn:not(:first-child) {
+	border-left: 1px solid var(--lb-btn-group-border, var(--lb-btn-border)) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group.lb-btn-group-vertical > label:not(:first-of-type),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group.lb-btn-group-vertical > .lb-btn:not(:first-child),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group.lb-btn-group-vertical .ui-btn:not(:first-child) {
+	border-left: 0 !important;
+	border-top: 1px solid var(--lb-btn-group-border, var(--lb-btn-border)) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group input:checked + label,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group input:checked + label.lb-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group .lb-btn.ui-btn-active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group label.lb-btn.ui-btn-active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group label.ui-btn-active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group label.lb-checked,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group label.lb-btn.lb-active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-group label.lb-btn.is-active {
+	background: var(--lb-primary) !important;
+	background-color: var(--lb-primary) !important;
+	background-image: none !important;
+
+	color: var(--lb-btn-group-active-text, var(--lb-active-text, #ffffff)) !important;
+	-webkit-text-fill-color: var(--lb-btn-group-active-text, var(--lb-active-text, #ffffff)) !important;
+
+	box-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn-danger,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-btn-danger,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) button.lb-btn-danger {
+	background: rgba(255, 107, 122, 0.22) !important;
+	color: #ffffff !important;
+	border-color: rgba(255, 107, 122, 0.40) !important;
+	box-shadow: var(--lb-glow-danger) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-input,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-textarea,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="text"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="password"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="email"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="url"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="number"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="tel"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="search"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="time"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="date"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="datetime-local"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="month"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="week"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content textarea {
+	background: var(--lb-input-bg) !important;
+	background-color: rgba(255, 255, 255, var(--lb-glass-input-alpha)) !important;
+	background-image: none !important;
+
+	color: var(--lb-input-text) !important;
+	-webkit-text-fill-color: var(--lb-input-text) !important;
+
+	border-color: rgba(255, 255, 255, var(--lb-glass-border-alpha)) !important;
+	border-radius: var(--lb-radius-sm) !important;
+
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, var(--lb-glass-highlight-alpha)) !important;
+
+	backdrop-filter: var(--lb-glass-input-blur) !important;
+	-webkit-backdrop-filter: var(--lb-glass-input-blur) !important;
+
+	text-shadow: none !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-select,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content select {
+	background-color: var(--lb-select-bg, var(--lb-input-bg)) !important;
+	color: var(--lb-select-text, var(--lb-input-text, #ffffff)) !important;
+	-webkit-text-fill-color: var(--lb-select-text, var(--lb-input-text, #ffffff)) !important;
+	border-color: var(--lb-select-border, var(--lb-input-border)) !important;
+	border-radius: var(--lb-radius-sm) !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, var(--lb-glass-highlight-alpha)) !important;
+	backdrop-filter: var(--lb-glass-input-blur) !important;
+	-webkit-backdrop-filter: var(--lb-glass-input-blur) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-input:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-textarea:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content textarea:hover {
+	background: rgba(255, 255, 255, var(--lb-glass-hover-alpha)) !important;
+	background-color: rgba(255, 255, 255, var(--lb-glass-hover-alpha)) !important;
+	border-color: rgba(255, 255, 255, calc(var(--lb-glass-border-alpha) + 0.08)) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-select:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content select:hover {
+	background-color: var(--lb-select-hover-bg, rgba(255, 255, 255, var(--lb-glass-hover-alpha))) !important;
+	color: var(--lb-select-hover-text, var(--lb-select-text, #ffffff)) !important;
+	-webkit-text-fill-color: var(--lb-select-hover-text, var(--lb-select-text, #ffffff)) !important;
+	border-color: var(--lb-select-hover-border, var(--lb-primary)) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-input:focus,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-select:focus,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-textarea:focus,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input:focus,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content textarea:focus,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content select:focus {
+	border-color: rgba(143, 199, 255, 0.50) !important;
+	outline: none !important;
+	box-shadow:
+		0 0 0 3px rgba(143, 199, 255, 0.15),
+		inset 0 1px 1px rgba(255, 255, 255, 0.10) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input::placeholder,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) textarea::placeholder {
+	color: rgba(255, 255, 255, 0.72) !important;
+	-webkit-text-fill-color: rgba(255, 255, 255, 0.72) !important;
+	opacity: 1 !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input[type="time"]::-webkit-datetime-edit,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input[type="date"]::-webkit-datetime-edit,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input[type="datetime-local"]::-webkit-datetime-edit,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input[type="month"]::-webkit-datetime-edit,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input[type="week"]::-webkit-datetime-edit {
+	color: var(--lb-input-text, #ffffff) !important;
+	-webkit-text-fill-color: var(--lb-input-text, #ffffff) !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-input-text,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-input-search,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-select,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-select .ui-btn {
+	background: rgba(255, 255, 255, var(--lb-glass-input-alpha)) !important;
+	background-color: rgba(255, 255, 255, var(--lb-glass-input-alpha)) !important;
+	background-image: none !important;
+
+	color: var(--lb-input-text) !important;
+
+	border-color: rgba(255, 255, 255, var(--lb-glass-border-alpha)) !important;
+
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, var(--lb-glass-highlight-alpha)) !important;
+
+	backdrop-filter: var(--lb-glass-input-blur) !important;
+	-webkit-backdrop-filter: var(--lb-glass-input-blur) !important;
+
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-select .ui-btn:hover {
+	background: rgba(255, 255, 255, var(--lb-glass-hover-alpha)) !important;
+	background-color: rgba(255, 255, 255, var(--lb-glass-hover-alpha)) !important;
+	border-color: rgba(255, 255, 255, calc(var(--lb-glass-border-alpha) + 0.08)) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-input-text input,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-input-text textarea,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-input-search input,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-select .ui-btn span,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-select .ui-selectmenu-text {
+	color: var(--lb-jqm-text) !important;
+	-webkit-text-fill-color: var(--lb-jqm-text) !important;
+	text-shadow: none !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) select optgroup,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) select option {
+	color: var(--lb-select-option-text, var(--lb-light-surface-text, #111827)) !important;
+	-webkit-text-fill-color: var(--lb-select-option-text, var(--lb-light-surface-text, #111827)) !important;
+	background: var(--lb-select-option-bg, #ffffff) !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-radio .ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-checkbox .ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-controlgroup .ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-controlgroup-controls .ui-btn {
+	background: var(--lb-btn-bg) !important;
+	background-color: var(--lb-btn-bg) !important;
+	background-image: none !important;
+	color: var(--lb-jqm-text) !important;
+	-webkit-text-fill-color: var(--lb-jqm-text) !important;
+	border-color: var(--lb-btn-border) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-radio .ui-btn:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-checkbox .ui-btn:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-controlgroup .ui-btn:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-controlgroup-controls .ui-btn:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-radio .ui-btn.ui-btn-hover-a,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-checkbox .ui-btn.ui-btn-hover-a,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-controlgroup .ui-btn.ui-btn-hover-a,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-controlgroup-controls .ui-btn.ui-btn-hover-a {
+	background: var(--lb-btn-hover-bg) !important;
+	background-color: var(--lb-btn-hover-bg) !important;
+	background-image: none !important;
+	color: var(--lb-hover-text) !important;
+	-webkit-text-fill-color: var(--lb-hover-text) !important;
+	border-color: var(--lb-primary-hover) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-radio .ui-btn.ui-radio-on,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-checkbox .ui-btn.ui-checkbox-on,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-controlgroup .ui-btn.ui-btn-active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-controlgroup-controls .ui-btn.ui-btn-active {
+	background: var(--lb-active-bg) !important;
+	background-color: var(--lb-active-bg) !important;
+	background-image: none !important;
+	color: var(--lb-active-text) !important;
+	-webkit-text-fill-color: var(--lb-active-text) !important;
+	border-color: var(--lb-active-border) !important;
+	text-shadow: none !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-flipswitch {
+	background: var(--lb-jqm-toggle-off-bg, var(--lb-input-bg)) !important;
+	background-color: var(--lb-jqm-toggle-off-bg, var(--lb-input-bg)) !important;
+	background-image: none !important;
+	border-color: var(--lb-jqm-toggle-off-border, var(--lb-input-border)) !important;
+	color: var(--lb-jqm-toggle-off-text, #ffffff) !important;
+	-webkit-text-fill-color: var(--lb-jqm-toggle-off-text, #ffffff) !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, var(--lb-glass-highlight-alpha)) !important;
+	text-shadow: none !important;
+	opacity: 1 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-flipswitch.ui-flipswitch-active {
+	background: var(--lb-active-bg) !important;
+	background-color: var(--lb-active-bg) !important;
+	background-image: none !important;
+	border-color: var(--lb-active-border) !important;
+	color: var(--lb-jqm-toggle-on-text, var(--lb-light-surface-text, #111827)) !important;
+	-webkit-text-fill-color: var(--lb-jqm-toggle-on-text, var(--lb-light-surface-text, #111827)) !important;
+	text-shadow: none !important;
+	opacity: 1 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-flipswitch.ui-disabled,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-flipswitch.ui-state-disabled,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-disabled .ui-flipswitch,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-state-disabled .ui-flipswitch {
+	background: var(--lb-jqm-toggle-disabled-bg, var(--lb-jqm-toggle-off-bg, var(--lb-input-bg))) !important;
+	background-color: var(--lb-jqm-toggle-disabled-bg, var(--lb-jqm-toggle-off-bg, var(--lb-input-bg))) !important;
+	background-image: none !important;
+	border-color: var(--lb-jqm-toggle-disabled-border, var(--lb-jqm-toggle-off-border, var(--lb-input-border))) !important;
+	color: var(--lb-jqm-toggle-disabled-text, var(--lb-jqm-toggle-off-text, #ffffff)) !important;
+	-webkit-text-fill-color: var(--lb-jqm-toggle-disabled-text, var(--lb-jqm-toggle-off-text, #ffffff)) !important;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, var(--lb-glass-highlight-alpha)) !important;
+	text-shadow: none !important;
+	opacity: 1 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-flipswitch .ui-flipswitch-off {
+	color: var(--lb-jqm-toggle-off-text, #ffffff) !important;
+	-webkit-text-fill-color: var(--lb-jqm-toggle-off-text, #ffffff) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-flipswitch.ui-flipswitch-active .ui-flipswitch-on,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-flipswitch.ui-flipswitch-active .ui-btn-text,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-flipswitch.ui-flipswitch-active .ui-btn-inner,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-flipswitch.ui-flipswitch-active span {
+	color: var(--lb-jqm-toggle-on-text, var(--lb-light-surface-text, #111827)) !important;
+	-webkit-text-fill-color: var(--lb-jqm-toggle-on-text, var(--lb-light-surface-text, #111827)) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-flipswitch .ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-disabled .ui-flipswitch .ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-state-disabled .ui-flipswitch .ui-btn {
+	background: var(--lb-jqm-toggle-thumb-bg, #ffffff) !important;
+	background-color: var(--lb-jqm-toggle-thumb-bg, #ffffff) !important;
+	background-image: none !important;
+	border-color: var(--lb-jqm-toggle-thumb-border, rgba(255, 255, 255, 0.78)) !important;
+	box-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table:not(.lb-table),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table:not(.lb-table) td,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table:not(.lb-table) th {
+	color: var(--lb-text);
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table.tables,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .formtable,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-table {
+	background: rgba(255, 255, 255, var(--lb-glass-table-alpha)) !important;
+	background-color: rgba(255, 255, 255, var(--lb-glass-table-alpha)) !important;
+	background-image: none !important;
+
+	border-color: rgba(255, 255, 255, var(--lb-glass-border-alpha)) !important;
+	border-radius: var(--lb-radius) !important;
+
+	box-shadow:
+		0 10px 24px rgba(0, 0, 0, var(--lb-glass-shadow-alpha)),
+		inset 0 1px 1px rgba(255, 255, 255, var(--lb-glass-highlight-alpha)) !important;
+
+	backdrop-filter: var(--lb-glass-table-blur) !important;
+	-webkit-backdrop-filter: var(--lb-glass-table-blur) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table.tables th,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table.tables td {
+	background: rgba(255, 255, 255, var(--lb-glass-table-cell-alpha)) !important;
+	background-color: rgba(255, 255, 255, var(--lb-glass-table-cell-alpha)) !important;
+	background-image: none !important;
+
+	border-color: rgba(255, 255, 255, calc(var(--lb-glass-border-alpha) * 0.75)) !important;
+
+	backdrop-filter: var(--lb-glass-table-blur) !important;
+	-webkit-backdrop-filter: var(--lb-glass-table-blur) !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table.lb-table {
+	border-width: var(--lb-table-outer-border-width, var(--lb-table-border-width, 3px)) !important;
+	border-style: var(--lb-table-border-style, solid) !important;
+	border-color: var(--lb-primary) !important;
+	border-radius: var(--lb-table-radius, var(--lb-radius-table, 22px)) !important;
+	border-collapse: separate !important;
+	border-spacing: 0 !important;
+	overflow: hidden !important;
+
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table.lb-table > thead:first-child > tr:first-child > :first-child,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table.lb-table > tbody:first-child > tr:first-child > :first-child {
+	border-top-left-radius: var(--lb-table-radius, var(--lb-radius-table, 22px)) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table.lb-table > thead:first-child > tr:first-child > :last-child,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table.lb-table > tbody:first-child > tr:first-child > :last-child {
+	border-top-right-radius: var(--lb-table-radius, var(--lb-radius-table, 22px)) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table.lb-table > tfoot:last-child > tr:last-child > :first-child,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table.lb-table > tbody:last-child > tr:last-child > :first-child {
+	border-bottom-left-radius: var(--lb-table-radius, var(--lb-radius-table, 22px)) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table.lb-table > tfoot:last-child > tr:last-child > :last-child,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table.lb-table > tbody:last-child > tr:last-child > :last-child {
+	border-bottom-right-radius: var(--lb-table-radius, var(--lb-radius-table, 22px)) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-toggle {
+	width: 50px !important;
+	height: 22px !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-toggle-slider {
+	height: 22px !important;
+
+	background:
+		linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.015)),
+		rgba(120, 120, 120, var(--lb-glass-input-alpha)) !important;
+
+	border: 1px solid rgba(255, 255, 255, var(--lb-glass-border-alpha)) !important;
+	border-radius: 999px !important;
+
+	backdrop-filter: var(--lb-glass-toggle-blur) !important;
+	-webkit-backdrop-filter: var(--lb-glass-toggle-blur) !important;
+
+	box-shadow:
+		inset 0 1px 1px rgba(255, 255, 255, 0.65),
+		inset 0 -1px 2px rgba(0, 0, 0, 0.16),
+		0 6px 18px rgba(0, 0, 0, 0.20) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-toggle-slider::after {
+	content: "";
+	position: absolute;
+	left: 7px;
+	right: 7px;
+	top: 4px;
+	height: 7px;
+	border-radius: 999px;
+
+	background: rgba(255, 255, 255, 0.28);
+	filter: blur(1px);
+	pointer-events: none;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-toggle-slider::before {
+	width: 28px !important;
+	height: 20px !important;
+	left: 1px !important;
+	top: 1px !important;
+
+	border-radius: 999px !important;
+
+	background:
+		radial-gradient(
+			circle at 32% 26%,
+			rgba(255, 255, 255, 1),
+			rgba(255, 255, 255, 0.76) 45%,
+			rgba(235, 235, 235, 0.70) 100%
+		) !important;
+
+	box-shadow:
+		0 3px 9px rgba(0, 0, 0, 0.28),
+		inset 0 1px 1px rgba(255, 255, 255, 0.95),
+		inset 0 -1px 1px rgba(0, 0, 0, 0.10) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-toggle input:checked + .lb-toggle-slider {
+	background:
+		linear-gradient(145deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.10)),
+		rgba(90, 180, 255, 0.82) !important;
+
+	border-color: rgba(90, 180, 255, 0.95) !important;
+
+	box-shadow:
+		inset 0 1px 1px rgba(255, 255, 255, 0.70),
+		inset 0 -1px 2px rgba(0, 0, 0, 0.12),
+		0 0 18px rgba(143, 199, 255, 0.38),
+		0 6px 18px rgba(0, 0, 0, 0.18) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-toggle input:checked + .lb-toggle-slider::before {
+	transform: translateX(18px) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-status-ok,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .status-ok {
+	box-shadow: var(--lb-glow-primary) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-status-error,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .status-error {
+	box-shadow: var(--lb-glow-danger) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-status-warning,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .status-warning {
+	box-shadow: var(--lb-glow-warning) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .form-error,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .form-error-message {
+	color: #ff8b98 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-footer,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) [data-role="footer"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #footerright,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #footerleft,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-footer {
+	color: rgba(232, 238, 248, 0.42) !important;
+	background: transparent !important;
+	border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #notificationBlock,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #notificationItems {
+	color: #374151 !important;
+	-webkit-text-fill-color: #374151 !important;
+	text-shadow: none !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-info,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-warning,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-error,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-success {
+	color: #374151 !important;
+	-webkit-text-fill-color: #374151 !important;
+	text-shadow: none !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-info *,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-warning *,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-error *,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-success * {
+	color: #374151 !important;
+	-webkit-text-fill-color: #374151 !important;
+	text-shadow: none !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-info i,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-warning i,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-error i,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-success i {
+	color: #0f559a !important;
+	-webkit-text-fill-color: #0f559a !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-info button,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-warning button,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-error button,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-success button,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-info .lb-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-warning .lb-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-error .lb-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-success .lb-btn {
+	background: rgba(55, 65, 81, 0.14) !important;
+	background-color: rgba(55, 65, 81, 0.14) !important;
+	background-image: none !important;
+
+	color: #374151 !important;
+	-webkit-text-fill-color: #374151 !important;
+
+	border: 1px solid rgba(55, 65, 81, 0.28) !important;
+	border-radius: 12px !important;
+
+	box-shadow:
+		0 2px 6px rgba(0, 0, 0, 0.16),
+		inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+
+	text-shadow: none !important;
+	opacity: 1 !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-info button:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-warning button:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-error button:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-success button:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-info .lb-btn:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-warning .lb-btn:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-error .lb-btn:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-success .lb-btn:hover {
+	background: rgba(55, 65, 81, 0.24) !important;
+	background-color: rgba(55, 65, 81, 0.24) !important;
+
+	color: #111827 !important;
+	-webkit-text-fill-color: #111827 !important;
+
+	border-color: rgba(55, 65, 81, 0.45) !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #notificationBlock .lb-notify-box a.lb-btn.lb-btn-sm.lb-btn-icon,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #notificationBlock .lb-notify-box a.lb-btn.lb-btn-icon {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+
+	width: 45px !important;
+	min-width: 45px !important;
+	max-width: 45px !important;
+
+	height: 45px !important;
+	min-height: 45px !important;
+	max-height: 45px !important;
+
+	padding: 0 !important;
+	margin: 0 !important;
+
+	line-height: 45px !important;
+
+	background: rgba(255, 255, 255, 0.22) !important;
+	background-color: rgba(255, 255, 255, 0.22) !important;
+	background-image: none !important;
+
+	color: #0f559a !important;
+	-webkit-text-fill-color: #0f559a !important;
+
+	border: 1px solid rgba(15, 85, 154, 0.32) !important;
+	border-radius: var(--lb-btn-radius, 14px) !important;
+
+	box-shadow:
+		0 8px 18px rgba(0, 0, 0, 0.16),
+		inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
+
+	text-shadow: none !important;
+	opacity: 1 !important;
+	box-sizing: border-box !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #notifdeleteall {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 6px !important;
+
+	width: auto !important;
+	min-width: 270px !important;
+	height: 38px !important;
+	min-height: 38px !important;
+
+	padding: 0 16px !important;
+	margin: 0 !important;
+
+	line-height: 38px !important;
+
+	background: rgba(255, 255, 255, 0.26) !important;
+	background-color: rgba(255, 255, 255, 0.26) !important;
+	background-image: none !important;
+
+	color: #0f559a !important;
+	-webkit-text-fill-color: #ffffff !important;
+
+	border: 1px solid rgba(15, 85, 154, 0.42) !important;
+	border-radius: var(--lb-btn-radius, 14px) !important;
+
+	box-shadow:
+		0 8px 18px rgba(0, 0, 0, 0.18),
+		inset 0 1px 1px rgba(255, 255, 255, 0.60) !important;
+
+	text-shadow: none !important;
+	opacity: 1 !important;
+	box-sizing: border-box !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #notifdeleteall i {
+	font-size: 1rem !important;
+	line-height: 1 !important;
+
+	color: #0f559a !important;
+	-webkit-text-fill-color: #ffffff !important;
+
+	opacity: 1 !important;
+	text-shadow: none !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #notificationBlock .lb-notify-box a.lb-btn.lb-btn-sm.lb-btn-icon i,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #notificationBlock .lb-notify-box a.lb-btn.lb-btn-icon i {
+	font-size: 1.35rem !important;
+	line-height: 1 !important;
+
+	width: auto !important;
+	height: auto !important;
+
+	color: #0f559a !important;
+	-webkit-text-fill-color: #0f559a !important;
+
+	text-shadow: none !important;
+	opacity: 1 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-box a.lb-btn.lb-btn-icon:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #notificationBlock a.lb-btn.lb-btn-icon:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #notifdeleteall:hover {
+	background: var(--lb-btn-hover-bg, rgba(255, 255, 255, 0.28)) !important;
+	background-color: rgba(255, 255, 255, 0.32) !important;
+
+	color: #003f7f !important;
+	-webkit-text-fill-color: #003f7f !important;
+
+	border-color: rgba(15, 85, 154, 0.50) !important;
+
+	box-shadow:
+		0 10px 22px rgba(0, 0, 0, 0.22),
+		inset 0 1px 1px rgba(255, 255, 255, 0.65) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-notify-box a.lb-btn.lb-btn-icon:hover i,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #notificationBlock a.lb-btn.lb-btn-icon:hover i,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #notifdeleteall:hover i {
+	color: #003f7f !important;
+	-webkit-text-fill-color: #003f7f !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topics_table thead,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topics_table thead tr,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topics_table th,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topics_table tbody tr,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topics_table tbody tr:nth-child(even),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topics_table tbody tr:nth-child(odd),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topics_table tbody tr td {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topics_table th {
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	text-shadow: none !important;
+	border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topics_table tbody tr:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topics_table tbody tr:hover td {
+	background: rgba(255, 255, 255, 0.08) !important;
+	background-color: rgba(255, 255, 255, 0.08) !important;
+	background-image: none !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #http_table_search,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #udp_table_search,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input[data-type="search"] {
+	background: rgba(255, 255, 255, 0.10) !important;
+	background-color: rgba(255, 255, 255, 0.10) !important;
+	background-image: none !important;
+
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	caret-color: #ffffff !important;
+
+	border: 1px solid rgba(255, 255, 255, 0.28) !important;
+	border-radius: 12px !important;
+
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.18),
+		0 8px 22px rgba(0, 0, 0, 0.18) !important;
+
+	text-shadow: none !important;
+	outline: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #http_table_search:focus,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #udp_table_search:focus,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input[data-type="search"]:focus {
+	background: rgba(255, 255, 255, 0.16) !important;
+	background-color: rgba(255, 255, 255, 0.16) !important;
+
+	border-color: rgba(255, 255, 255, 0.45) !important;
+
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.24),
+		0 0 0 3px rgba(120, 190, 255, 0.18),
+		0 10px 26px rgba(0, 0, 0, 0.22) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #http_table_search::placeholder,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #udp_table_search::placeholder,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input[data-type="search"]::placeholder,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input#topic_filter.mqttgw-filter-input::placeholder {
+	color: rgba(255, 255, 255, 0.62) !important;
+	-webkit-text-fill-color: rgba(255, 255, 255, 0.62) !important;
+	opacity: 1 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input#topic_filter.mqttgw-filter-input::-webkit-input-placeholder {
+	color: #cccccc !important;
+	-webkit-text-fill-color: #cccccc !important;
+	opacity: 1 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input#topic_filter.mqttgw-filter-input::-moz-placeholder {
+	color: #cccccc !important;
+	opacity: 1 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) input#topic_filter.mqttgw-filter-input:-ms-input-placeholder {
+	color: #cccccc !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #filter_count,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-filter-count {
+	color: #cccccc !important;
+	-webkit-text-fill-color: #cccccc !important;
+	opacity: 1 !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topic[style*="color:black"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topic[style*="color: black"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topic[style*="color:Black"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topic[style*="color: BLACK"] {
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topic_payload {
+	color: var(--lb-primary, #8cc8ff) !important;
+	-webkit-text-fill-color: var(--lb-primary, #8cc8ff) !important;
+	text-shadow: none !important;
+	font-weight: 600 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .topic_time {
+	color: rgba(255, 255, 255, 0.82) !important;
+	-webkit-text-fill-color: rgba(255, 255, 255, 0.82) !important;
+	text-shadow: none !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #topic_groups_container,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #topic_groups_container summary,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #topic_groups_container strong,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #topic_groups_container span,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #topic_groups_container label,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-topic-row .mqttgw-topic-name,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-subgroup .mqttgw-topic-name,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-json-leaf .mqttgw-topic-name {
+	color: #111827 !important;
+	-webkit-text-fill-color: #111827 !important;
+	opacity: 1 !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #topic_groups_container .mqttgw-group-count,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #topic_groups_container .mqttgw-json-meta,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #topic_groups_container .mqttgw-topic-payload,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-topic-row-disabled,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-topic-row-disabled .mqttgw-topic-name,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-topic-row-disabled .mqttgw-topic-payload {
+	color: #374151 !important;
+	-webkit-text-fill-color: #374151 !important;
+	opacity: 1 !important;
+	text-shadow: none !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-traffic-panel,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-traffic-toolbar,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-traffic-row {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-traffic-panel-header {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-traffic-colheader,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-traffic-colheader span {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+
+	color: rgba(255, 255, 255, 0.82) !important;
+	-webkit-text-fill-color: rgba(255, 255, 255, 0.82) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-tgroup summary {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-traffic-row:hover {
+	background: rgba(255, 255, 255, 0.08) !important;
+	background-color: rgba(255, 255, 255, 0.08) !important;
+	background-image: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-traffic-row:hover span {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-tgroup summary:hover {
+	background: rgba(255, 255, 255, 0.06) !important;
+	background-color: rgba(255, 255, 255, 0.06) !important;
+	background-image: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-traffic-topic,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-traffic-topic em {
+	color: var(--lb-primary, #8cc8ff) !important;
+	-webkit-text-fill-color: var(--lb-primary, #8cc8ff) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .mqttgw-traffic-count {
+	color: var(--lb-primary, #8cc8ff) !important;
+	-webkit-text-fill-color: var(--lb-primary, #8cc8ff) !important;
+
+	background: rgba(255, 255, 255, 0.12) !important;
+	background-color: rgba(255, 255, 255, 0.12) !important;
+	background-image: none !important;
+
+	border: 1px solid rgba(140, 200, 255, 0.35) !important;
+	text-shadow: none !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-modal,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-modal-card,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-status-modal-card {
+	background: var(--lb-modal-bg) !important;
+	background-color: var(--lb-modal-bg) !important;
+	color: var(--lb-modal-text) !important;
+	-webkit-text-fill-color: var(--lb-modal-text) !important;
+	border: 1px solid var(--lb-modal-border) !important;
+	box-shadow: var(--lb-modal-shadow) !important;
+	backdrop-filter: blur(14px) saturate(160%) !important;
+	-webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-modal::backdrop {
+	background: var(--lb-modal-overlay-bg) !important;
+	backdrop-filter: blur(2px) !important;
+	-webkit-backdrop-filter: blur(2px) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-modal,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-status-modal {
+	background: var(--lb-modal-overlay-bg) !important;
+	backdrop-filter: blur(2px) !important;
+	-webkit-backdrop-filter: blur(2px) !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-modal,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-modal *,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-modal-card,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-modal-card *,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-status-modal-card,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-status-modal-card * {
+	color: var(--lb-modal-text) !important;
+	-webkit-text-fill-color: var(--lb-modal-text) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-modal-content p,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-modal-content div,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-modal-card p,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-modal-card div:not(.cfw-modal-actions),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-status-modal-hint {
+	color: var(--lb-modal-muted-text) !important;
+	-webkit-text-fill-color: var(--lb-modal-muted-text) !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-modal .lb-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-modal-card .lb-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-status-modal-card .lb-btn {
+	-webkit-text-fill-color: currentColor !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #Logfile {
+	background-color: #ffffff !important;
+	color: #8080FF !important;
+	text-shadow: none !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child {
+	color: #000000 !important;
+	-webkit-text-fill-color: #000000 !important;
+	text-shadow: none !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#6DAC20"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#6dac20"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#3333FF"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#3333ff"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#FF0000"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#ff0000"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="red"] {
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	text-shadow: none !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#DDEFFF"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#ddefff"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#FFFF33"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#ffff33"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#FFFF00"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#ffff00"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#FFA500"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#ffa500"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#FFFFFF"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="#ffffff"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details[id^="coll_package_"] table.lb-table tr > td:first-child[style*="orange"] {
+	color: #000000 !important;
+	-webkit-text-fill-color: #000000 !important;
+	text-shadow: none !important;
+}
+
+body.theme-user-liquid-glass label.active.lb-checked:not(#lb-lg-specificity):not(#lb-lg-specificity),
+body.theme-user-liquid-glass label.active.lb-checked:not(#lb-lg-specificity):not(#lb-lg-specificity),
+.theme-user-liquid-glass label.active.lb-checked:not(#lb-lg-specificity):not(#lb-lg-specificity),
+.theme-user-liquid-glass label.active.lb-checked:not(#lb-lg-specificity):not(#lb-lg-specificity),
+body.theme-user-liquid-glass label.lb-checked:not(#lb-lg-specificity):not(#lb-lg-specificity),
+body.theme-user-liquid-glass label.lb-checked:not(#lb-lg-specificity):not(#lb-lg-specificity),
+.theme-user-liquid-glass label.lb-checked:not(#lb-lg-specificity):not(#lb-lg-specificity),
+.theme-user-liquid-glass label.lb-checked:not(#lb-lg-specificity):not(#lb-lg-specificity),
+body.theme-user-liquid-glass input[type="radio"][data-role="none"]:checked + label:not(#lb-lg-specificity):not(#lb-lg-specificity),
+body.theme-user-liquid-glass input[type="radio"][data-role="none"]:checked + label:not(#lb-lg-specificity):not(#lb-lg-specificity),
+.theme-user-liquid-glass input[type="radio"][data-role="none"]:checked + label:not(#lb-lg-specificity):not(#lb-lg-specificity),
+.theme-user-liquid-glass input[type="radio"][data-role="none"]:checked + label:not(#lb-lg-specificity):not(#lb-lg-specificity),
+body.theme-user-liquid-glass input[type="checkbox"][data-role="none"]:checked + label:not(#lb-lg-specificity):not(#lb-lg-specificity),
+body.theme-user-liquid-glass input[type="checkbox"][data-role="none"]:checked + label:not(#lb-lg-specificity):not(#lb-lg-specificity),
+.theme-user-liquid-glass input[type="checkbox"][data-role="none"]:checked + label:not(#lb-lg-specificity):not(#lb-lg-specificity),
+.theme-user-liquid-glass input[type="checkbox"][data-role="none"]:checked + label:not(#lb-lg-specificity):not(#lb-lg-specificity) {
+	background: var(--lb-primary) !important;
+	background-color: var(--lb-primary) !important;
+	background-image: none !important;
+	border-color: var(--lb-primary-hover) !important;
+	color: var(--lb-btn-primary-text) !important;
+	-webkit-text-fill-color: var(--lb-btn-primary-text) !important;
+	text-shadow: none !important;
+}
+
+body.theme-user-liquid-glass label.active.lb-checked:hover:not(#lb-lg-specificity):not(#lb-lg-specificity),
+body.theme-user-liquid-glass label.active.lb-checked:hover:not(#lb-lg-specificity):not(#lb-lg-specificity),
+.theme-user-liquid-glass label.active.lb-checked:hover:not(#lb-lg-specificity):not(#lb-lg-specificity),
+.theme-user-liquid-glass label.active.lb-checked:hover:not(#lb-lg-specificity):not(#lb-lg-specificity),
+body.theme-user-liquid-glass label.lb-checked:hover:not(#lb-lg-specificity):not(#lb-lg-specificity),
+body.theme-user-liquid-glass label.lb-checked:hover:not(#lb-lg-specificity):not(#lb-lg-specificity),
+.theme-user-liquid-glass label.lb-checked:hover:not(#lb-lg-specificity):not(#lb-lg-specificity),
+.theme-user-liquid-glass label.lb-checked:hover:not(#lb-lg-specificity):not(#lb-lg-specificity),
+body.theme-user-liquid-glass input[type="radio"][data-role="none"]:checked + label:hover:not(#lb-lg-specificity):not(#lb-lg-specificity),
+body.theme-user-liquid-glass input[type="radio"][data-role="none"]:checked + label:hover:not(#lb-lg-specificity):not(#lb-lg-specificity),
+.theme-user-liquid-glass input[type="radio"][data-role="none"]:checked + label:hover:not(#lb-lg-specificity):not(#lb-lg-specificity),
+.theme-user-liquid-glass input[type="radio"][data-role="none"]:checked + label:hover:not(#lb-lg-specificity):not(#lb-lg-specificity) {
+	background: var(--lb-primary-hover) !important;
+	background-color: var(--lb-primary-hover) !important;
+	background-image: none !important;
+	border-color: var(--lb-primary-hover) !important;
+	color: var(--lb-btn-primary-text) !important;
+	-webkit-text-fill-color: var(--lb-btn-primary-text) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #pstatus,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #pstatus *,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #ajaxstatus,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #ajaxstatus *,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #savemessages,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) #savemessages *,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) div[style*="background-color:#ffff"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) div[style*="background-color: #ffff"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) div[style*="background-color:#FFFF"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) div[style*="background-color: #FFFF"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) td[style*="background-color:#ffff"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) td[style*="background-color: #ffff"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) td[style*="background-color:#FFFF"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) td[style*="background-color: #FFFF"] {
+	color: var(--lb-light-surface-text) !important;
+	-webkit-text-fill-color: var(--lb-light-surface-text) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content a.ui-btn:not(.sf-btn):not(.ui-slider-handle):not(.ui-select .ui-btn):not(.ui-radio .ui-btn):not(.ui-checkbox .ui-btn):not(.ui-controlgroup .ui-btn):not(.ui-controlgroup-controls .ui-btn):not(.ui-flipswitch .ui-btn),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content button.ui-btn:not(.sf-btn):not(.ui-select .ui-btn):not(.ui-radio .ui-btn):not(.ui-checkbox .ui-btn):not(.ui-controlgroup .ui-btn):not(.ui-controlgroup-controls .ui-btn):not(.ui-flipswitch .ui-btn),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="button"].ui-btn:not(.sf-btn),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="submit"].ui-btn:not(.sf-btn) {
+	background: var(--lb-btn-bg) !important;
+	background-color: var(--lb-btn-bg) !important;
+	background-image: none !important;
+	color: var(--lb-btn-text) !important;
+	-webkit-text-fill-color: var(--lb-btn-text) !important;
+	border-color: var(--lb-btn-border) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content a.ui-btn:not(.sf-btn):not(.ui-slider-handle):not(.ui-select .ui-btn):not(.ui-radio .ui-btn):not(.ui-checkbox .ui-btn):not(.ui-controlgroup .ui-btn):not(.ui-controlgroup-controls .ui-btn):not(.ui-flipswitch .ui-btn):hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content button.ui-btn:not(.sf-btn):not(.ui-select .ui-btn):not(.ui-radio .ui-btn):not(.ui-checkbox .ui-btn):not(.ui-controlgroup .ui-btn):not(.ui-controlgroup-controls .ui-btn):not(.ui-flipswitch .ui-btn):hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="button"].ui-btn:not(.sf-btn):hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="submit"].ui-btn:not(.sf-btn):hover {
+	background: var(--lb-btn-hover-bg) !important;
+	background-color: var(--lb-btn-hover-bg) !important;
+	background-image: none !important;
+	color: var(--lb-hover-text) !important;
+	-webkit-text-fill-color: var(--lb-hover-text) !important;
+	border-color: var(--lb-primary-hover) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .ui-state-disabled,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .ui-disabled {
+	opacity: 0.82 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .ui-state-disabled .ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .ui-disabled .ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content button:disabled,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="button"]:disabled,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content input[type="submit"]:disabled {
+	background: var(--lb-btn-bg) !important;
+	background-color: var(--lb-btn-bg) !important;
+	background-image: none !important;
+	color: var(--lb-jqm-disabled-text) !important;
+	-webkit-text-fill-color: var(--lb-jqm-disabled-text) !important;
+	border-color: var(--lb-btn-border) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-frame.lb-table-frame-dropdowns,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-frame.lb-table-frame-dropdowns.lb-table-frame-mask-corners,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-frame-dropdowns {
+	overflow: visible !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) table.lb-table.lb-table-dropdowns-visible,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table.lb-table-dropdowns-visible,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-dropdowns-visible {
+	overflow: visible !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-dropdowns-visible th,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-dropdowns-visible td,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-dropdowns-visible tr,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-dropdowns-visible thead,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-dropdowns-visible tbody,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-dropdowns-visible tfoot {
+	overflow: visible !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-dropdowns-visible .lb-tooltip-anchor,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-dropdowns-visible .lb-dropdown-layer,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-frame-dropdowns .lb-tooltip-anchor,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-frame-dropdowns .lb-dropdown-layer {
+	position: relative;
+	z-index: 20;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-dropdowns-visible .lb-tooltip-anchor:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-dropdowns-visible .lb-tooltip-anchor:focus-within,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-dropdowns-visible .lb-tooltip-anchor.is-open,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-frame-dropdowns .lb-tooltip-anchor:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-frame-dropdowns .lb-tooltip-anchor:focus-within,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-frame-dropdowns .lb-tooltip-anchor.is-open {
+	z-index: 3000 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-dropdowns-visible .lb-tooltip,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-table-frame-dropdowns .lb-tooltip {
+	z-index: 3001 !important;
+}
+
+.slider-wrapper{
+    width:420px;
+}
+
+.slider-container{
+    position:relative;
+	overflow:visible;
+    height:8px;
+
+    background:rgba(255,255,255,.25);
+
+    border-radius:999px;
+
+    backdrop-filter:blur(12px);
+}
+
+.slider-progress{
+    position:absolute;
+    left:0;
+    top:0;
+
+    height:100%;
+    width:0;
+	z-index:1;
+
+    border-radius:999px;
+
+    background:var(--lb-primary, #45a8f3);
+}
+
+.slider-thumb-glass{
+    position:absolute;
+    left:0;
+    top:50%;
+
+    width:46px;
+    height:26px;
+	
+	z-index:20;
+
+    transform:translate(-50%,-50%);
+
+    border-radius:999px;
+	
+	will-change: transform;
+    transform-style: preserve-3d;
+
+	background:rgba(255,255,255,.65);
+
+    overflow:visible;
+
+    cursor:pointer;
+
+    box-shadow:
+        0 1px 8px rgba(0,30,63,.15),
+        0 0 2px rgba(0,9,20,.1);
+
+    transition:
+    transform .12s ease,
+    background .18s ease,
+    opacity .18s ease;
+}
+
+.slider-thumb-glass:hover{
+    transform:
+        translate(-50%,-50%)
+        scale(1.03);
+}
+
+.slider-thumb-glass:active{
+    transform:
+		translate(-50%,-50%)
+		scale(1.02);
+}
+
+.slider-tooltip{
+    position:absolute;
+
+    left:50%;
+    top:-45px;
+
+    transform:translateX(-50%);
+
+    min-width:60px;
+
+    text-align:center;
+	
+	z-index:100;
+
+    padding:6px 12px;
+
+    color:white;
+
+    font-weight:700;
+    font-size:14px;
+
+    border-radius:999px;
+
+    background:
+        rgba(255,255,255,.18);
+
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+
+    border:
+        1px solid rgba(255,255,255,.35);
+
+    box-shadow:
+        0 8px 24px rgba(0,0,0,.18);
+
+    pointer-events:none;
+	
+	
+	opacity:1 !important;
+    display:block !important;
+
+}
+
+.slider-tooltip::after{
+    content:"";
+
+    position:absolute;
+
+    left:50%;
+    bottom:-6px;
+
+    width:12px;
+    height:12px;
+
+    transform:
+        translateX(-50%)
+        rotate(45deg);
+
+    background:
+        rgba(255,255,255,.18);
+
+    backdrop-filter:blur(16px);
+}
+
+.slider-thumb-glass-filter{
+    position:absolute;
+    inset:-2px;
+	
+	pointer-events:none;
+	border-radius:999px;
+
+    overflow:hidden;
+
+	will-change: filter;
+	
+    filter:url(#mini-liquid-lens);
+
+    backdrop-filter:blur(1px);
+    -webkit-backdrop-filter:blur(1px);
+
+    opacity:0;
+}
+
+.slider-thumb-glass-overlay{
+    position:absolute;
+    inset:0;
+
+    background:
+        rgba(255,255,255,.14);
+
+    opacity:0;
+}
+
+.slider-thumb-glass-specular{
+    position:absolute;
+    inset:0;
+
+    border-radius:inherit;
+
+    box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,.7),
+        inset 0 0 22px rgba(255,255,255,.6),
+        inset -1px -1px 0 rgba(69,168,243,.12);
+
+    opacity:0;
+}
+
+.slider-thumb-glass.active{
+    background:rgba(255,255,255,.32);
+}
+
+.slider-thumb-glass.active .slider-thumb-glass-filter,
+.slider-thumb-glass.active .slider-thumb-glass-overlay,
+.slider-thumb-glass.active .slider-thumb-glass-specular{
+    border-radius:999px;
+}
+
+
+.min-max{
+    display:flex;
+    justify-content:space-between;
+
+    margin-top:15px;
+
+    color:white;
+
+    font-weight:600;
+
+    text-shadow:
+        0 2px 10px rgba(0,0,0,.2);
+}
+
+.lb-slider-wrap-liquid-glass {
+	display: flex;
+	align-items: flex-start;
+	width: 100%;
+	gap: 14px;
+}
+
+.lb-slider-wrap-liquid-glass > input.lb-slider {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	overflow: hidden !important;
+	clip: rect(0 0 0 0) !important;
+	clip-path: inset(50%) !important;
+	white-space: nowrap !important;
+	opacity: 0 !important;
+	pointer-events: none !important;
+}
+
+.lb-liquid-slider-main {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.lb-slider-wrap-liquid-glass .slider-wrapper {
+	width: 100%;
+}
+
+.lb-slider-wrap-liquid-glass > .lb-slider-value {
+	flex: 0 0 auto;
+	position: static !important;
+	margin-left: 0;
+	white-space: nowrap;
+}
+
+.lb-slider-wrap-liquid-glass .slider-tooltip {
+	display: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-summary-table,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-pre {
+	color: var(--lb-light-surface-text, #111827) !important;
+	-webkit-text-fill-color: var(--lb-light-surface-text, #111827) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card :is(h1, h2, h3, h4, h5, h6, th, td, p, label, strong, code),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config :is(h1, h2, h3, h4, h5, h6, th, td, p, label, strong, code),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-summary-table :is(th, td, label, strong, code),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-pre,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-pre code {
+	color: var(--lb-light-surface-text, #111827) !important;
+	-webkit-text-fill-color: var(--lb-light-surface-text, #111827) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-muted,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-muted *,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card small,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config small {
+	color: var(--lb-light-surface-muted-text, #374151) !important;
+	-webkit-text-fill-color: var(--lb-light-surface-muted-text, #374151) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card input[type="text"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card input[type="number"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card input[type="password"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card input[type="email"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card input[type="url"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card input:not([type]),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card select,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card textarea,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config input[type="text"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config input[type="number"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config input[type="password"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config input[type="email"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config input[type="url"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config input:not([type]),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config select,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config textarea {
+	color: var(--lb-light-surface-text, #111827) !important;
+	-webkit-text-fill-color: var(--lb-light-surface-text, #111827) !important;
+	caret-color: var(--lb-light-surface-text, #111827) !important;
+	text-shadow: none !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-state-badge,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-small-badge,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-btn-success,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-btn-warning,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-btn-danger,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-btn-purple,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-btn-grey,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-btn-primary {
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-msg.success,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-msg.success *,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-pair-status.paired,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-pair-status.paired * {
+	color: #1e8449 !important;
+	-webkit-text-fill-color: #1e8449 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-msg.error,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-msg.error * {
+	color: #922b21 !important;
+	-webkit-text-fill-color: #922b21 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-msg.info,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-msg.info * {
+	color: #1a5276 !important;
+	-webkit-text-fill-color: #1a5276 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-pair-status.unpaired,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-pair-status.unpaired * {
+	color: #a04000 !important;
+	-webkit-text-fill-color: #a04000 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-tag,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-tag * {
+	color: #47606d !important;
+	-webkit-text-fill-color: #47606d !important;
+}
+
+body.theme-user-liquid-glass,
+body.theme-user-liquid-glass {
+  --lb-lg-real-layer-bg: rgba(255,255,255,0.050);
+  --lb-lg-real-layer-border: rgba(255,255,255,0.18);
+  --lb-lg-real-layer-highlight: rgba(255,255,255,0.34);
+  --lb-lg-real-layer-shadow: rgba(0,0,0,0.28);
+  --lb-lg-real-layer-radius: 16px;
+}
+
+body.theme-user-liquid-glass .lb-lg-real-glass,
+body.theme-user-liquid-glass .lb-lg-real-glass {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+
+  border: 1px solid var(--lb-lg-real-layer-border) !important;
+  border-radius: var(--lb-lg-real-layer-radius) !important;
+
+  box-shadow:
+    0 8px 22px var(--lb-lg-real-layer-shadow),
+    inset 0 0 0 1px rgba(255,255,255,0.10),
+    inset 0 0 10px rgba(255,255,255,0.14) !important;
+
+  color: var(--lb-text, #ffffff) !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.44) !important;
+
+  --lb-lg-wave-x: 0px;
+  --lb-lg-wave-y: 0px;
+  --lb-lg-wave-rotate: 0deg;
+  --lb-lg-wave-scale: 1.075;
+}
+
+body.theme-user-liquid-glass .lb-lg-glass-filter,
+body.theme-user-liquid-glass .lb-lg-glass-filter {
+  position: absolute !important;
+  inset: -18px !important;
+  z-index: 0 !important;
+
+  background:
+    radial-gradient(
+      ellipse at 22% 18%,
+      rgba(255,255,255,0.012),
+      rgba(255,255,255,0.004) 38%,
+      rgba(255,255,255,0.001) 72%,
+      transparent 100%
+    ) !important;
+
+  backdrop-filter: blur(0.35px) saturate(185%) contrast(106%) !important;
+  -webkit-backdrop-filter: blur(0.35px) saturate(185%) contrast(106%) !important;
+
+  filter: url("#lb-lg-distort") !important;
+
+  transform:
+    translate3d(var(--lb-lg-wave-x), var(--lb-lg-wave-y), 0)
+    rotate(var(--lb-lg-wave-rotate))
+    scale(var(--lb-lg-wave-scale)) !important;
+  transform-origin: 50% 50% !important;
+
+  will-change: transform, filter !important;
+  pointer-events: none !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-real-glass.lb-lg-is-moving .lb-lg-glass-filter,
+body.theme-user-liquid-glass .lb-lg-real-glass.lb-lg-is-moving .lb-lg-glass-filter {
+  background:
+    radial-gradient(
+      ellipse at 22% 18%,
+      rgba(255,255,255,0.026),
+      rgba(255,255,255,0.010) 38%,
+      rgba(255,255,255,0.002) 72%,
+      transparent 100%
+    ) !important;
+
+  backdrop-filter: blur(0.25px) saturate(200%) contrast(112%) !important;
+  -webkit-backdrop-filter: blur(0.25px) saturate(200%) contrast(112%) !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-glass-overlay,
+body.theme-user-liquid-glass .lb-lg-glass-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255,255,255,0.13),
+      rgba(255,255,255,0.048) 45%,
+      rgba(255,255,255,0.014)
+    ) !important;
+  background-color: var(--lb-lg-real-layer-bg) !important;
+
+  pointer-events: none !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-glass-specular,
+body.theme-user-liquid-glass .lb-lg-glass-specular {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 2 !important;
+  border-radius: inherit !important;
+
+  background:
+    radial-gradient(
+      ellipse at 18% 10%,
+      rgba(255,255,255,0.38),
+      rgba(255,255,255,0.12) 22%,
+      rgba(255,255,255,0.035) 48%,
+      transparent 72%
+    ),
+    linear-gradient(
+      115deg,
+      transparent 0%,
+      rgba(255,255,255,0.035) 36%,
+      rgba(255,255,255,0.14) 49%,
+      rgba(255,255,255,0.030) 62%,
+      transparent 100%
+    ) !important;
+
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.16),
+    inset 0 0 8px rgba(255,255,255,0.14) !important;
+
+  opacity: 0.46 !important;
+  transform: none !important;
+  animation: none !important;
+
+  pointer-events: none !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-real-glass.lb-lg-is-moving .lb-lg-glass-specular,
+body.theme-user-liquid-glass .lb-lg-real-glass.lb-lg-is-moving .lb-lg-glass-specular {
+  inset: -12% !important;
+  opacity: 0.68 !important;
+  animation: lb-lg-real-specular-drift 1.2s ease-out infinite alternate !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-real-glass:hover,
+body.theme-user-liquid-glass .lb-lg-real-glass:hover {
+  border-color: rgba(255,255,255,0.24) !important;
+
+  box-shadow:
+    0 9px 24px rgba(0,0,0,0.30),
+    inset 0 0 0 1px rgba(255,255,255,0.12),
+    inset 0 0 12px rgba(255,255,255,0.16) !important;
+}
+
+@keyframes lb-lg-real-specular-drift {
+  0% {
+    transform: translate3d(-5%, -3%, 0) rotate(-2deg);
+  }
+
+  100% {
+    transform: translate3d(5%, 3%, 0) rotate(2deg);
+  }
+}
+
+body.theme-user-liquid-glass .lb-lg-glass-content,
+body.theme-user-liquid-glass .lb-lg-glass-content,
+body.theme-user-liquid-glass .lb-lg-real-glass > input,
+body.theme-user-liquid-glass .lb-lg-real-glass > input,
+body.theme-user-liquid-glass .lb-lg-real-glass > textarea,
+body.theme-user-liquid-glass .lb-lg-real-glass > textarea,
+body.theme-user-liquid-glass .lb-lg-real-glass > select,
+body.theme-user-liquid-glass .lb-lg-real-glass > select {
+  position: relative !important;
+  z-index: 3 !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-real-glass > input,
+body.theme-user-liquid-glass .lb-lg-real-glass > input,
+body.theme-user-liquid-glass .lb-lg-real-glass > textarea,
+body.theme-user-liquid-glass .lb-lg-real-glass > textarea {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--lb-text, #ffffff) !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-real-glass > select,
+body.theme-user-liquid-glass .lb-lg-real-glass > select {
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--lb-select-text, var(--lb-input-text, #ffffff)) !important;
+  -webkit-text-fill-color: var(--lb-select-text, var(--lb-input-text, #ffffff)) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-user-liquid-glass .lb-lg-glass-specular,
+  body.theme-user-liquid-glass .lb-lg-glass-specular,
+  body.theme-user-liquid-glass .lb-lg-glass-filter,
+  body.theme-user-liquid-glass .lb-lg-glass-filter {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+body.theme-user-liquid-glass .lb-lg-real-glass > :not(.lb-lg-glass-filter):not(.lb-lg-glass-overlay):not(.lb-lg-glass-specular),
+body.theme-user-liquid-glass .lb-lg-real-glass > :not(.lb-lg-glass-filter):not(.lb-lg-glass-overlay):not(.lb-lg-glass-specular) {
+  position: relative !important;
+  z-index: 3 !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-native-glass,
+body.theme-user-liquid-glass .lb-lg-native-glass {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: stretch !important;
+  vertical-align: middle !important;
+  box-sizing: border-box !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-native-select,
+body.theme-user-liquid-glass .lb-lg-native-select,
+body.theme-user-liquid-glass .lb-lg-native-time,
+body.theme-user-liquid-glass .lb-lg-native-time {
+  min-height: 32px !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-native-textarea,
+body.theme-user-liquid-glass .lb-lg-native-textarea {
+  align-items: stretch !important;
+  min-height: 4.5em !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-native-button,
+body.theme-user-liquid-glass .lb-lg-native-button {
+  min-height: 0 !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-native-glass > input,
+body.theme-user-liquid-glass .lb-lg-native-glass > input,
+body.theme-user-liquid-glass .lb-lg-native-glass > textarea,
+body.theme-user-liquid-glass .lb-lg-native-glass > textarea {
+  position: relative !important;
+  z-index: 3 !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+
+  margin: 0 !important;
+
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+
+  color: var(--lb-input-text, var(--lb-text, #ffffff)) !important;
+  -webkit-text-fill-color: var(--lb-input-text, var(--lb-text, #ffffff)) !important;
+
+  border: 0 !important;
+  border-radius: inherit !important;
+  box-shadow: none !important;
+  outline: none !important;
+  text-shadow: none !important;
+
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+
+  box-sizing: border-box !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-native-glass > select,
+body.theme-user-liquid-glass .lb-lg-native-glass > select {
+  position: relative !important;
+  z-index: 3 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  background-color: transparent !important;
+  color: var(--lb-select-text, var(--lb-input-text, #ffffff)) !important;
+  -webkit-text-fill-color: var(--lb-select-text, var(--lb-input-text, #ffffff)) !important;
+  border: 0 !important;
+  border-radius: inherit !important;
+  box-shadow: none !important;
+  outline: none !important;
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-sizing: border-box !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-native-glass > textarea,
+body.theme-user-liquid-glass .lb-lg-native-glass > textarea {
+  min-height: inherit !important;
+  resize: vertical !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-native-glass > select,
+body.theme-user-liquid-glass .lb-lg-native-glass > select {
+  cursor: pointer !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-native-button > input,
+body.theme-user-liquid-glass .lb-lg-native-button > input {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  font: inherit !important;
+  line-height: 1.2 !important;
+  padding: 7px 14px !important;
+  text-align: center !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-native-time > input,
+body.theme-user-liquid-glass .lb-lg-native-time > input {
+  color-scheme: dark !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-native-time > input::-webkit-calendar-picker-indicator,
+body.theme-user-liquid-glass .lb-lg-native-time > input::-webkit-calendar-picker-indicator {
+  filter: invert(1) opacity(0.78) !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-native-glass:focus-within,
+body.theme-user-liquid-glass .lb-lg-native-glass:focus-within {
+  border-color: rgba(143,199,255,0.52) !important;
+  box-shadow:
+    0 9px 24px rgba(0,0,0,0.30),
+    0 0 0 3px rgba(143,199,255,0.14),
+    inset 0 0 0 1px rgba(255,255,255,0.16),
+    inset 0 0 12px rgba(255,255,255,0.18) !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-native-glass.lb-lg-is-disabled,
+body.theme-user-liquid-glass .lb-lg-native-glass.lb-lg-is-disabled,
+body.theme-user-liquid-glass .lb-lg-native-glass.lb-lg-is-readonly,
+body.theme-user-liquid-glass .lb-lg-native-glass.lb-lg-is-readonly {
+  opacity: 0.58 !important;
+  filter: saturate(0.72) !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-native-glass.lb-lg-is-disabled .lb-lg-glass-overlay,
+body.theme-user-liquid-glass .lb-lg-native-glass.lb-lg-is-disabled .lb-lg-glass-overlay {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255,255,255,0.080),
+      rgba(255,255,255,0.032) 45%,
+      rgba(255,255,255,0.010)
+    ) !important;
+}
+
+body.theme-user-liquid-glass .lb-lg-native-glass.lb-lg-is-disabled > input,
+body.theme-user-liquid-glass .lb-lg-native-glass.lb-lg-is-disabled > input,
+body.theme-user-liquid-glass .lb-lg-native-glass.lb-lg-is-disabled > textarea,
+body.theme-user-liquid-glass .lb-lg-native-glass.lb-lg-is-disabled > textarea,
+body.theme-user-liquid-glass .lb-lg-native-glass.lb-lg-is-disabled > select,
+body.theme-user-liquid-glass .lb-lg-native-glass.lb-lg-is-disabled > select {
+  color: var(--lb-text-secondary, #b9c7da) !important;
+  -webkit-text-fill-color: var(--lb-text-secondary, #b9c7da) !important;
+  cursor: not-allowed !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config {
+	--lb-input-text: var(--lb-light-surface-text, #111827);
+	--lb-jqm-text: var(--lb-light-surface-text, #111827);
+	--lb-select-text: var(--lb-light-surface-text, #111827);
+	--lb-select-option-text: var(--lb-light-surface-text, #111827);
+	--lb-btn-text: var(--lb-light-surface-text, #111827);
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .ui-select,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .ui-select .ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .ui-select,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .ui-select .ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .lb-lg-native-glass:has(> select),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .lb-lg-native-glass:has(> select) {
+	background: #ffffff !important;
+	background-color: #ffffff !important;
+	background-image: none !important;
+	color: var(--lb-light-surface-text, #111827) !important;
+	-webkit-text-fill-color: var(--lb-light-surface-text, #111827) !important;
+	border-color: #cccccc !important;
+	text-shadow: none !important;
+	box-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .ui-select .ui-btn span,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .ui-select .ui-selectmenu-text,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .ui-select .ui-btn span,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .ui-select .ui-selectmenu-text,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .lb-lg-native-glass > select,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .lb-lg-native-glass > select {
+	color: var(--lb-light-surface-text, #111827) !important;
+	-webkit-text-fill-color: var(--lb-light-surface-text, #111827) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .ui-input-text,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .ui-input-search,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .ui-input-text,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .ui-input-search,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .lb-lg-native-glass:has(> input),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .lb-lg-native-glass:has(> textarea),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .lb-lg-native-glass:has(> input),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .lb-lg-native-glass:has(> textarea) {
+	background: #ffffff !important;
+	background-color: #ffffff !important;
+	background-image: none !important;
+	color: var(--lb-light-surface-text, #111827) !important;
+	-webkit-text-fill-color: var(--lb-light-surface-text, #111827) !important;
+	border-color: #cccccc !important;
+	text-shadow: none !important;
+	box-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .ui-input-text input,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .ui-input-search input,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .ui-input-text input,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .ui-input-search input,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .lb-lg-native-glass > input,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .lb-lg-native-glass > textarea,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .lb-lg-native-glass > input,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .lb-lg-native-glass > textarea {
+	color: var(--lb-light-surface-text, #111827) !important;
+	-webkit-text-fill-color: var(--lb-light-surface-text, #111827) !important;
+	caret-color: var(--lb-light-surface-text, #111827) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card button.sf-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card button.sf-btn.ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .sf-btn.ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config button.sf-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config button.sf-btn.ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .sf-btn.ui-btn {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	width: auto !important;
+	min-width: 0 !important;
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 7px 16px !important;
+	border-radius: 4px !important;
+	font-size: 0.9em !important;
+	font-weight: 500 !important;
+	line-height: 1.2 !important;
+	text-shadow: none !important;
+	box-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .sf-btn-primary,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .sf-btn-primary.ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .sf-btn-primary,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .sf-btn-primary.ui-btn {
+	background: #2980b9 !important;
+	background-color: #2980b9 !important;
+	background-image: none !important;
+	border-color: #2980b9 !important;
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .sf-btn-success,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .sf-btn-success.ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .sf-btn-success,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .sf-btn-success.ui-btn {
+	background: #27ae60 !important;
+	background-color: #27ae60 !important;
+	background-image: none !important;
+	border-color: #27ae60 !important;
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .sf-btn-warning,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .sf-btn-warning.ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .sf-btn-warning,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .sf-btn-warning.ui-btn {
+	background: #e67e22 !important;
+	background-color: #e67e22 !important;
+	background-image: none !important;
+	border-color: #e67e22 !important;
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .sf-btn-danger,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .sf-btn-danger.ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .sf-btn-danger,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .sf-btn-danger.ui-btn {
+	background: #c0392b !important;
+	background-color: #c0392b !important;
+	background-image: none !important;
+	border-color: #c0392b !important;
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .sf-btn-purple,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .sf-btn-purple.ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .sf-btn-purple,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .sf-btn-purple.ui-btn {
+	background: #8e44ad !important;
+	background-color: #8e44ad !important;
+	background-image: none !important;
+	border-color: #8e44ad !important;
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .sf-btn-grey,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .sf-btn-grey.ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .sf-btn-grey,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .sf-btn-grey.ui-btn {
+	background: #7f8c8d !important;
+	background-color: #7f8c8d !important;
+	background-image: none !important;
+	border-color: #7f8c8d !important;
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .sf-btn:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-card .sf-btn.ui-btn:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .sf-btn:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content .sf-device-config .sf-btn.ui-btn:hover {
+	opacity: 0.87 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio .cfw-tab.is-active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio .cfw-tab.cfw-tab-is-active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio .cfw-tab.active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio button.cfw-tab.is-active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio button.cfw-tab.cfw-tab-is-active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio button.cfw-tab.active,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio .cfw-tab[aria-selected="true"],
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio button.cfw-tab[aria-selected="true"] {
+	color: var(--lb-light-surface-text, #111827) !important;
+	-webkit-text-fill-color: var(--lb-light-surface-text, #111827) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio #studioStatusBar.cfw-status-window,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio #aiStatusBar.cfw-status-window {
+	background: var(--lb-modal-bg) !important;
+	background-color: var(--lb-modal-bg) !important;
+	background-image: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio #studioStatusBar.cfw-status-window .cfw-status-label,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio #aiStatusBar.cfw-status-window .cfw-status-label,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio #studioStatusBar.cfw-status-window .cfw-status,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio #aiStatusBar.cfw-status-window .cfw-status {
+	background: transparent !important;
+	background-color: transparent !important;	
+	background-image: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio #studioStatusBar.cfw-status-window .cfw-status-label,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .cfw-design-studio #aiStatusBar.cfw-status-window .cfw-status-label {
+	color: #000000 !important;
+	-webkit-text-fill-color: #000000 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) {
+	--lb-select-bg: rgba(255, 255, 255, 0.16);
+	--lb-select-text: #ffffff;
+	--lb-select-border: rgba(255, 255, 255, 0.24);
+	--lb-select-hover-bg: rgba(255, 255, 255, 0.24);
+	--lb-select-hover-text: #ffffff;
+	--lb-select-hover-border: rgba(255, 255, 255, 0.38);
+	--lb-select-option-bg: #ffffff;
+	--lb-select-option-text: var(--lb-light-surface-text, #111827);
+
+	--lb-multiselect-bg: rgba(255, 255, 255, 0.16);
+	--lb-multiselect-text: #ffffff;
+	--lb-multiselect-border: rgba(255, 255, 255, 0.24);
+	--lb-multiselect-summary-bg: rgba(255, 255, 255, 0.16);
+	--lb-multiselect-summary-hover-bg: rgba(255, 255, 255, 0.24);
+	--lb-multiselect-summary-hover-text: #ffffff;
+	--lb-multiselect-menu-bg: rgba(18, 30, 44, 0.94);
+	--lb-multiselect-menu-border: rgba(255, 255, 255, 0.24);
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) select.lb-select:not([multiple]),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content select.lb-select:not([multiple]),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-lg-native-glass > select.lb-select:not([multiple]) {
+	-webkit-appearance: none !important;
+	-moz-appearance: none !important;
+	appearance: none !important;
+
+	background: rgba(255, 255, 255, 0.16) !important;
+	background-color: rgba(255, 255, 255, 0.16) !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23ffffff' d='M6 8L1 3h10z'/%3E%3C/svg%3E") !important;
+	background-repeat: no-repeat !important;
+	background-position: right 12px center !important;
+	background-size: 12px 12px !important;
+	padding-right: 36px !important;
+
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	border-color: rgba(255, 255, 255, 0.24) !important;
+	box-shadow: inset 0 1px 1px rgba(255,255,255,.18), 0 6px 18px rgba(0,0,0,.12) !important;
+	backdrop-filter: blur(10px) saturate(135%) !important;
+	-webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+	text-shadow: none !important;
+	color-scheme: dark !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) select.lb-select:not([multiple]):hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) select.lb-select:not([multiple]):focus,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content select.lb-select:not([multiple]):hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content select.lb-select:not([multiple]):focus {
+	background-color: rgba(255,255,255,.24) !important;
+	border-color: rgba(255,255,255,.38) !important;
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) select optgroup,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) select option {
+	background: #ffffff !important;
+	background-color: #ffffff !important;
+	color: var(--lb-light-surface-text, #111827) !important;
+	-webkit-text-fill-color: var(--lb-light-surface-text, #111827) !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-select,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-select .ui-btn {
+	background: rgba(255,255,255,.16) !important;
+	background-color: rgba(255,255,255,.16) !important;
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	border-color: rgba(255,255,255,.24) !important;
+	box-shadow: inset 0 1px 1px rgba(255,255,255,.18), 0 6px 18px rgba(0,0,0,.12) !important;
+	backdrop-filter: blur(10px) saturate(135%) !important;
+	-webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-select .ui-btn span,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-select .ui-selectmenu-text {
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-select .ui-btn:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-select .ui-btn:focus {
+	background: rgba(255,255,255,.24) !important;
+	background-color: rgba(255,255,255,.24) !important;
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	border-color: rgba(255,255,255,.38) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-select .ui-btn::after {
+	content: "" !important;
+	position: absolute !important;
+	right: 12px !important;
+	top: 50% !important;
+	width: 12px !important;
+	height: 12px !important;
+	margin: -6px 0 0 0 !important;
+	background-color: transparent !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23ffffff' d='M6 8L1 3h10z'/%3E%3C/svg%3E") !important;
+	background-repeat: no-repeat !important;
+	background-position: center !important;
+	background-size: 12px 12px !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	opacity: 1 !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details.lb-multiselect > summary {
+	background: rgba(255,255,255,.16) !important;
+	background-color: rgba(255,255,255,.16) !important;
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	border-color: rgba(255,255,255,.24) !important;
+	backdrop-filter: blur(10px) saturate(135%) !important;
+	-webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details.lb-multiselect > summary::after,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) details.lb-multiselect .lb-multiselect-summary::after {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23ffffff' d='M6 8L1 3h10z'/%3E%3C/svg%3E") !important;
+	opacity: 1 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-multiselect-menu {
+	background: rgba(18,30,44,.94) !important;
+	background-color: rgba(18,30,44,.94) !important;
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	border-color: rgba(255,255,255,.24) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-multiselect-option,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-multiselect-option * {
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-slider-track {
+	background: rgba(255,255,255,.28) !important;
+	background-color: rgba(255,255,255,.28) !important;
+	border-color: rgba(255,255,255,.22) !important;
+	box-shadow: inset 0 1px 1px rgba(255,255,255,.16) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-slider-track .ui-slider-bg {
+	background: var(--lb-primary, #8fc7ff) !important;
+	background-color: var(--lb-primary, #8fc7ff) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-slider-track .ui-slider-handle,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-slider-handle {
+	width: 46px !important;
+	height: 26px !important;
+	min-width: 46px !important;
+	min-height: 26px !important;
+	margin-left: -23px !important;
+	margin-top: -13px !important;
+	top: 50% !important;
+	background: rgba(255,255,255,.68) !important;
+	background-color: rgba(255,255,255,.68) !important;
+	background-image: none !important;
+	border: 1px solid rgba(255,255,255,.88) !important;
+	border-radius: 999px !important;
+	box-shadow: 0 2px 8px rgba(0,30,63,.22), inset 0 1px 1px rgba(255,255,255,.78) !important;
+	opacity: 1 !important;
+	filter: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-slider-track .ui-slider-handle:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-slider-track .ui-slider-handle:focus {
+	background: rgba(255,255,255,.82) !important;
+	background-color: rgba(255,255,255,.82) !important;
+	box-shadow: 0 0 0 5px rgba(143,199,255,.20), 0 2px 8px rgba(0,30,63,.22), inset 0 1px 1px rgba(255,255,255,.86) !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn:not(.lb-btn-primary):not(.lb-btn-danger),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-btn:not(.lb-btn-primary):not(.lb-btn-danger),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) button.lb-btn:not(.lb-btn-primary):not(.lb-btn-danger),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content a.ui-btn:not(.sf-btn):not(.ui-slider-handle):not(.ui-select .ui-btn):not(.ui-radio .ui-btn):not(.ui-checkbox .ui-btn):not(.ui-controlgroup .ui-btn):not(.ui-controlgroup-controls .ui-btn):not(.ui-flipswitch .ui-btn),
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content button.ui-btn:not(.sf-btn):not(.ui-select .ui-btn):not(.ui-radio .ui-btn):not(.ui-checkbox .ui-btn):not(.ui-controlgroup .ui-btn):not(.ui-controlgroup-controls .ui-btn):not(.ui-flipswitch .ui-btn) {
+	background: rgba(255,255,255,.14) !important;
+	background-color: rgba(255,255,255,.14) !important;
+	background-image: none !important;
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	border-color: rgba(255,255,255,.22) !important;
+	backdrop-filter: blur(10px) saturate(135%) !important;
+	-webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+	box-shadow: 0 7px 18px rgba(0,0,0,.14), inset 0 1px 1px rgba(255,255,255,.20) !important;
+	text-shadow: none !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-btn:not(.lb-btn-primary):not(.lb-btn-danger):hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.lb-btn:not(.lb-btn-primary):not(.lb-btn-danger):hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) button.lb-btn:not(.lb-btn-primary):not(.lb-btn-danger):hover {
+	background: rgba(255,255,255,.22) !important;
+	background-color: rgba(255,255,255,.22) !important;
+	border-color: rgba(255,255,255,.34) !important;
+}
+
+html body.theme-user-liquid-glass .lb-content .ui-slider-track > a.ui-slider-handle.ui-btn,
+html body.theme-user-liquid-glass .lb-content .ui-slider-track > a.ui-slider-handle.ui-btn,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-slider-track > a.ui-slider-handle,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.ui-slider-handle.ui-btn {
+	box-sizing: border-box !important;
+
+	width: 46px !important;
+	height: 26px !important;
+	min-width: 46px !important;
+	min-height: 26px !important;
+	max-width: 46px !important;
+	max-height: 26px !important;
+
+	margin-left: -23px !important;
+	margin-top: -13px !important;
+	top: 50% !important;
+
+	background: rgba(143, 199, 255, 0.92) !important;
+	background-color: rgba(143, 199, 255, 0.92) !important;
+	background-image: none !important;
+
+	border: 1px solid rgba(255, 255, 255, 0.92) !important;
+	border-radius: 999px !important;
+
+	box-shadow:
+		0 2px 8px rgba(0, 30, 63, 0.24),
+		inset 0 1px 1px rgba(255, 255, 255, 0.72) !important;
+
+	opacity: 1 !important;
+	filter: none !important;
+	text-shadow: none !important;
+}
+
+html body.theme-user-liquid-glass .lb-content .ui-slider-track > a.ui-slider-handle.ui-btn:hover,
+html body.theme-user-liquid-glass .lb-content .ui-slider-track > a.ui-slider-handle.ui-btn:focus,
+html body.theme-user-liquid-glass .lb-content .ui-slider-track > a.ui-slider-handle.ui-btn:hover,
+html body.theme-user-liquid-glass .lb-content .ui-slider-track > a.ui-slider-handle.ui-btn:focus,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-slider-track > a.ui-slider-handle:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .ui-slider-track > a.ui-slider-handle:focus,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.ui-slider-handle.ui-btn:hover,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) a.ui-slider-handle.ui-btn:focus {
+	background: rgba(183, 220, 255, 0.98) !important;
+	background-color: rgba(183, 220, 255, 0.98) !important;
+
+	box-shadow:
+		0 0 0 5px rgba(143, 199, 255, 0.20),
+		0 2px 8px rgba(0, 30, 63, 0.24),
+		inset 0 1px 1px rgba(255, 255, 255, 0.82) !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .tts-slider-current,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .tts-slider-limits,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .tts-slider-limits *,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-slider-value,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-slider-labels,
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-slider-labels * {
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	text-shadow: none !important;
+	opacity: 1 !important;
+}
+
+html body.theme-user-liquid-glass #page_content .ces-section,
+html body.theme-user-liquid-glass #page_content .ces-section,
+html body.theme-user-liquid-glass #page_content .ces-calendar-card,
+html body.theme-user-liquid-glass #page_content .ces-calendar-card,
+html body.theme-user-liquid-glass #page_content .ces-empty,
+html body.theme-user-liquid-glass #page_content .ces-empty,
+html body.theme-user-liquid-glass #page_content .ces-detected,
+html body.theme-user-liquid-glass #page_content .ces-detected,
+html body.theme-user-liquid-glass #page_content .ces-candidate-row,
+html body.theme-user-liquid-glass #page_content .ces-candidate-row,
+html body.theme-user-liquid-glass #page_content .ces-table,
+html body.theme-user-liquid-glass #page_content .ces-table {
+	--lb-text: #1f2933 !important;
+	--lb-text-secondary: #4b5563 !important;
+	--lb-text-muted: #667085 !important;
+	--lb-input-text: #111111 !important;
+	--lb-input-placeholder-text: #6b7280 !important;
+	--lb-on-light-text: #111827 !important;
+
+	color: #1f2933 !important;
+	-webkit-text-fill-color: #1f2933 !important;
+	text-shadow: none !important;
+}
+html body.theme-user-liquid-glass #page_content
+:is(.ces-section, .ces-calendar-card, .ces-empty, .ces-detected, .ces-candidate-row, .ces-table)
+:is(h1, h2, h3, h4, h5, h6, p, label, span, strong, td, th, code, summary),
+html body.theme-user-liquid-glass #page_content
+:is(.ces-section, .ces-calendar-card, .ces-empty, .ces-detected, .ces-candidate-row, .ces-table)
+ :is(h1, h2, h3, h4, h5, h6, p, label, span, strong, td, th, code, summary),
+html body.theme-user-liquid-glass #page_content
+:is(.ces-section, .ces-calendar-card, .ces-empty, .ces-detected, .ces-candidate-row, .ces-table)
+:is(h1, h2, h3, h4, h5, h6, p, label, span, strong, td, th, code, summary),
+html body.theme-user-liquid-glass #page_content
+:is(.ces-section, .ces-calendar-card, .ces-empty, .ces-detected, .ces-candidate-row, .ces-table)
+ :is(h1, h2, h3, h4, h5, h6, p, label, span, strong, td, th, code, summary) {
+	color: #1f2933 !important;
+	-webkit-text-fill-color: #1f2933 !important;
+	text-shadow: none !important;
+}
+html body.theme-user-liquid-glass #page_content
+:is(.ces-help, .ces-muted, .ces-side-note, .ces-inline-check, .ces-chip small, .ces-candidate-name small),
+html body.theme-user-liquid-glass #page_content
+:is(.ces-help, .ces-muted, .ces-side-note, .ces-inline-check, .ces-chip small, .ces-candidate-name small) {
+	color: #667085 !important;
+	-webkit-text-fill-color: #667085 !important;
+	text-shadow: none !important;
+	opacity: 1 !important;
+}
+html body.theme-user-liquid-glass #page_content
+:is(.ces-field, .ces-table, .ces-formgrid)
+input:not([type="checkbox"]):not([type="radio"]),
+html body.theme-user-liquid-glass #page_content
+:is(.ces-field, .ces-table, .ces-formgrid)
+input:not([type="checkbox"]):not([type="radio"]),
+html body.theme-user-liquid-glass #page_content input.ces-url,
+html body.theme-user-liquid-glass #page_content input.ces-url {
+	background: #ffffff !important;
+	background-color: #ffffff !important;
+	background-image: none !important;
+	color: #111111 !important;
+	-webkit-text-fill-color: #111111 !important;
+	caret-color: #111111 !important;
+	border-color: #9aa6b2 !important;
+	text-shadow: none !important;
+	opacity: 1 !important;
+	filter: none !important;
+	color-scheme: light !important;
+}
+
+html body.theme-user-liquid-glass #page_content
+:is(.ces-field, .ces-table, .ces-formgrid)
+input::placeholder,
+html body.theme-user-liquid-glass #page_content
+:is(.ces-field, .ces-table, .ces-formgrid)
+input::placeholder,
+html body.theme-user-liquid-glass #page_content input.ces-url::placeholder,
+html body.theme-user-liquid-glass #page_content input.ces-url::placeholder {
+	color: #6b7280 !important;
+	-webkit-text-fill-color: #6b7280 !important;
+	opacity: 1 !important;
+}
+html body.theme-user-liquid-glass #page_content
+:is(.ces-btn:not(.primary), .ces-remove, .ces-delete-btn, .ces-chip, .ces-active-toggle),
+html body.theme-user-liquid-glass #page_content
+:is(.ces-btn:not(.primary), .ces-remove, .ces-delete-btn, .ces-chip, .ces-active-toggle) {
+	color: #111827 !important;
+	-webkit-text-fill-color: #111827 !important;
+	text-shadow: none !important;
+}
+
+html body.theme-user-liquid-glass #page_content .ces-btn.primary,
+html body.theme-user-liquid-glass #page_content .ces-btn.primary {
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	text-shadow: none !important;
+}
+html body.theme-user-liquid-glass #page_content .ces-notice:not(.bad),
+html body.theme-user-liquid-glass #page_content .ces-notice:not(.bad),
+html body.theme-user-liquid-glass #page_content .ces-detected-title,
+html body.theme-user-liquid-glass #page_content .ces-detected-title {
+	color: #2e7d32 !important;
+	-webkit-text-fill-color: #2e7d32 !important;
+}
+
+html body.theme-user-liquid-glass #page_content .ces-notice.bad,
+html body.theme-user-liquid-glass #page_content .ces-notice.bad,
+html body.theme-user-liquid-glass #page_content .ces-delete,
+html body.theme-user-liquid-glass #page_content .ces-delete {
+	color: #a00000 !important;
+	-webkit-text-fill-color: #a00000 !important;
+}
+
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass) .lb-content
+:is(.sf-btn-primary, .sf-btn-success, .sf-btn-warning, .sf-btn-danger, .sf-btn-purple, .sf-btn-grey) {
+	color: #ffffff !important;
+	-webkit-text-fill-color: #ffffff !important;
+	text-shadow: none !important;
+}
+html body.theme-user-liquid-glass #page_content #main_form table[style*="background-color: #ffffff"],
+html body.theme-user-liquid-glass #page_content #main_form table[style*="background-color: #ffffff"] {
+	--lb-text: #1f2933 !important;
+	--lb-text-secondary: #4b5563 !important;
+	--lb-text-muted: #667085 !important;
+	--lb-input-text: #111111 !important;
+	--lb-input-placeholder-text: #6b7280 !important;
+	--lb-select-text: #111111 !important;
+	--lb-select-hover-text: #111111 !important;
+
+	color: #1f2933 !important;
+	-webkit-text-fill-color: #1f2933 !important;
+	text-shadow: none !important;
+}
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"]
+:is(td, th, p, span, b, strong, font, label),
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"]
+ :is(td, th, p, span, b, strong, font, label),
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"]
+:is(td, th, p, span, b, strong, font, label),
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"]
+ :is(td, th, p, span, b, strong, font, label) {
+	color: #1f2933 !important;
+	-webkit-text-fill-color: #1f2933 !important;
+	text-shadow: none !important;
+}
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"]
+input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"]
+input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] textarea,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] textarea {
+	background: #ffffff !important;
+	background-color: #ffffff !important;
+	background-image: none !important;
+
+	color: #111111 !important;
+	-webkit-text-fill-color: #111111 !important;
+	caret-color: #111111 !important;
+
+	border-color: #b9c2cc !important;
+	text-shadow: none !important;
+	opacity: 1 !important;
+	filter: none !important;
+	color-scheme: light !important;
+}
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] select,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] select {
+	-webkit-appearance: none !important;
+	-moz-appearance: none !important;
+	appearance: none !important;
+
+	background: #ffffff !important;
+	background-color: #ffffff !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23374151' d='M6 8L1 3h10z'/%3E%3C/svg%3E") !important;
+	background-repeat: no-repeat !important;
+	background-position: right 12px center !important;
+	background-size: 12px 12px !important;
+	padding-right: 36px !important;
+
+	color: #111111 !important;
+	-webkit-text-fill-color: #111111 !important;
+	border-color: #b9c2cc !important;
+	text-shadow: none !important;
+	opacity: 1 !important;
+	color-scheme: light !important;
+}
+
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] select option,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] select option {
+	background: #ffffff !important;
+	background-color: #ffffff !important;
+	color: #111111 !important;
+	-webkit-text-fill-color: #111111 !important;
+}
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] input::placeholder,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] input::placeholder,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] textarea::placeholder,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] textarea::placeholder {
+	color: #6b7280 !important;
+	-webkit-text-fill-color: #6b7280 !important;
+	opacity: 1 !important;
+}
+html body.theme-user-liquid-glass #page_content
+:is(#squeezelitestate, #lms2udpstate),
+html body.theme-user-liquid-glass #page_content
+:is(#squeezelitestate, #lms2udpstate) {
+	-webkit-text-fill-color: currentColor !important;
+}
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-input-text,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-input-text,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-input-search,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-input-search {
+	background: #f4f6f8 !important;
+	background-color: #f4f6f8 !important;
+	background-image: none !important;
+
+	border: 1px solid #9aa6b2 !important;
+	border-radius: 10px !important;
+
+	box-shadow:
+		inset 0 1px 2px rgba(0, 0, 0, 0.06),
+		0 0 0 1px rgba(255, 255, 255, 0.65) !important;
+
+	opacity: 1 !important;
+	filter: none !important;
+}
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-input-text > input,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-input-text > input,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-input-search > input,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-input-search > input {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+
+	color: #111827 !important;
+	-webkit-text-fill-color: #111827 !important;
+	caret-color: #111827 !important;
+
+	border: 0 !important;
+	box-shadow: none !important;
+	text-shadow: none !important;
+	opacity: 1 !important;
+}
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-input-text:focus-within,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-input-text:focus-within,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-input-search:focus-within,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-input-search:focus-within {
+	border-color: #8fc7ff !important;
+	box-shadow:
+		0 0 0 3px rgba(143, 199, 255, 0.28),
+		inset 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+}
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-select .ui-btn,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-select .ui-btn {
+	background: #f4f6f8 !important;
+	background-color: #f4f6f8 !important;
+
+	border: 1px solid #9aa6b2 !important;
+	border-radius: 10px !important;
+
+	color: #111827 !important;
+	-webkit-text-fill-color: #111827 !important;
+
+	box-shadow:
+		inset 0 1px 2px rgba(0, 0, 0, 0.06),
+		0 0 0 1px rgba(255, 255, 255, 0.65) !important;
+
+	text-shadow: none !important;
+	opacity: 1 !important;
+	filter: none !important;
+}
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-select .ui-btn::after,
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"] .ui-select .ui-btn::after {
+	background-color: transparent !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23374151' d='M6 8L1 3h10z'/%3E%3C/svg%3E") !important;
+	background-repeat: no-repeat !important;
+	background-position: center !important;
+	background-size: 12px 12px !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	opacity: 1 !important;
+}
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"]
+input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not(.ui-input-text input),
+html body.theme-user-liquid-glass #page_content #main_form
+table[style*="background-color: #ffffff"]
+input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not(.ui-input-text input) {
+	background: #f4f6f8 !important;
+	background-color: #f4f6f8 !important;
+	border: 1px solid #9aa6b2 !important;
+	border-radius: 10px !important;
+	color: #111827 !important;
+	-webkit-text-fill-color: #111827 !important;
+}
+:is(body.theme-user-liquid-glass, body.theme-user-liquid-glass)::before {
+  opacity: 0.95 !important;
+  filter: brightness(1.16) !important;
+}

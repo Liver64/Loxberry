@@ -1,0 +1,64 @@
+diff --git a/webfrontend/html/system/themes/js/design-studio.js b/webfrontend/html/system/themes/js/design-studio.js
+index 57ea2df0..fe65d552 100644
+--- a/webfrontend/html/system/themes/js/design-studio.js
++++ b/webfrontend/html/system/themes/js/design-studio.js
+@@ -1,4 +1,4 @@
+-// LoxBerry Design Studio - Version: 4.0.1.65 - Report actual contrast failures instead of missing toggle aliases
++// LoxBerry Design Studio - Version: 4.0.1.66 - Report actual contrast failures instead of missing toggle aliases
+ (function () {
+   'use strict';
+ 
+@@ -3895,7 +3895,8 @@
+ 
+   function cssResourcesAllowed(value) {
+     if (/[\\\x00]/.test(value)) return false;
+-    var css = value.replace(/\/\*[\s\S]*?\*\//g, '');
++    // Check comments too: "/*" inside a CSS string does not start a comment.
++    var css = value;
+     if (/@import\b|\b(?:image-set|image|src)\s*\(/i.test(css)) return false;
+     var urlFunction = /\burl\s*\(/ig;
+     var argument = /\s*(?:"([^"]*)"|'([^']*)'|([^\s"'()]+))\s*\)/y;
+@@ -3905,6 +3906,7 @@
+       if (!match) return false;
+       var url = match[1] || match[2] || match[3] || '';
+       if (!/^#[a-zA-Z0-9_-]+$/.test(url) &&
++          !/^data:image\/svg\+xml[;,]/i.test(url) &&
+           !/^data:image\/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(url) &&
+           !/^(?:\/admin\/system\/themes\/theme-file\.cgi\/)?assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.(?:png|jpe?g|gif|webp|svg|woff2?)(?:\?v=[A-Za-z0-9._-]+)?$/i.test(url)) return false;
+       urlFunction.lastIndex = argument.lastIndex;
+diff --git a/webfrontend/htmlauth/system/themes/lib/ThemeStudio.pm b/webfrontend/htmlauth/system/themes/lib/ThemeStudio.pm
+index 4aad77a8..4845ccc4 100644
+--- a/webfrontend/htmlauth/system/themes/lib/ThemeStudio.pm
++++ b/webfrontend/htmlauth/system/themes/lib/ThemeStudio.pm
+@@ -1,4 +1,4 @@
+-# LoxBerry Design Studio - Version: 4.0.1.65
++# LoxBerry Design Studio - Version: 4.0.1.66
+ package ThemeStudio;
+ use strict;
+ use warnings;
+@@ -13,7 +13,7 @@ use Time::HiRes qw(clock_gettime CLOCK_MONOTONIC sleep);
+ use Digest::SHA qw(sha256_hex);
+ use LoxBerry::System ();
+ use LoxBerry::Theme ();
+-our $VERSION = '4.0.1.65';
++our $VERSION = '4.0.1.66';
+ our $LOCK;
+ 
+ sub read_text {
+@@ -205,12 +205,15 @@ sub request {
+ sub css_resources_allowed {
+     my ($css) = @_;
+     return 0 if $css =~ /[\\\x00]/;
+-    $css =~ s{/\*[\s\S]*?\*/}{}g;
++    # Comments are deliberately checked too: "/*" inside a string does not start a
++    # comment in CSS, so stripping comments first could hide active rules.
+     return 0 if $css =~ /\@import\b|\b(?:image-set|image|src)\s*\(/i;
+     while ($css =~ /\burl\s*\(/ig) {
+         return 0 unless $css =~ /\G\s*(?:"([^"]*)"|'([^']*)'|([^\s"'()]+))\s*\)/gc;
+         my $url = $1 // $2 // $3;
+         next if $url =~ /\A#[a-zA-Z0-9_-]+\z/;
++        # SVG used as a CSS image cannot run scripts or load external resources.
++        next if $url =~ m{\Adata:image/svg\+xml[;,]}i;
+         next if $url =~ m{\Adata:image/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+\z}i;
+         return 0 if $url !~ m{\A(?:/admin/system/themes/theme-file[.]cgi/)?assets/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+[.](?:png|jpe?g|gif|webp|svg|woff2?)(?:\?v=[A-Za-z0-9._-]+)?\z}i;
+     }
