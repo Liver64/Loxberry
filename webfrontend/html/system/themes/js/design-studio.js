@@ -1,4 +1,4 @@
-// LoxBerry Design Studio - Version: 4.0.1.65 - Report actual contrast failures instead of missing toggle aliases
+// LoxBerry Design Studio - Version: 4.0.1.66 - Report actual contrast failures instead of missing toggle aliases
 (function () {
   'use strict';
 
@@ -3905,6 +3905,7 @@
       if (!match) return false;
       var url = match[1] || match[2] || match[3] || '';
       if (!/^#[a-zA-Z0-9_-]+$/.test(url) &&
+          !/^data:image\/svg\+xml[;,]/i.test(url) &&
           !/^data:image\/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(url) &&
           !/^(?:\/admin\/system\/themes\/theme-file\.cgi\/)?assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.(?:png|jpe?g|gif|webp|svg|woff2?)(?:\?v=[A-Za-z0-9._-]+)?$/i.test(url)) return false;
       urlFunction.lastIndex = argument.lastIndex;

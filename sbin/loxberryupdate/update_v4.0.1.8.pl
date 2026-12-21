@@ -12,9 +12,11 @@ use LoxBerry::JSON;
 
 init();
 
-# The normal update preserves user data. Install the two bundled starter themes
+# The normal update preserves user data. Install the bundled starter themes
 # only when neither half of the destination pair already exists.
 seed_studio_themes();
+# Fonts, icons and wallpaper shipped for these themes (/data/ is not synchronized).
+copy_to_loxberry('/data/system/themes/assets', 'loxberry');
 
 sub seed_studio_themes {
     return if !defined $updatedir || !-d $updatedir;
@@ -36,7 +38,7 @@ sub seed_studio_themes {
             }
         }
     }
-    for my $id (qw(user-hellgruen user-rose)) {
+    for my $id (qw(classic-mac horror liquid-glass user-hellgruen user-rose)) {
         my @relative = ("$dirs[0]/$id.json", "$dirs[1]/theme-$id.css");
         my @targets = map { "$lbhomedir/$_" } @relative;
         next if grep { -e $_ || -l $_ } @targets;

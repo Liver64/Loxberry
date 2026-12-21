@@ -1,4 +1,4 @@
-# LoxBerry Design Studio - Version: 4.0.1.65
+# LoxBerry Design Studio - Version: 4.0.1.66
 package ThemeStudio;
 use strict;
 use warnings;
@@ -13,7 +13,7 @@ use Time::HiRes qw(clock_gettime CLOCK_MONOTONIC sleep);
 use Digest::SHA qw(sha256_hex);
 use LoxBerry::System ();
 use LoxBerry::Theme ();
-our $VERSION = '4.0.1.65';
+our $VERSION = '4.0.1.66';
 our $LOCK;
 
 sub read_text {
@@ -211,6 +211,8 @@ sub css_resources_allowed {
         return 0 unless $css =~ /\G\s*(?:"([^"]*)"|'([^']*)'|([^\s"'()]+))\s*\)/gc;
         my $url = $1 // $2 // $3;
         next if $url =~ /\A#[a-zA-Z0-9_-]+\z/;
+        # SVG used as a CSS image cannot run scripts or load external resources.
+        next if $url =~ m{\Adata:image/svg\+xml[;,]}i;
         next if $url =~ m{\Adata:image/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+\z}i;
         return 0 if $url !~ m{\A(?:/admin/system/themes/theme-file[.]cgi/)?assets/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+[.](?:png|jpe?g|gif|webp|svg|woff2?)(?:\?v=[A-Za-z0-9._-]+)?\z}i;
     }
