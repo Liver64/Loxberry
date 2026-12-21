@@ -30,8 +30,11 @@
 				<TMPL_VAR MYLOXBERRY.LABEL_SELECTTHEME>
 			</div>
 			<div class="lb-form-field">
-				<select class="lb-select" name="themeselector" id="themeselector" data-role="none">
-					<optgroup label="Core Themes">
+				<select class="lb-select" name="themeselector" id="themeselector" data-role="none"
+					data-user-themes="<TMPL_VAR MYLOXBERRY.LABEL_USER_THEMES ESCAPE=HTML>"
+					data-theme-load-error="<TMPL_VAR MYLOXBERRY.ERR_LOAD_THEMES ESCAPE=HTML>"
+					data-theme-change-error="<TMPL_VAR MYLOXBERRY.ERR_CHANGE_THEME ESCAPE=HTML>">
+					<optgroup label="<TMPL_VAR MYLOXBERRY.LABEL_CORE_THEMES ESCAPE=HTML>">
 						<option value="classic-lb">Classic LoxBerry</option>
 						<option value="soft-rounded">Soft &amp; Rounded (Alpha)</option>
 						<option value="clean-admin">Clean Admin (Alpha)</option>
@@ -113,6 +116,7 @@
 			// ueber /admin/system/themes/theme-file.cgi ausgeliefert.
 			// Der Wert ist z.B. user-classic-windows.
 			var currentTheme = "<TMPL_VAR CURRENTTHEME>" || "soft-rounded";
+			var themeSelector = $("#themeselector");
 
 			function showThemeError(message, notified) {
 				function refreshNotifications() {
@@ -138,12 +142,12 @@
 			$.getJSON("/admin/system/ajax/ajax-config-handler.cgi", { action: "listthemes" })
 				.done(function(data) {
 					if (!data || Number(data.error) !== 0) {
-						showThemeError("Could not load user themes.");
+						showThemeError(themeSelector.attr("data-theme-load-error"));
 						return;
 					}
 					var themes = (data && data.themes) ? data.themes : [];
 					if (themes.length > 0) {
-						var group = $('<optgroup label="User Themes" data-generated="user-themes"></optgroup>');
+						var group = $('<optgroup data-generated="user-themes"></optgroup>').attr('label', themeSelector.attr('data-user-themes'));
 						$.each(themes, function(index, theme) {
 							if (!theme || !theme.id || !theme.name) return;
 							group.append($('<option></option>').attr('value', theme.id).text(theme.name));
@@ -155,7 +159,7 @@
 					}
 				})
 				.fail(function(xhr) {
-					showThemeError("Could not load user themes.", xhr.responseJSON && xhr.responseJSON.notified);
+					showThemeError(themeSelector.attr("data-theme-load-error"), xhr.responseJSON && xhr.responseJSON.notified);
 				})
 				.always(function() {
 					setCurrentThemeSelection();
@@ -180,11 +184,11 @@
 							return;
 						}
 						$("#themeselector").val(currentTheme);
-						showThemeError("Could not change theme.", data && data.notified);
+						showThemeError(themeSelector.attr("data-theme-change-error"), data && data.notified);
 					})
 					.fail(function(xhr) {
 						$("#themeselector").val(currentTheme);
-						showThemeError("Could not change theme.", xhr.responseJSON && xhr.responseJSON.notified);
+						showThemeError(themeSelector.attr("data-theme-change-error"), xhr.responseJSON && xhr.responseJSON.notified);
 					});
 			});
 		});

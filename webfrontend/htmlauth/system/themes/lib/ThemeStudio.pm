@@ -208,8 +208,11 @@ sub css_resources_allowed {
     # Inspect the original CSS, including comment markers inside quoted strings.
     return 0 if $css =~ /\@import\b|\b(?:image-set|image|src)\s*\(/i;
     while ($css =~ /\burl\s*\(/ig) {
+        my $resume = pos($css);
         return 0 unless $css =~ /\G\s*(?:"([^"]*)"|'([^']*)'|([^\s"'()]+))\s*\)/gc;
         my $url = $1 // $2 // $3;
+        # A quoted match can span more than one CSS token. Inspect inner URL markers too.
+        pos($css) = $resume;
         next if $url =~ /\A#[a-zA-Z0-9_-]+\z/;
         # SVG used as a CSS image cannot run scripts or load external resources.
         next if $url =~ m{\Adata:image/svg\+xml[;,]}i;
@@ -383,7 +386,12 @@ sub delete_theme {
     my $failure = $@;
     if (!$ok) { rename($_->[1], $_->[0]) or die 'Cannot restore deleted theme' for reverse @moved; die $failure; }
     unlink($_->[1]) or die 'Cannot finalize deletion' for @moved;
-    eval { prune_theme_wallpapers($theme->{id}); 1 }
+    cleanup_unused_theme_wallpapers($theme->{id});
+}
+
+sub cleanup_unused_theme_wallpapers {
+    my ($id) = @_;
+    eval { prune_theme_wallpapers($id); 1 }
         or log_event('WARN', 'Could not clean up wallpaper files: ' . $@);
     return 1;
 }

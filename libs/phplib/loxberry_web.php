@@ -137,7 +137,7 @@ class LBWeb
 	{
 		LBSystem::read_generaljson();
 		global $cfg;
-		$configured = isset($cfg->Base->Theme) ? $cfg->Base->Theme : 'classic-lb';
+		$configured = $cfg->Base->Theme ?? 'soft-rounded';
 		return self::publicTheme(self::normalizeTheme($configured));
 	}
 
@@ -217,7 +217,7 @@ class LBWeb
 		// Theme support — dynamic core/user registry, no hard-coded whitelist.
 		LBSystem::read_generaljson();
 		global $cfg;
-		$configuredTheme = isset($cfg->Base->Theme) ? $cfg->Base->Theme : 'classic-lb';
+		$configuredTheme = $cfg->Base->Theme ?? 'soft-rounded';
 		$theme = self::normalizeTheme($configuredTheme);
 		$protectedPath = preg_match('~\A/(?:admin|auth)/~', $_SERVER['SCRIPT_NAME'] ?? '');
 		if (!$protectedPath && $theme && $theme['scope'] !== 'core') {

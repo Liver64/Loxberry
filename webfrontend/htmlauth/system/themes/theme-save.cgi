@@ -26,7 +26,7 @@ if (($data->{action} // '') eq 'set-visibility') {
             && ref($theme->{studio}) eq 'HASH' && $theme->{studio}{visible}
             && ($theme->{studio}{mode} // '') eq 'readonly' && !$theme->{studio}{editable};
     ThemeStudio::error('409 Conflict', 'themeChanged', 'Theme changed; reload the Studio')
-        if !defined($data->{revision}) || $data->{revision} ne ThemeStudio::revision($theme);
+        if !defined($data->{revision}) || $data->{revision} ne _save_revision($theme);
     my $visible = $data->{show_in_myloxberry};
     ThemeStudio::error('400 Bad Request', 'invalidJsonPayload', 'Invalid theme visibility')
         unless JSON::PP::is_bool($visible);
@@ -37,15 +37,16 @@ if (($data->{action} // '') eq 'set-visibility') {
     my $json = JSON::PP->new->canonical->pretty->utf8->encode($config);
     my $fallback = _publish_theme($id, $visible, [[$theme->{config_path}, $json, 0600]]);
     ThemeStudio::response('200 OK', { ok => JSON::PP::true, show_in_myloxberry => $visible,
-        revision => ThemeStudio::revision($theme), active_theme_fallback => $fallback });
+        revision => _save_revision($theme), active_theme_fallback => $fallback });
 }
 
 # Schreibberechtigung und gespeicherte Revision prüfen.
-my $existing = ThemeStudio::writable_theme($id, 0);
+my $existing = eval { ThemeStudio::writable_theme($id, 0) };
+ThemeStudio::error('500 Internal Server Error', 'saveFailed', 'Could not open theme storage', $@) if $@;
 if (!$existing && grep { -e $_ || -l $_ } LoxBerry::Theme::user_theme_paths($id)) {
     ThemeStudio::error('409 Conflict', 'themeChanged', 'Existing theme files are incomplete or invalid');
 }
-if ($existing && (!defined($data->{revision}) || $data->{revision} ne ThemeStudio::revision($existing))) {
+if ($existing && (!defined($data->{revision}) || $data->{revision} ne _save_revision($existing))) {
     ThemeStudio::error('409 Conflict', 'themeChanged', 'Theme changed; reload the Studio');
 }
 if (!$existing && defined($data->{revision}) && $data->{revision} ne '') {
@@ -116,10 +117,14 @@ my $wallpaper = {
 };
 # Bei Wallpaper-Themes nur Wallpaper-Einstellungen und Versionsdaten ändern.
 if ($wallpaper_only) {
-    my $editable = JSON::PP->new->decode(ThemeStudio::read_text($existing->{config_path}));
+    my ($editable, $css);
+    eval {
+        $editable = JSON::PP->new->decode(ThemeStudio::read_text($existing->{config_path}));
+        $css = ThemeStudio::read_text($existing->{css_path});
+        1;
+    } or ThemeStudio::error('500 Internal Server Error', 'saveFailed', 'Could not read wallpaper theme', $@);
     $editable->{wallpaper} = $wallpaper;
     $editable->{version} = $version;
-    my $css = ThemeStudio::read_text($existing->{css_path});
     $css =~ s{\n?/\* STUDIO WALLPAPER OVERRIDE START \*/[\s\S]*?/\* STUDIO WALLPAPER OVERRIDE END \*/\n?}{}g;
     my $image = $wallpaper->{enabled} ? _theme_file_url_for_css($wallpaper->{image}) : '';
     $image =~ s/["\\\r\n]//g;
@@ -130,10 +135,11 @@ if ($wallpaper_only) {
     my @writes = (@asset_writes, [$existing->{css_path}, encode('UTF-8', $css), 0644], [$existing->{config_path}, JSON::PP->new->canonical->pretty->utf8->encode($editable), 0600]);
     eval { ThemeStudio::commit(\@writes); 1 } or ThemeStudio::error('500 Internal Server Error', 'saveFailed', 'Could not publish wallpaper', $@);
     my $saved = LoxBerry::Theme::get_theme($id);
+    ThemeStudio::cleanup_unused_theme_wallpapers($id);
     ThemeStudio::refresh_active_theme_headers($id);
     ThemeStudio::response('200 OK', { ok => JSON::PP::true, id => $id, name => $name, type => 'user', version => $version,
         tokens => $editable->{tokens}, custom_css => $editable->{custom_css}, wallpaper => $wallpaper,
-        revision => ThemeStudio::revision($saved), public_css => $saved->{css_url}, css_written => JSON::PP::true });
+        revision => _save_revision($saved), public_css => $saved->{css_url}, css_written => JSON::PP::true });
 }
 
 # Dateien veröffentlichen. Wird das aktive Theme ausgeblendet, Soft & Rounded aktivieren.
@@ -185,8 +191,13 @@ sub _publish_theme {
     return $fallback_id;
 }
 
-sub _respond { ThemeStudio::response(@_); }
-sub _error_payload { return { ok => JSON::PP::false, error_key => $_[0], error => $_[1], error_values => $_[2] }; }
+sub _save_revision {
+    my ($theme) = @_;
+    my $revision = eval { ThemeStudio::revision($theme) };
+    ThemeStudio::error('500 Internal Server Error', 'saveFailed', 'Could not read theme revision', $@) if $@;
+    return $revision;
+}
+
 sub _theme_file_url_for_css {
     my ($value) = @_;
     return '/admin/system/themes/theme-file.cgi/' . $value if $value =~ m{\Aassets/[A-Za-z0-9_./-]+\z};
@@ -540,13 +551,6 @@ if (!exists $clean_tokens{'--lb-btn-group-hover-text'} || $clean_tokens{'--lb-bt
     } else {
         $clean_tokens{'--lb-btn-group-hover-text'} = 'var(--lb-btn-group-active-text, var(--lb-active-text, var(--lb-btn-primary-text, #fff)))';
     }
-}
-
-my $meaningful_custom_css = $custom_css;
-$meaningful_custom_css =~ s{/\*[\s\S]*?\*/}{}g;
-$meaningful_custom_css =~ s/^\s+|\s+$//g;
-if (!keys(%clean_tokens) && $meaningful_custom_css eq '' && !$wallpaper->{enabled}) {
-    _respond('400 Bad Request', _error_payload('emptyTheme', 'emptyTheme', {}));
 }
 
 # Registry-Eintrag und generiertes Stylesheet vorbereiten.
@@ -1436,13 +1440,14 @@ my @writes = (@asset_writes, [$css_path, encode('UTF-8', $css), 0644], [$config_
 
 # Theme-Dateien gemeinsam veröffentlichen und die gespeicherte Revision zurückgeben.
 my $fallback_id = _publish_theme($id, $show_in_myloxberry, \@writes);
+ThemeStudio::cleanup_unused_theme_wallpapers($id);
 my $saved = LoxBerry::Theme::get_theme($id);
 ThemeStudio::response('200 OK', {
     ok => JSON::PP::true, id => $id, name => $name, version => $version, type => 'user',
     tokens => \%clean_tokens, custom_css => $custom_css, wallpaper => $wallpaper,
     show_in_myloxberry => $show_in_myloxberry,
     ($fallback_id ? (active_theme_fallback => $fallback_id) : ()),
-    revision => ThemeStudio::revision($saved),
+    revision => _save_revision($saved),
     theme_json => "config/system/themes/$config_file", css => "data/system/themes/$css_file",
     public_css => LoxBerry::Theme::theme_css_url($id), css_written => JSON::PP::true,
 });

@@ -184,7 +184,7 @@ _state = {
 }
 
 _THEME_MAP = {"classic": "classic-lb", "modern": "soft-rounded", "dark": "glass"}
-_VALID_THEMES = ("soft-rounded", "clean-admin", "glass", "classic-lb")
+_VALID_THEMES = ("soft-rounded", "classic-lb", "clean-admin", "glass")
 
 
 # ---------------------------------------------------------------------------
@@ -212,6 +212,51 @@ def write_file(filename: str, content: str) -> str:
 # ---------------------------------------------------------------------------
 # read_generaljson  (System.pm lines 540-605)
 # ---------------------------------------------------------------------------
+def _theme_is_selectable(theme: str) -> bool:
+    if theme in _VALID_THEMES:
+        return os.path.isfile(f"{lbshtmldir}/css/themes/theme-{theme}.css")
+
+    packaged = ("classic-mac", "horror", "liquid-glass")
+    if theme in packaged:
+        return False
+
+    def theme_paths(stem):
+        return (f"{lbsconfigdir}/themes/{stem}.json", f"{lbsdatadir}/themes/theme-{stem}.css")
+
+    config_path, css_path = theme_paths(theme)
+    if theme.startswith("user-") and theme[5:] in packaged:
+        bundled_config, bundled_css = theme_paths(theme[5:])
+        if os.path.isfile(bundled_config) and os.path.isfile(bundled_css):
+            config_path, css_path = bundled_config, bundled_css
+
+    if not os.path.isfile(config_path) or not os.path.isfile(css_path):
+        return False
+    try:
+        with open(config_path, encoding="utf-8") as file:
+            metadata = json.load(file)
+    except (OSError, ValueError):
+        return False
+    if not isinstance(metadata, dict) or metadata.get("id") != theme:
+        return False
+    if metadata.get("type") not in (None, "user"):
+        return False
+    if isinstance(metadata.get("name"), (bool, dict, list)):
+        return False
+    selectable = metadata.get("selectable", True)
+    return not isinstance(selectable, (dict, list)) and selectable not in (None, False, "", "0")
+
+
+def _normalize_theme(theme) -> str:
+    if isinstance(theme, str) and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", theme):
+        configured = _THEME_MAP.get(theme, theme)
+        if _theme_is_selectable(configured):
+            return configured
+    for fallback in _VALID_THEMES:
+        if _theme_is_selectable(fallback):
+            return fallback
+    return "classic-lb"
+
+
 def read_generaljson() -> "int | None":
     """Read config/system/general.json and populate the module state."""
     if _state["cfgwasread"]:
@@ -247,11 +292,7 @@ def read_generaljson() -> "int | None":
 
     _state["mqttcfg"] = cfg.get("Mqtt")
 
-    theme = base.get("Theme") or "soft-rounded"
-    theme = _THEME_MAP.get(theme, theme)
-    if theme not in _VALID_THEMES:
-        theme = "soft-rounded"
-    _state["lbtheme"] = theme
+    _state["lbtheme"] = _normalize_theme(base.get("Theme"))
 
     miniserver = cfg.get("Miniserver")
     if not miniserver or len(miniserver) < 1:

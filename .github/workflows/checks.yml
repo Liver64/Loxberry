@@ -40,10 +40,11 @@ jobs:
           bash .github/ci/install-deps.sh packages12.txt
 
       - name: Syntax check (changed files)
-        shell: bash
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        # mapfile and < <(...) need bash; the default shell in a container is sh
+        shell: bash
         run: |
           mapfile -d '' changed < <(git diff -z --name-only --diff-filter=ACMR "$BASE_SHA"...HEAD)
           if [ ${#changed[@]} -eq 0 ]; then echo "No changed files."; exit 0; fi

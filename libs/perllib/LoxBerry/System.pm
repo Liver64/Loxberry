@@ -567,7 +567,7 @@ sub read_generaljson
 	$lbtimezone		= $cfg->{Timeserver}->{Timezone};
 	$webserverport  = $cfg->{Webserver}->{Port};
 	$mqttcfg 	    = $cfg->{Mqtt};
-	my $configured_theme = $cfg->{Base}->{Theme} // 'classic-lb';
+	my $configured_theme = $cfg->{Base}->{Theme} // 'soft-rounded';
 	$lbtheme = eval {
 		require LoxBerry::Theme;
 		LoxBerry::Theme::normalize_theme($configured_theme);
