@@ -1,4 +1,4 @@
-# LoxBerry Design Studio - Version: 4.0.1.66
+# LoxBerry Design Studio - Version: 4.0.1.67
 package ThemeStudio;
 use strict;
 use warnings;
@@ -13,7 +13,7 @@ use Time::HiRes qw(clock_gettime CLOCK_MONOTONIC sleep);
 use Digest::SHA qw(sha256_hex);
 use LoxBerry::System ();
 use LoxBerry::Theme ();
-our $VERSION = '4.0.1.66';
+our $VERSION = '4.0.1.67';
 our $LOCK;
 
 sub read_text {
@@ -102,7 +102,7 @@ sub log_event {
             $action_log = LoxBerry::Log->new(
                 package => 'themes', name => 'studio',
                 filename => "$LoxBerry::System::lbslogdir/themes/ds-studio.log", append => 1,
-                loglevel => 7, stdout => 0, stderr => 0,
+                loglevel => LoxBerry::System::systemloglevel(), stdout => 0, stderr => 0,
             );
         }
         if ($action_log) {

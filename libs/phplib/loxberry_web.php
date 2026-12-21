@@ -1,12 +1,18 @@
 <?php
-// Version: 3.0.0.11 - Align theme validation and recovery with the Perl renderer.
+// Version: 3.0.0.12 - Public theme API matching LoxBerry::Theme.
 
 require_once "loxberry_system.php";
 
 class LBWeb
 {
-	public static $LBWEBVERSION = "3.0.0.11";
-	private const CORE_THEME_IDS = array('classic-lb', 'clean-admin', 'glass', 'soft-rounded');
+	public static $LBWEBVERSION = "3.0.0.12";
+	// Keep names and versions aligned with %CORE_THEMES in LoxBerry::Theme.
+	private const CORE_THEMES = array(
+		'classic-lb' => 'Classic LoxBerry',
+		'clean-admin' => 'Clean Admin (Alpha)',
+		'glass' => 'Glassmorphism (Alpha)',
+		'soft-rounded' => 'Soft & Rounded (Alpha)',
+	);
 	
 	public static $lbpluginpage = "/admin/system/index.cgi";
 	public static $lbsystempage = "/admin/system/index.cgi?form=system";
@@ -38,9 +44,10 @@ class LBWeb
 		}
 
 		// Reserved core IDs resolve directly to shipped CSS without JSON metadata.
-		if (in_array($id, self::CORE_THEME_IDS, true)) {
+		if (isset(self::CORE_THEMES[$id])) {
 			$css = LBSHTMLDIR . "/css/themes/theme-$id.css";
 			return is_file($css) ? array('id' => $id, 'scope' => 'core', 'css' => $css,
+				'name' => self::CORE_THEMES[$id], 'version' => '1.0.0', 'show_in_myloxberry' => true,
 				'selectable' => true, 'url' => self::assetUrl("/system/css/themes/theme-$id.css", $css)) : null;
 		}
 		$stem = $id;
@@ -64,7 +71,16 @@ class LBWeb
 		}
 		// An explicit null disables selection, just like an undefined Perl value.
 		$selectable = !property_exists($meta, 'selectable') || (bool)$meta->selectable;
+		// Same visibility rules as Perl: Horror is Studio-only, Classic Mac opt-in.
+		$visible = !property_exists($meta, 'show_in_myloxberry') || (bool)$meta->show_in_myloxberry;
+		if ($id === 'user-horror'
+				|| ($id === 'user-classic-mac' && !isset($meta->show_in_myloxberry))) {
+			$visible = false;
+		}
 		return array('id' => $id, 'scope' => 'user', 'css' => $css,
+			'name' => isset($meta->name) && (string)$meta->name !== '' ? (string)$meta->name : $id,
+			'version' => isset($meta->version) && is_scalar($meta->version) ? (string)$meta->version : null,
+			'show_in_myloxberry' => $visible,
 			'selectable' => $selectable,
 			'url' => self::assetUrl("/admin/system/themes/theme-file.cgi/theme-$stem.css", $css));
 	}
@@ -87,6 +103,67 @@ class LBWeb
 			}
 		}
 		return null;
+	}
+
+	///////////////////////////////////////////////////////////////////
+	// Public theme API (counterpart of LoxBerry::Theme)
+	///////////////////////////////////////////////////////////////////
+	private static function publicTheme($theme)
+	{
+		if (!$theme) {
+			return null;
+		}
+		return array(
+			'id' => $theme['id'],
+			'name' => $theme['name'],
+			'type' => $theme['scope'],
+			'version' => $theme['version'],
+			'selectable' => $theme['selectable'],
+			'show_in_myloxberry' => $theme['show_in_myloxberry'],
+			'css_path' => $theme['css'],
+			'css_url' => $theme['url'],
+		);
+	}
+
+	// Returns one registered theme, or null.
+	public static function get_theme($id)
+	{
+		return self::publicTheme(self::themeInfo($id));
+	}
+
+	// The configured theme after validation and fallback. Public pages may
+	// still render classic-lb instead, because user CSS requires a login.
+	public static function current_theme()
+	{
+		LBSystem::read_generaljson();
+		global $cfg;
+		$configured = isset($cfg->Base->Theme) ? $cfg->Base->Theme : 'classic-lb';
+		return self::publicTheme(self::normalizeTheme($configured));
+	}
+
+	// All registered themes, core first, then sorted by name.
+	public static function list_themes()
+	{
+		$ids = array_keys(self::CORE_THEMES);
+		$packaged = array('classic-mac', 'horror', 'liquid-glass');
+		$files = glob(LBSCONFIGDIR . '/themes/*.json');
+		foreach ($files ? $files : array() as $file) {
+			$stem = basename($file, '.json');
+			$ids[] = in_array($stem, $packaged, true) ? "user-$stem" : $stem;
+		}
+		$themes = array();
+		foreach (array_unique($ids) as $id) {
+			$theme = self::get_theme($id);
+			if ($theme) {
+				$themes[] = $theme;
+			}
+		}
+		usort($themes, function ($a, $b) {
+			return strcmp($a['type'], $b['type'])
+				?: strcmp(strtolower($a['name']), strtolower($b['name']))
+				?: strcmp($a['id'], $b['id']);
+		});
+		return $themes;
 	}
 
 	///////////////////////////////////////////////////////////////////
