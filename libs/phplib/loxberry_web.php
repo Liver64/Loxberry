@@ -1,11 +1,11 @@
 <?php
-// Version: 3.0.0.8 - Version shared frontend assets from their file metadata.
+// Version: 3.0.0.9 - Align theme validation and recovery with the Perl renderer.
 
 require_once "loxberry_system.php";
 
 class LBWeb
 {
-	public static $LBWEBVERSION = "3.0.0.8";
+	public static $LBWEBVERSION = "3.0.0.9";
 	private const CORE_THEME_IDS = array('classic-lb', 'clean-admin', 'glass', 'soft-rounded');
 	
 	public static $lbpluginpage = "/admin/system/index.cgi";
@@ -33,7 +33,7 @@ class LBWeb
 
 	private static function themeInfo($id)
 	{
-		if (!is_string($id) || !preg_match('/^[a-z0-9][a-z0-9-]{0,63}$/', $id)) {
+		if (!is_string($id) || !preg_match('/\A[a-z0-9][a-z0-9-]{0,63}\z/', $id)) {
 			return null;
 		}
 
@@ -43,32 +43,24 @@ class LBWeb
 			return is_file($css) ? array('id' => $id, 'scope' => 'core', 'css' => $css,
 				'selectable' => true, 'url' => self::assetUrl("/system/css/themes/theme-$id.css", $css)) : null;
 		}
-		foreach (array('user') as $scope) {
-			$config = LBSCONFIGDIR . "/themes/$id.json";
-			$css = $scope === 'core' ? LBSHTMLDIR . "/css/themes/theme-$id.css" : LBSDATADIR . "/themes/theme-$id.css";
-			if (!is_file($config) || !is_file($css)) {
-				continue;
-			}
-
-			$raw = @file_get_contents($config);
-			$meta = $raw !== false ? json_decode($raw) : null;
-			if (!$meta || !isset($meta->id) || $meta->id !== $id) {
-				continue;
-			}
-			if (isset($meta->type) && $meta->type !== $scope) {
-				continue;
-			}
-
-			$selectable = !isset($meta->selectable) || (bool)$meta->selectable;
-			return array(
-				'id' => $id,
-				'scope' => $scope,
-				'css' => $css,
-				'selectable' => $selectable,
-				'url' => self::assetUrl($scope === 'core' ? "/system/css/themes/theme-$id.css" : "/admin/system/themes/theme-file.cgi/theme-$id.css", $css),
-			);
+		$config = LBSCONFIGDIR . "/themes/$id.json";
+		$css = LBSDATADIR . "/themes/theme-$id.css";
+		if (!is_file($config) || !is_file($css)) {
+			return null;
 		}
-		return null;
+		$raw = @file_get_contents($config);
+		$meta = $raw !== false ? json_decode($raw) : null;
+		if (!is_object($meta) || !isset($meta->id) || !is_scalar($meta->id) || is_bool($meta->id) || (string)$meta->id !== $id
+				|| (isset($meta->type) && $meta->type !== 'user')
+				|| (isset($meta->selectable) && !is_scalar($meta->selectable))
+				|| (isset($meta->name) && (!is_scalar($meta->name) || is_bool($meta->name)))) {
+			return null;
+		}
+		// An explicit null disables selection, just like an undefined Perl value.
+		$selectable = !property_exists($meta, 'selectable') || (bool)$meta->selectable;
+		return array('id' => $id, 'scope' => 'user', 'css' => $css,
+			'selectable' => $selectable,
+			'url' => self::assetUrl("/admin/system/themes/theme-file.cgi/theme-$id.css", $css));
 	}
 
 	private static function normalizeTheme($id)
@@ -77,11 +69,14 @@ class LBWeb
 		if ($theme && $theme['selectable']) {
 			return $theme;
 		}
-		if (!$theme && is_string($id) && preg_match('/^[a-z0-9][a-z0-9-]{0,63}$/D', $id)
-				&& !in_array($id, self::CORE_THEME_IDS, true)) {
-			return self::themeInfo('soft-rounded') ?? self::themeInfo('classic-lb');
+		// Keep this recovery order aligned with LoxBerry::Theme::normalize_theme.
+		foreach (array('soft-rounded', 'classic-lb', 'clean-admin', 'glass') as $fallbackId) {
+			$fallback = self::themeInfo($fallbackId);
+			if ($fallback && $fallback['selectable']) {
+				return $fallback;
+			}
 		}
-		return self::themeInfo('classic-lb');
+		return null;
 	}
 
 	///////////////////////////////////////////////////////////////////

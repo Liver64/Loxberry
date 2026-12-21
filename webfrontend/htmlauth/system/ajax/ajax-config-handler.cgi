@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# Version: 3.0.0.3 - Filter the My LoxBerry theme list.
+# Version: 3.0.0.4 - Theme-Wechsel mit SDK-Sperre und gepruefter Header-Erzeugung.
 use strict;
 use warnings;
 use CGI qw/:standard/;
@@ -10,7 +10,7 @@ use LoxBerry::Theme qw(get_theme);
 # use LoxBerry::JSON;
 use JSON;
 			
-my $version = "3.0.0.3"; # Version of this script
+my $version = "3.0.0.4"; # Version of this script
 			
 ## ABOUT %response
 ## The END block sends the %response as json automatically
@@ -71,7 +71,8 @@ elsif ($action eq 'changetheme') {
 		my $saved = eval {
 			require LoxBerry::System::General;
 			my $json = LoxBerry::System::General->new();
-			my $cfg = $json->open() or die "Cannot open general.json";
+			my $cfg = $json->open(lockexclusive => 1, locktimeout => 5) or die "Cannot lock general.json";
+			die "Invalid general.json structure" if ref($cfg) ne 'HASH' || ref($cfg->{Base}) ne 'HASH' || ref($cfg->{Base}{Theme});
 			if (($cfg->{Base}{Theme} // '') ne $theme->{id}) {
 				$cfg->{Base}{Theme} = $theme->{id};
 				$json->write() or die "Cannot write general.json";
@@ -82,11 +83,18 @@ elsif ($action eq 'changetheme') {
 			warn "Theme activation: $@";
 			theme_change_error('Could not save the selected theme. Check the system configuration permissions.');
 		} else {
-			# Refresh legacy headers after the theme selection has been saved.
-			my $generator = "$LoxBerry::System::lbshtmlauthdir/tools/generatelegacytemplates.pl";
-			system("perl '$generator' --force >/dev/null 2>&1") if -f $generator;
-			$response{error} = 0;
-			$response{message} = 'OK';
+			# Erst nach Freigabe der SDK-Sperre die gemeinsamen JQM-Header erneuern.
+			my $generated = eval { LoxBerry::Theme::regenerate_legacy_headers(); 1; };
+			if (!$generated) {
+				warn "Theme header generation: $@";
+				theme_change_error('The theme was saved, but legacy headers could not be regenerated.');
+				# Die Auswahl ist gespeichert: Frontend neu laden und SDK-Warnung anzeigen.
+				$response{error} = 0;
+				$response{warning} = 'legacy_headers';
+			} else {
+				$response{error} = 0;
+				$response{message} = 'OK';
+			}
 		}
 	}
 }
@@ -470,11 +478,9 @@ sub theme_change_error
 	$response{error} = 1;
 	$response{message} = $message;
 	$response{notified} = eval {
-		require LoxBerry::Log;
-		LoxBerry::Log::notify_ext({
+		LoxBerry::Theme::notify_error({
 			PACKAGE => 'myloxberry', NAME => 'theme', SEVERITY => 3, MESSAGE => $message,
 		});
-		1;
 	} ? 1 : 0;
 }
 

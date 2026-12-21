@@ -4,7 +4,7 @@ use strict;
 use warnings;
 
 package LoxBerry::Theme;
-our $VERSION = "4.0.1.39";
+our $VERSION = "4.0.1.49";
 
 use base 'Exporter';
 our @EXPORT_OK = qw(
@@ -16,12 +16,16 @@ our @EXPORT_OK = qw(
 	theme_css_path
 	theme_css_url
 	asset_version
+	regenerate_legacy_headers
 );
 
 use JSON ();
 use JSON::PP ();
 use LoxBerry::System ();
 use Digest::SHA ();
+use Fcntl qw(:DEFAULT :flock);
+use Errno qw(EAGAIN EWOULDBLOCK EINTR);
+use Time::HiRes qw(clock_gettime CLOCK_MONOTONIC sleep);
 
 
 # Built-in core metadata is independent of writable theme configuration.
@@ -65,7 +69,7 @@ sub _versioned_url
 sub _valid_theme_id
 {
 	my ($id) = @_;
-	return 0 if !defined $id;
+	return 0 if !defined $id || ref($id);
 	return $id =~ /\A[a-z0-9][a-z0-9-]{0,63}\z/ ? 1 : 0;
 }
 
@@ -133,10 +137,12 @@ sub get_theme
 	my ($config_path, $css_path) = _paths_for($id, $scope);
 	my $cfg = $scope eq 'core' ? { %{$CORE_THEMES{$id}}, studio => { editable => 0, deletable => 0 } } : _read_config($config_path);
 	return undef if !$cfg;
-	return undef if !defined $cfg->{id} || $cfg->{id} ne $id;
+	return undef if !defined $cfg->{id} || ref($cfg->{id}) || $cfg->{id} ne $id;
 
 	my $type = $scope eq 'core' ? 'core' : 'user';
-	return undef if defined $cfg->{type} && $cfg->{type} ne $type;
+	return undef if defined $cfg->{type} && (ref($cfg->{type}) || $cfg->{type} ne $type);
+	return undef if ref($cfg->{selectable}) && !JSON::PP::is_bool($cfg->{selectable});
+	return undef if ref($cfg->{name});
 
 	# Default these themes to hidden in My LoxBerry unless explicitly enabled.
 	if ($type eq 'user' && !exists $cfg->{show_in_myloxberry}
@@ -201,21 +207,62 @@ sub normalize_theme
 	my $theme = get_theme($id);
 	return $theme->{id} if $theme && $theme->{selectable};
 
-	if (!$theme && _valid_theme_id($id) && !is_core_theme($id)) {
-		my $fallback = get_theme('soft-rounded');
+	# Beide Renderer verwenden dieselbe feste Reihenfolge. Defekte oder gesperrte
+	# Themes fallen zuerst auf Soft & Rounded zurueck, niemals auf fremde User-Themes.
+	for my $fallback_id (qw(soft-rounded classic-lb clean-admin glass)) {
+		my $fallback = get_theme($fallback_id);
 		return $fallback->{id} if $fallback && $fallback->{selectable};
 	}
-
-	my $fallback = get_theme('classic-lb');
-	return 'classic-lb' if $fallback && $fallback->{selectable};
-
-	for my $candidate (list_themes()) {
-		return $candidate->{id} if $candidate->{selectable};
-	}
-
-	# The shipped core always contains classic-lb. Keep a deterministic final
-	# fallback for damaged/incomplete installations.
 	return 'classic-lb';
+}
+
+# Ein gemeinsamer, gepruefter SDK-Aufruf fuer Studio und Mein LoxBerry.
+# Aufrufer muessen ihre general.json-Sperre vorher freigeben.
+sub regenerate_legacy_headers
+{
+	my ($log) = @_;
+	my $generator = "$LoxBerry::System::lbshtmlauthdir/tools/generatelegacytemplates.pl";
+	die "Legacy header generator is missing: $generator" if !-f $generator;
+	# Gleichzeitige Aufrufe duerfen die mehrsprachigen Header nicht vermischen.
+	my $lock_path = _config_root() . '/.legacy-headers.lock';
+	sysopen(my $lock, $lock_path, O_CREAT | O_RDWR, 0600)
+		or die "Cannot open legacy header lock: $!";
+	my $deadline = clock_gettime(CLOCK_MONOTONIC) + 5;
+	while (!flock($lock, LOCK_EX | LOCK_NB)) {
+		die "Cannot lock legacy headers: $!" if $! != EAGAIN && $! != EWOULDBLOCK && $! != EINTR;
+		die "Legacy header generation is busy" if clock_gettime(CLOCK_MONOTONIC) >= $deadline;
+		sleep(0.05);
+	}
+	my @command = ($^X, $generator);
+	for (@command) { s/'/'"'"'/g; $_ = "'$_'"; }
+	my %args = (
+		command => join(' ', @command) . ' --force',
+		intro => 'Regenerating legacy headers',
+		ok => 'Legacy headers regenerated',
+		error => 'Legacy header generation failed',
+	);
+	$args{log} = $log if $log;
+	my ($exitcode, $output, $error) = LoxBerry::System::execute(\%args);
+	die "Legacy header generator exited with " . (defined($exitcode) ? $exitcode : 'no status')
+		. "\n" . ($output // '') . "\n" . ($error // '')
+		if !defined($exitcode) || $exitcode != 0;
+	return 1;
+}
+
+# notify_ext hat keinen definierten Erfolgswert. Stattdessen die ueber die
+# oeffentliche SDK-Funktion gelesene Benachrichtigung bestaetigen.
+sub notify_error
+{
+	my ($notification) = @_;
+	require LoxBerry::Log;
+	LoxBerry::Log::notify_ext($notification);
+	my @stored = LoxBerry::Log::get_notifications($notification->{PACKAGE}, $notification->{NAME});
+	for my $entry (@stored) {
+		next if ref($entry) ne 'HASH';
+		return 1 if ($entry->{SEVERITY} // '') eq $notification->{SEVERITY}
+			&& ($entry->{CONTENTRAW} // '') eq $notification->{MESSAGE};
+	}
+	return 0;
 }
 
 sub current_theme

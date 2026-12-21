@@ -1,4 +1,4 @@
-<!-- Version: 4.0.1.25 - Keep hidden themes out of the selector. -->
+<!-- Version: 4.0.1.49 - Keep saved selection and SDK notifications consistent. -->
 <!-- ** START template/system/myloxberry.html 08.01.2019 21:38:45 ************************************************************************************ -->
 <TMPL_IF form1>
 	<form method="post" data-ajax="false" name="main_form" id="main_form" action="<TMPL_VAR SELFURL>" style="max-width:80%;margin:0 auto">
@@ -109,8 +109,8 @@
 			});
 
 			// Theme: Dropdown setzt Wert und wechselt direkt.
-			// Veröffentlichte User Themes bleiben pluginverwaltet und werden
-			// über das Core-CGI /admin/system/theme-file.cgi ausgeliefert.
+			// User-Themes werden durch das integrierte Design Studio verwaltet und
+			// ueber /admin/system/themes/theme-file.cgi ausgeliefert.
 			// Der Wert ist z.B. user-classic-windows.
 			var currentTheme = "<TMPL_VAR CURRENTTHEME>" || "soft-rounded";
 
@@ -120,9 +120,9 @@
 				}
 				if (notified) {
 					refreshNotifications();
-					return;
+					return $.Deferred().resolve().promise();
 				}
-				$.post("/admin/system/ajax/ajax-notification-handler.cgi", {
+				return $.post("/admin/system/ajax/ajax-notification-handler.cgi", {
 					action: "notifyext", PACKAGE: "myloxberry", NAME: "theme",
 					SEVERITY: 3, MESSAGE: message
 				}).done(refreshNotifications).fail(function() {
@@ -171,6 +171,10 @@
 					})
 					.done(function(data) {
 						if (data && Number(data.error) === 0) {
+							if (data.warning) {
+								$.when(showThemeError(data.message, data.notified)).always(function() { location.reload(); });
+								return;
+							}
 							location.reload();
 							return;
 						}

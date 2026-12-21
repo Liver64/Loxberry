@@ -1,4 +1,4 @@
-// LoxBerry Design Studio - Version: 4.0.1.48 - Confirm theme switches in the Studio modal
+// LoxBerry Design Studio - Version: 4.0.1.58 - Report actual contrast failures instead of missing toggle aliases
 (function () {
   'use strict';
 
@@ -1198,7 +1198,10 @@
     document.getElementById('validateTheme').disabled = !!readOnly || skipsThemeValidation();
     document.getElementById('duplicateTheme').disabled = !!readOnly;
     document.querySelector('.cfw-page.cfw-design-studio').classList.toggle('cfw-protected-theme-readonly', !!readOnly);
-    if (readOnly && document.querySelector('[data-cfw-tab="workbench"].is-active')) switchTab('preview');
+    if (readOnly && document.querySelector('#cfwTabWorkbench.is-active')) switchTab('preview');
+    var activePanel = document.querySelector('.cfw-tab-panel.is-active');
+    var activeTab = { cfwTabWorkbench: 'workbench', cfwTabPreview: 'preview', cfwTabWiki: 'wiki' }[(activePanel || {}).id] || 'workbench';
+    syncStudioNavigation(activeTab, !!readOnly);
     previewThemeVisibility.hidden = !readOnly || source.studio.mode !== 'readonly';
     previewThemeListed.checked = !!source && source.show_in_myloxberry !== false;
     previewThemeListed.disabled = savingPreviewVisibility;
@@ -4042,10 +4045,14 @@
         (pair.aliasTarget && !Object.prototype.hasOwnProperty.call(tokens.working || {}, pair.aliasTarget))
       );
       var fallbackText = text || validatorResolved(tokens, pair.text, !!pair.preferWorking);
-      var ratio = switchContract
-        ? (switchContract.ratio == null ? 0 : switchContract.ratio)
-        : (text ? contrastRatioForColors(text.value, bg.value) : 0);
-      if (!missingDedicated && text && ratio + 0.001 >= pair.min && !(switchContract && switchContract.semanticMismatch)) return;
+      // Validate the effective colour, not whether both alias tokens are stored.
+      // A readable colour is valid even when it differs from the black/white preset.
+      var ratio = fallbackText
+        ? (pair.switchState
+          ? renderedTextContrastRatio(fallbackText.value, bg.value)
+          : contrastRatioForColors(fallbackText.value, bg.value))
+        : 0;
+      if (fallbackText && ratio != null && ratio + 0.001 >= pair.min) return;
 
       var suggestion;
       if (pair.semanticText) {
@@ -4066,10 +4073,10 @@
       var suggestedRatioValue = pair.switchState
         ? (renderedTextContrastRatio(suggestion, bg.value) || 0)
         : (contrastRatioForColors(suggestion, bg.value) || 0);
-      if (!missingDedicated && normalizedCurrent && normalizedSuggestion === normalizedCurrent && suggestedRatioValue <= currentRatio + 0.001) return;
+      if (normalizedCurrent && normalizedSuggestion === normalizedCurrent && suggestedRatioValue <= currentRatio + 0.001) return;
 
       issues.push({ area:pair.area, state:pair.state,
-        severity:(missingDedicated || (switchContract && switchContract.semanticMismatch)) ? 'warning' : validationSeverity(ratio, pair.min),
+        severity:validationSeverity(currentRatio, pair.min),
         backgroundToken:bg.token, background:bg.value,
         textToken:pair.target, aliasTextToken:pair.aliasTarget || '',
         targets:[pair.target].concat(pair.aliasTarget ? [pair.aliasTarget] : []),
@@ -4675,10 +4682,46 @@
     }
   }
 
+  function studioTabFromHash(hash) {
+    var match = /^#studio-(workbench|preview|wiki)$/.exec(hash || window.location.hash);
+    return match ? match[1] : '';
+  }
+
+  function syncStudioNavigation(name, readOnly) {
+    // The SDK owns the menu and its styling; only its selected entry changes.
+    var navigationRoot = document.getElementById('vuenavbar');
+    if (navigationRoot) {
+      navigationRoot.setAttribute('role', 'navigation');
+      navigationRoot.setAttribute('aria-label', t('TABS_ARIA_LABEL', 'TABS_ARIA_LABEL'));
+    }
+    var navigation = window.navbarglobal;
+    if (navigation && Array.isArray(navigation.menu)) {
+      navigation.menu.forEach(function (item) {
+        var tab = studioTabFromHash(item.URL);
+        if (tab) item.active = tab === name ? 1 : 0;
+      });
+    }
+    document.querySelectorAll('#vuenavbar a.vuenavbarelement').forEach(function (link) {
+      var tab = studioTabFromHash(link.getAttribute('href'));
+      if (!tab) return;
+      link.hidden = readOnly && tab === 'workbench';
+      link.setAttribute('aria-controls', { workbench: 'cfwTabWorkbench', preview: 'cfwTabPreview', wiki: 'cfwTabWiki' }[tab]);
+      if (tab === name) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
   function switchTab(name) {
-    document.querySelectorAll('.cfw-tab').forEach(function (button) { button.classList.toggle('is-active', button.getAttribute('data-cfw-tab') === name); });
+    if (['workbench', 'preview', 'wiki', 'documentation'].indexOf(name) === -1) return;
+    var readOnly = document.querySelector('.cfw-page.cfw-design-studio').classList.contains('cfw-protected-theme-readonly');
+    if (readOnly && name === 'workbench') name = 'preview';
     var panels = { cfwTabWorkbench:'workbench', cfwTabPreview:'preview', cfwTabWiki:'wiki', cfwTabDocumentation:'documentation' };
     document.querySelectorAll('.cfw-tab-panel').forEach(function (panel) { var active = panels[panel.id] === name; panel.hidden = !active; panel.classList.toggle('is-active', active); });
+    syncStudioNavigation(name, readOnly);
+    var hash = '#studio-' + name;
+    if (name !== 'documentation' && window.location.hash !== hash && (window.location.hash || name !== 'workbench')) {
+      window.history.replaceState(null, '', hash);
+    }
     refreshEmbeddedFrame(name);
   }
 
@@ -5431,8 +5474,9 @@
     });
   }
   saveModal.addEventListener('click', function (event) { if (event.target === saveModal) closeSaveModal(); });
-  document.querySelectorAll('.cfw-tab').forEach(function (button) {
-    button.addEventListener('click', function () { switchTab(button.getAttribute('data-cfw-tab')); });
+  window.addEventListener('hashchange', function () {
+    var tab = studioTabFromHash();
+    if (tab) switchTab(tab);
   });
   if (userThemeSelect) userThemeSelect.addEventListener('change', function () {
     var requestedValue = userThemeSelect.value;
@@ -5622,6 +5666,7 @@
   renderElements();
   resetHistory();
   markCurrentStateAsSaved();
+  switchTab(studioTabFromHash() || 'workbench');
   runTokenPersistenceAudit();
   setStatus(t('MESSAGES_CORE_READ', 'MESSAGES_CORE_READ', { tokens: Object.keys(coreTokens).length, themes: ((coreData.themes || []).length) }), false);
 }());

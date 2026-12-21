@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# LoxBerry Design-Studio - Version: 4.0.1.43
+# LoxBerry Design-Studio - Version: 4.0.1.57
 # Lädt Theme-Daten, Sprachtexte und die Studio-Oberfläche.
 use strict;
 use warnings;
@@ -83,6 +83,19 @@ $template->param(
     MISSING_FILES => join(', ', @missing), HAS_MISSING_FILES => scalar @missing, USER_THEME_COUNT => scalar @{$themes},
 );
 $template->param(map { ("THEMES.$_" => $dictionary->{$_}) } keys %{$dictionary});
+
+# Die SDK-Navigation bleibt im gemeinsamen Seitenrahmen. Hash-Links wechseln
+# nur den Studio-Bereich; ungespeicherte Aenderungen bleiben im Browser erhalten.
+our %navbar = ();
+$navbar{1}{Name} = $dictionary->{TABS_DESIGN_STUDIO};
+$navbar{1}{URL} = '#studio-workbench';
+$navbar{1}{active} = 1;
+
+$navbar{2}{Name} = $dictionary->{TABS_PREVIEW};
+$navbar{2}{URL} = '#studio-preview';
+
+$navbar{3}{Name} = $dictionary->{TABS_WIKI};
+$navbar{3}{URL} = '#studio-wiki';
 
 # Hilfe und Studio im gemeinsamen LoxBerry-Seitenrahmen ausgeben.
 LoxBerry::Web::lbheader('Design-Studio', '', 'help_themes.html', 1);

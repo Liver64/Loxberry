@@ -1,3 +1,4 @@
+/* Version: 4.0.1.51 - Keep callouts and native dropdown groups readable in dark themes. */
 /* LoxBerry Component Classes (lb-*)
    New design-system components using CSS Variables.
    Use these on migrated Core pages. Plugins keep jQuery Mobile. */
@@ -530,6 +531,13 @@ button.lb-btn-danger:hover {
 	color: var(--lb-input-text);
 	box-sizing: border-box;
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+/* Native dropdown group headings must not inherit light page text on the
+   popup's white surface. Options already use the native or theme popup colours. */
+.lb-select optgroup {
+	background-color: #fff;
+	color: #222;
+	-webkit-text-fill-color: #222;
 }
 .lb-input:focus,
 .lb-select:focus,
@@ -1811,13 +1819,13 @@ span.form-error {
 
 /* ============================================================
    Callout / note boxes (reusable, design-system consistent)
-   Replaces ad-hoc inline-coloured info boxes. Accessible contrast:
-   dark body text on a soft tinted background (WCAG AA).
+   Use the paired semantic card/text colours for light and dark themes.
+   Status variants change the accent without forcing a light background.
    ============================================================ */
 .lb-callout {
 	border: 1px solid var(--lb-border-color);
 	border-left: 4px solid var(--lb-info);
-	background: var(--lb-gray-50);
+	background: var(--lb-card-bg);
 	color: var(--lb-text);
 	border-radius: var(--lb-radius);
 	padding: 12px 14px;
@@ -1834,7 +1842,6 @@ span.form-error {
 /* Security / attention variant — amber accent, calmer than an alarm red. */
 .lb-callout-warning {
 	border-left-color: var(--lb-warning);
-	background: #fdf6e3;
 }
 
 /* Two form fields side by side on desktop that stack vertically on mobile,

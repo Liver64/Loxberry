@@ -1,3 +1,4 @@
+/* Version: 4.0.1.55 - White MQTT hover rows with dark text in Core and User themes. */
 /* MQTT Gateway V2 — Component Styles (mqttgw-*)
    Uses design tokens from design-tokens.css.
    No hardcoded colors where tokens exist. */
@@ -128,7 +129,7 @@
 
 .mqttgw-filter-label {
   font-size: var(--lb-font-sm) !important;
-  color: var(--lb-gray-900) !important;
+  color: var(--lb-text) !important;
   white-space: nowrap;
   display: flex !important;
   align-items: center !important;
@@ -227,6 +228,12 @@
 }
 .lb-content .mqttgw-group-all input[type="checkbox"] {
   margin: 0;
+}
+
+/* Topic groups deliberately use light surfaces. Their empty checkboxes need
+   a neutral border even when the page theme supplies pale muted text. */
+.lb-content .mqttgw-group input[type="checkbox"]:not(:checked):not(:indeterminate):not(:hover) {
+  border-color: var(--lb-gray-500);
 }
 .mqttgw-expand-arrow::before {
   content: '▶';
@@ -853,7 +860,7 @@ body.theme-dark .mqttgw-topic-ms {
   font-family: var(--lb-font);
   font-size: var(--lb-font-sm);
   font-weight: 700;
-  color: var(--lb-gray-800);
+  color: var(--lb-gray-800, var(--lb-gray-900));
   cursor: pointer;
   list-style: none;
   border-bottom: 1px solid var(--lb-gray-200);
@@ -903,8 +910,22 @@ body.theme-dark .mqttgw-topic-ms {
   border-bottom: none;
 }
 
-.mqttgw-tgroup .mqttgw-traffic-row:hover {
-  background: var(--lb-gray-50);
+/* A white hover row always needs dark text, including Studio themes whose
+   page-scoped text rules use !important. Keep status badges independently coloured. */
+html body #page_content .mqttgw-tgroup .mqttgw-traffic-row:hover {
+  background: #fff !important;
+  color: #222 !important;
+}
+html body #page_content .mqttgw-tgroup .mqttgw-traffic-row:hover :is(
+  .mqttgw-traffic-name,
+  .mqttgw-traffic-cmd-text,
+  .mqttgw-traffic-topic,
+  .mqttgw-traffic-value,
+  .mqttgw-traffic-time,
+  .mqttgw-traffic-proc
+) {
+  color: #222 !important;
+  -webkit-text-fill-color: #222 !important;
 }
 
 .mqttgw-traffic-icon {
@@ -943,7 +964,7 @@ body.theme-dark .mqttgw-topic-ms {
   font-family: var(--lb-font-mono);
   font-size: 11px;
   word-break: break-all;
-  color: var(--lb-gray-800);
+  color: var(--lb-gray-800, var(--lb-text));
   line-height: 1.4;
 }
 
@@ -979,7 +1000,7 @@ body.theme-dark .mqttgw-topic-ms {
 .mqttgw-traffic-cmd-text {
   font-family: var(--lb-font-mono);
   font-size: 11px;
-  color: var(--lb-gray-800);
+  color: var(--lb-gray-800, var(--lb-text));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1012,7 +1033,7 @@ body.theme-dark .mqttgw-topic-ms {
   font-family: var(--lb-font);
   font-size: 11px;
   font-style: italic;
-  color: var(--lb-gray-400);
+  color: var(--lb-text);
   word-break: break-word;
   line-height: 1.4;
 }
@@ -1020,7 +1041,7 @@ body.theme-dark .mqttgw-topic-ms {
 .mqttgw-traffic-value {
   font-family: var(--lb-font-mono);
   font-size: 11px;
-  color: var(--lb-gray-700);
+  color: var(--lb-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

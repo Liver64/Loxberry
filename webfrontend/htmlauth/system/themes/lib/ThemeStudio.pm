@@ -1,4 +1,4 @@
-# LoxBerry Design Studio - Version: 4.0.1.48
+# LoxBerry Design Studio - Version: 4.0.1.49
 package ThemeStudio;
 use strict;
 use warnings;
@@ -13,7 +13,7 @@ use Time::HiRes qw(clock_gettime CLOCK_MONOTONIC sleep);
 use Digest::SHA qw(sha256_hex);
 use LoxBerry::System ();
 use LoxBerry::Theme ();
-our $VERSION = '4.0.1.48';
+our $VERSION = '4.0.1.49';
 our $LOCK;
 
 sub read_text {
@@ -130,7 +130,7 @@ sub technical_error {
             MESSAGE => $text, LINK => '/admin/system/themes/studio.cgi',
         );
         $notification{LOGFILE} = $log->filename if $log && $log->filename;
-        $sent = LoxBerry::Log::notify_ext(\%notification);
+        $sent = LoxBerry::Theme::notify_error(\%notification);
         1;
     };
     warn "Studio notification failed: " . ($@ || 'SDK returned no confirmation') . "\n"
@@ -141,24 +141,8 @@ sub technical_error {
 # Bereits gespeicherte Themes bleiben bei einem Fehler der Header-Erzeugung gespeichert.
 sub regenerate_legacy_headers {
     my $ok = eval {
-        my $generator = "$LoxBerry::System::lbshtmlauthdir/tools/generatelegacytemplates.pl";
-        die "Legacy header generator is missing: $generator" if !-f $generator;
-        my $command = $generator;
-        $command =~ s/'/'"'"'/g;
-        my $interpreter = $^X;
-        $interpreter =~ s/'/'"'"'/g;
-        my %args = (
-            command => "'$interpreter' '$command' --force",
-            intro => 'Regenerating legacy headers',
-            ok => 'Legacy headers regenerated',
-            error => 'Legacy header generation failed',
-        );
         my $log = log_event('INF', 'Regenerating legacy headers');
-        $args{log} = $log if $log;
-        my ($exitcode, $output, $error) = LoxBerry::System::execute(\%args);
-        die "Legacy header generator exited with " . (defined($exitcode) ? $exitcode : 'no status')
-            . "\n" . ($output // '') . "\n" . ($error // '')
-            if !defined($exitcode) || $exitcode != 0;
+        LoxBerry::Theme::regenerate_legacy_headers($log);
         log_event('OK', 'Legacy headers regenerated');
         1;
     };
