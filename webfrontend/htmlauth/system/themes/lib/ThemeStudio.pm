@@ -205,7 +205,7 @@ sub request {
 sub css_resources_allowed {
     my ($css) = @_;
     return 0 if $css =~ /[\\\x00]/;
-    $css =~ s{/\*[\s\S]*?\*/}{}g;
+    # Inspect the original CSS, including comment markers inside quoted strings.
     return 0 if $css =~ /\@import\b|\b(?:image-set|image|src)\s*\(/i;
     while ($css =~ /\burl\s*\(/ig) {
         return 0 unless $css =~ /\G\s*(?:"([^"]*)"|'([^']*)'|([^\s"'()]+))\s*\)/gc;

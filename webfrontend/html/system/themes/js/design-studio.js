@@ -3895,13 +3895,13 @@
 
   function cssResourcesAllowed(value) {
     if (/[\\\x00]/.test(value)) return false;
-    var css = value.replace(/\/\*[\s\S]*?\*\//g, '');
-    if (/@import\b|\b(?:image-set|image|src)\s*\(/i.test(css)) return false;
+    // Inspect the original CSS, including comment markers inside quoted strings.
+    if (/@import\b|\b(?:image-set|image|src)\s*\(/i.test(value)) return false;
     var urlFunction = /\burl\s*\(/ig;
     var argument = /\s*(?:"([^"]*)"|'([^']*)'|([^\s"'()]+))\s*\)/y;
-    while (urlFunction.exec(css)) {
+    while (urlFunction.exec(value)) {
       argument.lastIndex = urlFunction.lastIndex;
-      var match = argument.exec(css);
+      var match = argument.exec(value);
       if (!match) return false;
       var url = match[1] || match[2] || match[3] || '';
       if (!/^#[a-zA-Z0-9_-]+$/.test(url) &&
