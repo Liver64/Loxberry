@@ -260,8 +260,10 @@ sub writable_theme {
         my $current = LoxBerry::Theme::current_theme();
         error('409 Conflict', 'REGISTRY_ACTIVE', 'The active theme cannot be deleted') if $current && $current->{id} eq $id;
     }
-    my ($config, $data) = user_roots();
-    for my $path ("$config/$id.json", "$data/theme-$id.css") {
+    user_roots();
+    my @paths = LoxBerry::Theme::user_theme_paths($id);
+    error('403 Forbidden', 'REGISTRY_PROTECTED', 'Reserved theme filename') if !@paths;
+    for my $path (@paths) {
         die 'Unsafe theme file' if -l $path;
         die 'Theme target is not a file' if -e $path && !-f $path;
     }

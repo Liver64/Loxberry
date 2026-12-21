@@ -4,7 +4,7 @@ use strict;
 use warnings;
 
 package LoxBerry::Theme;
-our $VERSION = "4.0.1.59";
+our $VERSION = "4.0.1.64";
 
 use base 'Exporter';
 our @EXPORT_OK = qw(
@@ -83,16 +83,28 @@ sub _data_root
 	return "$LoxBerry::System::lbsdatadir/themes";
 }
 
+# Keep registered IDs stable while using the packaged themes' plain filenames.
+my %PACKAGED_THEME_IDS = map { $_ => "user-$_" } qw(classic-mac horror liquid-glass);
+
+sub user_theme_paths
+{
+	my ($id) = @_;
+	return if !_valid_theme_id($id) || exists $PACKAGED_THEME_IDS{$id};
+	my ($stem) = $id =~ /\Auser-(.+)\z/;
+	my @legacy = (_config_root() . "/$id.json", _data_root() . "/theme-$id.css");
+	return @legacy if !defined $stem || !exists $PACKAGED_THEME_IDS{$stem};
+	my @packaged = (_config_root() . "/$stem.json", _data_root() . "/theme-$stem.css");
+	return @packaged if -f $packaged[0] && -f $packaged[1];
+	return @legacy if -f $legacy[0] && -f $legacy[1];
+	return @packaged;
+}
+
 sub _paths_for
 {
 	my ($id, $scope) = @_;
 	return if !_valid_theme_id($id);
-	return if !defined $scope || ($scope ne 'core' && $scope ne 'user');
-
-	return (
-		($scope eq 'core' ? undef : _config_root() . "/$id.json"),
-		($scope eq 'core' ? "$LoxBerry::System::lbshtmldir/css/themes/theme-$id.css" : _data_root() . "/theme-$id.css"),
-	);
+	return (undef, "$LoxBerry::System::lbshtmldir/css/themes/theme-$id.css") if $scope eq 'core';
+	return user_theme_paths($id);
 }
 
 sub _scope_for_theme
@@ -106,7 +118,7 @@ sub _scope_for_theme
 		return -f $css ? 'core' : undef;
 	}
 	my ($config, $css) = _paths_for($id, 'user');
-	return 'user' if -f $config && -f $css;
+	return 'user' if defined $config && -f $config && -f $css;
 	return undef;
 }
 
@@ -188,6 +200,7 @@ sub list_themes
 		closedir($dh);
 		for my $file (@files) {
 			(my $id = $file) =~ s/\.json\z//;
+			$id = $PACKAGED_THEME_IDS{$id} // $id;
 			next if $seen{$id}++;
 			my $theme = get_theme($id);
 			push @themes, $theme if $theme;
@@ -287,7 +300,8 @@ sub theme_css_url
 	my $scope = _scope_for_theme($id);
 	return undef if !defined $scope;
 	my (undef, $css_path) = _paths_for($id, $scope);
-	my $url = $scope eq 'core' ? "/system/css/themes/theme-$id.css" : "/admin/system/themes/theme-file.cgi/theme-$id.css";
+	my ($file) = $css_path =~ m{([^/]+)\z};
+	my $url = $scope eq 'core' ? "/system/css/themes/$file" : "/admin/system/themes/theme-file.cgi/$file";
 	return _versioned_url($url, $css_path);
 }
 

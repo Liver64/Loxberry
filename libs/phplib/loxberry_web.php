@@ -1,11 +1,11 @@
 <?php
-// Version: 3.0.0.9 - Align theme validation and recovery with the Perl renderer.
+// Version: 3.0.0.10 - Align theme validation and recovery with the Perl renderer.
 
 require_once "loxberry_system.php";
 
 class LBWeb
 {
-	public static $LBWEBVERSION = "3.0.0.9";
+	public static $LBWEBVERSION = "3.0.0.10";
 	private const CORE_THEME_IDS = array('classic-lb', 'clean-admin', 'glass', 'soft-rounded');
 	
 	public static $lbpluginpage = "/admin/system/index.cgi";
@@ -43,8 +43,14 @@ class LBWeb
 			return is_file($css) ? array('id' => $id, 'scope' => 'core', 'css' => $css,
 				'selectable' => true, 'url' => self::assetUrl("/system/css/themes/theme-$id.css", $css)) : null;
 		}
-		$config = LBSCONFIGDIR . "/themes/$id.json";
-		$css = LBSDATADIR . "/themes/theme-$id.css";
+		$stem = $id;
+		if (preg_match('/\Auser-(classic-mac|horror|liquid-glass)\z/', $id, $match)
+				&& is_file(LBSCONFIGDIR . "/themes/$match[1].json")
+				&& is_file(LBSDATADIR . "/themes/theme-$match[1].css")) {
+			$stem = $match[1];
+		}
+		$config = LBSCONFIGDIR . "/themes/$stem.json";
+		$css = LBSDATADIR . "/themes/theme-$stem.css";
 		if (!is_file($config) || !is_file($css)) {
 			return null;
 		}
@@ -60,7 +66,7 @@ class LBWeb
 		$selectable = !property_exists($meta, 'selectable') || (bool)$meta->selectable;
 		return array('id' => $id, 'scope' => 'user', 'css' => $css,
 			'selectable' => $selectable,
-			'url' => self::assetUrl("/admin/system/themes/theme-file.cgi/theme-$id.css", $css));
+			'url' => self::assetUrl("/admin/system/themes/theme-file.cgi/theme-$stem.css", $css));
 	}
 
 	private static function normalizeTheme($id)
