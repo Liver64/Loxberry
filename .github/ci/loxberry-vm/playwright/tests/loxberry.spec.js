@@ -32,14 +32,32 @@ async function switchTheme(page, theme) {
   await expect(page.locator('#themeselector')).toHaveValue(theme);
 }
 
-test('unauthenticated admin access is rejected', async ({ playwright, baseURL }) => {
-  const anonymous = await playwright.request.newContext({ baseURL });
-  try {
-    const result = await anonymous.get('/admin/system/index.cgi', { maxRedirects: 0 });
-    expect(result.status()).toBe(401);
-    expect(result.headers()['www-authenticate']).toMatch(/Basic/i);
-  } finally {
-    await anonymous.dispose();
+test('admin access requires valid credentials', async ({ playwright, baseURL, httpCredentials }) => {
+  // Playwright Test merges configured context options into new API contexts.
+  // An explicit undefined is essential: omitting httpCredentials inherits the
+  // fresh VM's valid login and turns the anonymous request into an authenticated one.
+  const cases = [
+    { label: 'No credentials', credentials: undefined, status: 401 },
+    { label: 'Invalid credentials', credentials: { username: 'loxberry', password: 'ci-invalid-password', origin: baseURL }, status: 401 },
+    { label: 'Valid test credentials', credentials: httpCredentials, status: 200 },
+  ];
+  for (const { label, credentials, status } of cases) {
+    await test.step(label, async () => {
+      const client = await playwright.request.newContext({
+        baseURL,
+        httpCredentials: credentials,
+        extraHTTPHeaders: {},
+        storageState: { cookies: [], origins: [] },
+      });
+      try {
+        const response = await client.get('/admin/system/index.cgi', { maxRedirects: 0 });
+        expect(response.status(), label).toBe(status);
+        if (status === 401) expect(response.headers()['www-authenticate']).toMatch(/Basic/i);
+        else expect(await response.text()).toMatch(/LoxBerry/i);
+      } finally {
+        await client.dispose();
+      }
+    });
   }
 });
 

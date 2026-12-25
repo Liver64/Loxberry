@@ -17,7 +17,7 @@ QEMU user-mode networking does not guarantee ICMP echo to external IP addresses.
 - HTTP frontend response and execution of the administration CGI.
 - Installed Perl/Python SDK imports, PHP runtime and PHP SDK syntax.
 - Authenticated MQTT publish/subscribe round trip when a broker user is configured.
-- Playwright/Chromium: unauthenticated admin access must return HTTP 401, then the authenticated browser opens the actual freshly installed web UI, inspects the first-boot dialog, navigates to My LoxBerry, checks settings and switches themes, verifying persistence on reload.
+- Playwright/Chromium: admin access without credentials or with incorrect credentials must return HTTP 401 (separate API contexts explicitly override inherited credentials), while valid test credentials must return HTTP 200; then the authenticated browser opens the actual freshly installed web UI, inspects the first-boot dialog, navigates to My LoxBerry, checks settings and switches themes, verifying persistence on reload.
 - Desktop (1440×900) and emulated mobile Chromium (390×844, touch); tests run serially against the same disposable guest and restore the test theme to Soft Rounded after switching to Clean Admin.
 - Uncaught JavaScript exceptions and same-origin HTTP 5xx responses fail the browser tests.
 
