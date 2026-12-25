@@ -148,4 +148,8 @@ wait_for 600 'LoxBerry reboot' new_boot_ready
 ssh_vm 'bash /root/loxberry-ci/guest-smoke.sh' 2>&1 | tee "$results/smoke.log"
 curl --fail --silent --show-error --max-time 30 http://127.0.0.1:8080/ -o "$work/http-host.html"
 grep -qi 'loxberry' "$work/http-host.html"
-echo 'PASS: full LoxBerry integration VM' | tee -a "$results/build.txt"
+echo 'Running Playwright browser tests against the live VM'
+PLAYWRIGHT_RESULTS_DIR="$results/playwright" \
+    LOXBERRY_TEST_URL='http://127.0.0.1:8080' \
+    npm --prefix "$harness/playwright" test
+echo 'PASS: full LoxBerry integration VM and browser tests' | tee -a "$results/build.txt"

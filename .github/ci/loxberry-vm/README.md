@@ -17,7 +17,20 @@ QEMU user-mode networking does not guarantee ICMP echo to external IP addresses.
 - HTTP frontend response and execution of the administration CGI.
 - Installed Perl/Python SDK imports, PHP runtime and PHP SDK syntax.
 - Authenticated MQTT publish/subscribe round trip when a broker user is configured.
+- Playwright/Chromium: unauthenticated admin access must return HTTP 401, then the authenticated browser opens the actual freshly installed web UI, inspects the first-boot dialog, navigates to My LoxBerry, checks settings and switches themes, verifying persistence on reload.
+- Desktop (1440×900) and emulated mobile Chromium (390×844, touch); tests run serially against the same disposable guest and restore the test theme to Soft Rounded after switching to Clean Admin.
+- Uncaught JavaScript exceptions and same-origin HTTP 5xx responses fail the browser tests.
+
+## Browser reports
+
+Playwright runs while the VM is alive, through its loopback-only HTTP port. It uses the fresh-install test credentials, not credentials from a production machine. No public browser endpoint, tunnel or external account is created. Open the `loxberry-integration-<run-id>` artifact on the workflow run page and extract it. The browser outputs are:
+
+- `playwright/html-report/index.html`: interactive Playwright report (serve the extracted report locally with `npx playwright show-report <report-directory>`).
+- `playwright/junit.xml`: machine-readable results.
+- `playwright/test-artifacts/`: screenshots of tested screens, diagnostics, and traces/screenshots on failure.
+
+The mobile profile is Chromium emulation, not real iOS Safari. Screenshots are evidence for inspection; pixel-diff baseline comparisons are not yet enabled. Browser tests live in `playwright/tests/`; the locked dependencies are installed with `npm ci`.
 
 The job fails on a failed assertion. On completion or failure, Actions stores build, installer, DietPi, test and service logs as an artifact for seven days. No VM disk or private key is uploaded. Hardware-specific and Sonos/Miniserver-connected tests are not included. New integration checks can be added to `guest-smoke.sh`; plugin-install tests can be added later with a controlled source and a mock device or test environment.
 
-GitHub-hosted runners do not guarantee nested virtualization. The script attempts KVM when available and falls back to QEMU software emulation; the initial run can be slow. The workflow timeout is 110 minutes. A first successful end-to-end run is required before treating it as a stable baseline.
+GitHub-hosted runners do not guarantee nested virtualization. The script attempts KVM when available and falls back to QEMU software emulation; the initial run can be slow. The workflow timeout is 110 minutes. A successful end-to-end VM run has been verified; the new browser tests require their own successful run before establishing a browser baseline.
