@@ -23,6 +23,10 @@ settings = {
     "CONFIG_CHECK_DIETPI_UPDATES": "0",
     "CONFIG_CHECK_APT_UPDATES": "0",
     "CONFIG_NTP_MODE": "0",
+    # SLIRP only guarantees ICMP to its virtual gateway, not to the Internet.
+    # DietPi still checks DNS; run.sh also verifies a real HTTPS connection.
+    "CONFIG_CHECK_CONNECTION_IP": "10.0.2.2",
+    "CONFIG_ENABLE_IPV6": "0",
 }
 content = path.read_text()
 for name, value in settings.items():

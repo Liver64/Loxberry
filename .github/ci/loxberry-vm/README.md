@@ -4,7 +4,11 @@ This experimental workflow complements the existing syntax and unit-test workflo
 
 ## Run
 
-A push to `feature/test-environment` starts the initial workflow. Once the workflow is on the default branch, GitHub's Actions UI also supports manual runs via `workflow_dispatch`: select an optional `core_ref` (branch, tag or commit). The source is packaged as a local Git bundle and installed at that exact revision. The installer is pinned to a specific upstream commit. DietPi's published SHA-256 checksum is verified; the official image URL follows the latest Trixie image, so it is not bit-for-bit reproducible across image releases.
+A push to `feature/test-environment` starts the initial workflow. Once the workflow is on the default branch, GitHub's Actions UI also supports manual runs via `workflow_dispatch`: select an optional `core_ref` (branch, tag or commit in the official upstream repository). The default source is the current `master` of `LoxBerry-Project/Loxberry` (formerly `mschlenstedt/Loxberry`), not the fork containing the CI workflow. The upstream checkout is packaged as a local Git bundle and installed at that exact revision. The source repository and commit are recorded in the build log. The installer is pinned to a specific upstream commit. DietPi's published SHA-256 checksum is verified; the official image URL follows the latest Trixie image, so it is not bit-for-bit reproducible across image releases.
+
+## VM networking
+
+QEMU user-mode networking does not guarantee ICMP echo to external IP addresses. DietPi checks the QEMU IPv4 gateway (`10.0.2.2`) instead of pinging Quad9 (`9.9.9.9`). DNS resolution remains enabled, and the runner verifies an actual HTTPS download from the Debian repository inside the guest before installing LoxBerry. IPv6 is disabled in this isolated IPv4 test setup. A DietPi first-run error is reported immediately rather than waiting for the entire boot timeout.
 
 ## What the tests validate
 

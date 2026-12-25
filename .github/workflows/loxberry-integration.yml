@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       core_ref:
-        description: Core branch, tag or commit to test (blank = workflow commit)
+        description: Official upstream Core branch, tag or commit (blank = master)
         required: false
         type: string
 
@@ -28,10 +28,11 @@ jobs:
         with:
           path: harness
           persist-credentials: false
-      - name: Checkout Core under test
+      - name: Checkout official LoxBerry Core under test
         uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.core_ref || github.sha }}
+          repository: LoxBerry-Project/Loxberry
+          ref: ${{ inputs.core_ref || 'master' }}
           path: core
           fetch-depth: 0
           persist-credentials: false

@@ -44,6 +44,7 @@ cleanup() {
 trap cleanup EXIT
 
 printf 'DietPi image: %s\nInstaller commit: %s\n' "$image_name" "$installer_commit" | tee "$results/build.txt"
+printf 'Core repository: %s\n' "$(git -C "$core" remote get-url origin)" | tee -a "$results/build.txt"
 git -C "$core" rev-parse HEAD | tee expected-sha | tee -a "$results/build.txt"
 git -C "$core" update-ref refs/heads/ci-source HEAD
 git -C "$core" bundle create "$work/source.bundle" ci-source
@@ -87,7 +88,7 @@ fi
 boot_vm() {
     qemu-system-x86_64 "$@" -machine pc -m 4096 -smp 2 \
         -drive "file=$work/$image,format=raw,if=virtio" \
-        -netdev 'user,id=net0,hostfwd=tcp:127.0.0.1:2222-:22,hostfwd=tcp:127.0.0.1:8080-:80' \
+        -netdev 'user,id=net0,ipv6=off,hostfwd=tcp:127.0.0.1:2222-:22,hostfwd=tcp:127.0.0.1:8080-:80' \
         -device virtio-net-pci,netdev=net0 -display none \
         -serial "file:$results/serial.log" -monitor "unix:$work/monitor.sock,server,nowait" \
         -pidfile "$vm_pid" -daemonize
@@ -104,13 +105,29 @@ wait_for() {
     local seconds=$1 description=$2; shift 2
     local deadline=$((SECONDS + seconds))
     printf 'Waiting for %s (max %ss)\n' "$description" "$seconds"
-    until "$@"; do
+    local status
+    while :; do
+        if "$@"; then return 0; else status=$?; fi
+        # 1 means still waiting; higher codes report a definitive error.
+        if (( status > 1 )); then return "$status"; fi
         if (( SECONDS >= deadline )); then echo "Timed out waiting for $description" >&2; return 1; fi
         sleep 10
     done
 }
-dietpi_ready() { ssh_vm 'test "$(cat /boot/dietpi/.install_stage 2>/dev/null)" = 2' >/dev/null 2>&1; }
+dietpi_ready() {
+    local stage
+    stage=$(ssh_vm 'if test -f /tmp/.dietpi-login_firstrun_setup_err; then echo failed; else cat /boot/dietpi/.install_stage 2>/dev/null; fi' 2>/dev/null) || return 1
+    case "$stage" in
+        2) return 0 ;;
+        failed) echo 'DietPi first boot reported an error; see dietpi.log' >&2; return 2 ;;
+        *) return 1 ;;
+    esac
+}
 wait_for 1800 'DietPi first boot' dietpi_ready
+# The virtual gateway ping does not establish Internet reachability. Verify
+# that DNS, routing, TLS and downloads actually work from the guest.
+echo 'Checking external HTTPS from DietPi guest'
+ssh_vm 'curl -fLSs --connect-timeout 10 --max-time 40 --retry 2 -o /dev/null https://deb.debian.org/debian/dists/trixie/Release'
 ssh_vm 'mkdir -p /root/loxberry-ci'
 scp_vm source.bundle expected-sha installer.sh "$harness/guest-install.sh" "$harness/guest-smoke.sh" root@127.0.0.1:/root/loxberry-ci/
 ssh_vm 'systemd-run --unit=loxberry-ci-install /bin/bash /root/loxberry-ci/guest-install.sh'
